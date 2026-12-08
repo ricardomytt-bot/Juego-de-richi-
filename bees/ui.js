@@ -25,7 +25,9 @@ function checkAch() {
 function toast(s) { const t = document.getElementById('toast'); const d = document.createElement('div'); d.className = 'tst'; d.textContent = s; t.appendChild(d); setTimeout(() => d.remove(), 3500); }
 // ================= UTILIDADES UI =================
 const urlCache = {};
-function sUrl(kind, id) { const k = kind + id + SP.built; if (!urlCache[k]) urlCache[k] = SP[kind][id].toDataURL(); return urlCache[k]; }
+function sUrl(kind, id) { const k = kind + id + SP.built; if (!urlCache[k]) urlCache[k] = (id === undefined ? SP[kind] : SP[kind][id]).toDataURL(); return urlCache[k]; }
+const elderImg = () => `<img class="px" src="${sUrl('elder')}">`;
+const elderSays = t => `<div class="eldrow">${elderImg()}<p>👴 <b>Anciano:</b> ${t}</p></div>`;
 const cardImg = id => `<img class="px" src="${SP.bee[id] ? sUrl('bee', id) : sUrl('plant', id)}">`;
 const enImg = id => `<img class="px" src="${ED[id].boss ? sUrl('boss', id) : sUrl('en', id)}">`;
 const $ = s => document.querySelector(s);
@@ -41,7 +43,7 @@ const UI = {
   end(i) {
     let h = '';
     if (i.kind === 'story' && i.res === 'win') {
-      h = `<h2>🏆 ¡NIVEL SUPERADO!</h2><div class="stars">${[1, 2, 3].map(s => s <= i.stars ? '⭐' : '☆').join('')}</div>
+      h = `<h2>🏆 ¡NIVEL SUPERADO!</h2>${elderSays(pick(WIN_LINES))}<div class="stars">${[1, 2, 3].map(s => s <= i.stars ? '⭐' : '☆').join('')}</div>
         <p>${i.stars === 3 ? '¡Perfecto! Sin perder zánganos.' : 'Zánganos guardianes usados: ' + i.lost}</p>
         <p>Enemigos derrotados: <b>${i.kills}</b></p><p>🍯 +${i.miel} ${i.gems ? ' · 💎 +' + i.gems : ''}</p>
         ${i.unlock ? `<div class="newcard">🎁 ¡Nueva carta! ${CARDS[i.unlock].e} <b>${CARDS[i.unlock].n}</b></div>` : ''}
@@ -49,7 +51,7 @@ const UI = {
         ${i.l < 10 ? `<button class="btn big" data-a="next" data-v="${i.w}-${i.l + 1}">➡ Siguiente nivel</button>` : (i.w < 3 ? `<button class="btn big" data-a="worlds">🗺️ ¡Siguiente mundo!</button>` : '')}
         <button class="btn" data-a="next" data-v="${i.w}-${i.l}">🔄 Repetir</button><button class="btn" data-a="levels" data-v="${i.w}">🗺️ Mapa</button>`;
     } else if (i.kind === 'story') {
-      h = `<h2>💀 ¡LA COLMENA CAYÓ!</h2><p>Los insectos llegaron a tu hogar...</p><p>🍯 +${i.miel}</p>
+      h = `<h2>💀 ¡LA COLMENA CAYÓ!</h2>${elderSays(pick(LOSE_LINES))}<p>Los insectos derribaron tu colmena...</p><p>🍯 +${i.miel}</p>
         <button class="btn big" data-a="next" data-v="${i.w}-${i.l}">🔄 Reintentar</button><button class="btn" data-a="levels" data-v="${i.w}">🗺️ Mapa</button><p class="small">Consejo: mejora tus cartas en 🃏 Mazo o prueba otra combinación.</p>`;
     } else if (i.kind === 'endless') {
       h = `<h2>♾️ FIN DEL INFINITO</h2><p>Llegaste a la oleada <b>${i.score}</b></p><p>Récord: <b>${SAVE.st.endlessBest}</b></p><p>🍯 +${i.miel}</p><button class="btn big" data-a="endless" data-v="${i.w}">🔄 Otra vez</button><button class="btn" data-a="main">🏠 Menú</button>`;
@@ -66,14 +68,15 @@ function main() {
   musicPlay(4); ensureMissions();
   const dailyReady = SAVE.daily.last !== today(), mReady = missionList().some(([id, g]) => (SAVE.missions.prog[id] || 0) >= g && !SAVE.missions.claimed[id]);
   setScreen(`<div class="logo"><div class="l1">BEE'S</div><div class="l2">🐝 Defiende la Colmena 🍯</div></div>
+    <div class="eld">${elderImg()}<br><div class="sp">${pick(['¡Bienvenida, mi Reina! Tu colmena te espera. 🍯','Los insectos no descansan... ¡ni tú!','Recuerda: ¡las obreras son la base de todo!','¿Lista para defender el panal, Majestad?'])}</div></div>
     <div class="menu">
       <button class="btn huge" data-a="play">▶ JUGAR</button>
       <div class="row"><button class="btn" data-a="deck">🃏 Mazo</button><button class="btn" data-a="shop">🛒 Tienda</button></div>
       <div class="row"><button class="btn" data-a="profile">👤 Perfil</button><button class="btn" data-a="clan">🐝 Colmena</button></div>
       <button class="btn" data-a="opts">⚙️ Opciones</button>
     </div>
-    <div class="side"><button class="btn sm" data-a="daily">🎁 Diario${dailyReady ? ' <i class="dot">!</i>' : ''}</button><button class="btn sm" data-a="missions">📜 Misiones${mReady ? ' <i class="dot">!</i>' : ''}</button></div>
-    <div class="foot">${SAVE.larva ? '🐛 Mascota Larva: +5 néctar por gota · ' : ''}Pulsa en el fondo para soltar abejas ✨</div>`);
+    <div class="side"><button class="btn sm" data-a="tutAgain">📖 Tutorial</button><button class="btn sm" data-a="daily">🎁 Diario${dailyReady ? ' <i class="dot">!</i>' : ''}</button><button class="btn sm" data-a="missions">📜 Misiones${mReady ? ' <i class="dot">!</i>' : ''}</button></div>
+    <div class="foot">${SAVE.larva ? '🐛 Mascota Larva: +5 néctar por gota · ' : ''}Reina, ¡defiende tu colmena! 👑</div>`);
 }
 function playMenu() {
   setScreen(`<h1>▶ ¿Cómo quieres jugar?</h1><div class="grid4">
@@ -94,7 +97,7 @@ function levels(w) {
     const l = k + 1, ok = unlockedLevel(w, l), s = SAVE.prog[w + '-' + l] || 0, boss = l === 5 ? '👹' : l === 10 ? '👑' : (l === 3 || l === 8) ? '⭐' : '';
     return `<button class="lv ${ok ? '' : 'lock'} ${l % 5 === 0 ? 'boss' : ''}" data-a="${ok ? 'lvinfo' : 'locked'}" data-v="${w}-${l}"><b>${ok ? l : '🔒'}</b><i>${boss}</i><span>${[1, 2, 3].map(x => x <= s ? '⭐' : '·').join('')}</span></button>`;
   }).join('')}</div><p class="small center">👹 Mini jefe (nivel 5) · 👑 Jefe final (nivel 10) · ⭐ Mini jefe sorpresa (niveles 3 y 8)</p>`, 'worlds');
-  if (!SAVE.seen['w' + w]) { SAVE.seen['w' + w] = 1; saveGame(); showModal(`<h2>${W.e} ${W.n}</h2><p class="story">${W.story}</p><button class="btn big" data-a="hide">¡Vamos! 🐝</button>`); }
+  if (!SAVE.seen['w' + w]) { SAVE.seen['w' + w] = 1; saveGame(); showModal(`<h2>${W.e} ${W.n}</h2>${elderSays(W.story)}<button class="btn big" data-a="hide">¡Vamos! 🐝</button>`); }
 }
 function lvinfo(w, l) {
   const W = WORLDS[w], pool = [...new Set(poolFor(w, l))];
@@ -182,6 +185,7 @@ document.addEventListener('click', ev => {
   auInit(); const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
   const a = b.dataset.a, v = b.dataset.v; sfx('click');
   switch (a) {
+    case 'tutAgain': delete SAVE.seen.tut; saveGame(); begin('story', 0, 1); break;
     case 'main': hideModal(); if (scene === 'play') exitPlay(); main(); break;
     case 'play': playMenu(); break;
     case 'worlds': hideModal(); worlds(); break;

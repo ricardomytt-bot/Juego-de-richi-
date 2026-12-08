@@ -1,3 +1,10 @@
+# 🐝 Bee's — versión VERTICAL (estilo Clash Royale)
+
+- Pantalla **vertical 540×960**: el carril baja desde la entrada de los insectos (arriba) hasta tu colmena (abajo).
+- **Tú eres la Abeja Reina 👑** y diriges a todas las abejas. El **Gran Abuelo Zumbón** 👴 (anciano abeja) te enseña todo: tutorial guiado en el nivel 1-1 (con puntero), avisos de cada enemigo nuevo, intros de jefes y diálogos al ganar/perder. Puedes repetirlo con el botón 📖 Tutorial del menú.
+- **La colmena tiene vida (600)**: si los insectos la derriban, ¡pierdes! Los zánganos guardianes siguen limpiando el carril una vez.
+- Gráficos animados: alas en vuelo, sombras, rebote al golpear, embestidas, muertes con giro, partículas, luces, clima y fondo con perspectiva por mundo.
+
 # 🐝 Bee's: Defiende la Colmena
 
 Juego horizontal de defensa de torres en pixel art: una **línea ancha** con la colmena a la izquierda, donde colocas tus abejas en 3 niveles de profundidad. Mezcla los carriles de *Plants vs Zombies* 🌻 con el mazo de cartas de *Clash Royale* 👑.

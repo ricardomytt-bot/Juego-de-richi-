@@ -148,6 +148,17 @@ const ICON_DEF = {
   larva: H => { for (let i = 0; i < 4; i++) H.e(11 - i * 2.8, 10, 2.6, 2.6, i % 2 ? '#fff3c4' : '#ffe9a0'); H.p(12, 9, '#111'); H.p(13, 12, '#fff'); },
   star: H => { H.e(8, 8, 5, 5, '#ffd84a'); H.p(8, 1, '#ffd84a'); H.p(1, 6, '#ffd84a'); H.p(14, 6, '#ffd84a'); H.p(4, 14, '#ffd84a'); H.p(12, 14, '#ffd84a'); H.p(8, 4, '#fff7b0'); }
 };
+const ELDER_DEF = H => {
+  H.e(6.5, 10.5, 4.8, 3.8, '#e9d9a8'); H.clip(6.5, 10.5, 4.8, 3.8, () => { H.r(4, 5, 1, 12, '#8a7a5a'); H.r(7, 5, 1, 12, '#8a7a5a'); });
+  H.e(11.5, 9.3, 3, 2.9, '#f3e6bc'); H.e(12.4, 12.4, 2.7, 2.9, '#dcdce8'); H.e(11.4, 14, 1.7, 1.5, '#dcdce8');
+  H.p(12, 7.3, '#e6e6f0'); H.p(13, 7.2, '#e6e6f0'); H.p(14, 7.5, '#e6e6f0');
+  H.e(13.2, 9, 1, 1.15, '#111'); H.p(13, 8, '#fff');
+  [[12, 8], [14, 8], [12, 10], [14, 10], [13, 10], [13, 8]].forEach(a => H.p(a[0], a[1], '#9a5a1a'));
+  H.p(11, 9, '#9a5a1a'); H.p(15, 9, '#9a5a1a');
+  H.e(11.5, 5.6, 3, 1.5, '#3a8a5a'); H.r(9, 5, 6, 1, '#2a6a44'); H.p(11, 3, '#ffd23a');
+  H.line(2, 15, 3, 4, '#8a5a2a'); H.e(3, 3.5, 1.4, 1.4, '#7fffe0');
+  H.r(1, 10, 2, 1, '#2a1a0a'); H.p(6, 13, '#2a1a0a'); H.p(9, 13, '#2a1a0a');
+};
 const SP = { bee: {}, plant: {}, en: {}, boss: {}, icon: {}, built: '' };
 function buildSprites(skin) {
   skin = skin || 'default';
@@ -160,23 +171,23 @@ function buildSprites(skin) {
   SP.en.zombi = flipX(spr(16, 16, H => { beeBody(H, { body: '#8fbf6a', st: '#4b6b3a', eye: '#f33' }); H.r(10, 6, 3, 1, '#c9d9a0'); H.p(6, 4, '#8fbf6a'); }));
   for (const k in BOSS_DEF) SP.boss[k] = spr(24, 24, BOSS_DEF[k]);
   for (const k in ICON_DEF) SP.icon[k] = spr(16, 16, ICON_DEF[k]);
+  SP.elder = spr(16, 16, ELDER_DEF); SP.hive = propHive();
 }
-// ================= FONDOS POR CAPAS (320x180 -> x3) =================
-const LW = 320, LH = 180, LY0 = 87, LY1 = 152;
+
+// ================= FONDOS VERTICALES (180x320 -> x3 = 540x960) =================
+const LW = 180, LH = 320, LT = 30, LB = 232, LXL = 15, LXR = 165;
 function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 function lowC() { const c = document.createElement('canvas'); c.width = LW; c.height = LH; return c; }
 function PXL(c) {
   const g = c.getContext('2d');
-  const o = {
+  return {
     g, r(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x | 0, y | 0, w | 0, h | 0); }, p(x, y, col) { g.fillStyle = col; g.fillRect(x | 0, y | 0, 1, 1); },
     pe(cx, cy, rx, ry, col) { g.fillStyle = col; for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const a = (x + .5 - cx) / rx, b = (y + .5 - cy) / ry; if (a * a + b * b <= 1) g.fillRect(x, y, 1, 1); } },
     grad(y0, y1, stops) { for (let y = y0; y < y1; y++) { const t = (y - y0) / (y1 - y0 - 1 || 1); let i = 0; while (i < stops.length - 2 && t > stops[i + 1][0]) i++; const a = stops[i], b = stops[i + 1], f = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))); for (let x = 0; x < LW; x++) { g.fillStyle = f > bayer(x, y) ? b[1] : a[1]; g.fillRect(x, y, 1, 1); } } },
     put(c, x, y) { g.drawImage(c, x | 0, y | 0); }
   };
-  return o;
 }
 function up(c) { const big = document.createElement('canvas'); big.width = VW; big.height = VH; const g = big.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, VW, VH); return big; }
-// ---- props con el mismo shader ----
 function propHive() {
   return spr(48, 64, H => {
     H.r(23, 0, 2, 8, '#5a3a1a');
@@ -201,81 +212,61 @@ function propPine(sz, col, col2) {
   }, 1);
 }
 function propCactus(h) { return spr(20, h, H => { H.r(8, 4, 5, h - 4, '#3f9a4a'); H.e(10.5, 5, 2.5, 3, '#3f9a4a'); H.r(3, h * .45, 3, 8, '#3f9a4a'); H.r(3, h * .45 + 6, 6, 3, '#3f9a4a'); H.r(15, h * .3, 3, 9, '#3f9a4a'); H.r(12, h * .3 + 7, 5, 3, '#3f9a4a'); H.p(10, 3, '#ff7bb5'); H.p(11, 3, '#ff7bb5'); }, 1); }
-function propStump(night) { return spr(44, 70, H => { H.r(10, 20, 24, 50, night ? '#3a2616' : '#7a5a34'); H.e(22, 20, 12, 4, night ? '#4a321e' : '#9a7a4c'); H.r(2, 62, 12, 8, night ? '#3a2616' : '#7a5a34'); H.r(30, 62, 12, 8, night ? '#3a2616' : '#7a5a34'); for (let i = 0; i < 5; i++) H.r(13 + i * 5, 26, 1, 40, night ? '#2a1a0e' : '#5a3e20'); }, 1); }
-function propOak() {
-  return spr(70, 160, H => {
-    H.r(8, 30, 34, 130, '#7a4a24'); H.r(0, 140, 50, 20, '#7a4a24'); H.r(40, 60, 30, 8, '#7a4a24'); H.r(40, 90, 26, 6, '#7a4a24');
-    for (let i = 0; i < 9; i++) H.r(11 + i * 3.5, 36, 1, 120, '#5a3414');
-    [[20, 22, 26, 20, '#2f8f3f'], [48, 24, 24, 18, '#3da64a'], [8, 30, 18, 16, '#2a7a38'], [34, 14, 22, 16, '#4cb85a'], [60, 70, 12, 9, '#3da64a'], [58, 96, 10, 8, '#2f8f3f']].forEach(a => H.e(a[0], a[1], a[2], a[3], a[4]));
-  }, 1);
-}
-function propRaft() { return spr(60, 34, H => { for (let i = 0; i < 4; i++) H.e(30, 8 + i * 7, 29, 4.2, i % 2 ? '#8a5a2a' : '#a8743a'); for (let i = 0; i < 4; i++) H.e(2 + (i % 2) * 56, 8 + i * 7, 1.6, 3.6, '#c9a36a'); }, 1); }
 function propRock(w, h, c) { return spr(w, h, H => { H.e(w / 2, h * .62, w * .48, h * .38, c); H.e(w * .4, h * .45, w * .3, h * .3, c); }, 1); }
 function propMush(c) { return spr(12, 12, H => { H.r(5, 6, 3, 5, '#e8dcc0'); H.e(6.5, 5, 5, 3.5, c); H.p(4, 4, '#fff'); H.p(8, 5, '#fff'); }, 1); }
 function propLantern() { return spr(10, 16, H => { H.r(4, 0, 2, 3, '#3a2a1a'); H.r(1, 3, 8, 10, '#ffcf4a'); H.r(2, 5, 6, 6, '#fff4a0'); H.r(0, 13, 10, 2, '#3a2a1a'); }, 1); }
-
-function laneBase(b, c1, c2, c3, edge, hi, rd) {
-  for (let y = LY0; y < LY1; y++) for (let x = 0; x < LW; x++) { const n = rd(); b.p(x, y, n < .12 ? c2 : n > .93 ? c3 : c1); }
-  b.r(0, LY0 - 1, LW, 1, edge); b.r(0, LY0, LW, 1, hi); b.r(0, LY1, LW, 1, edge); b.r(0, LY1 - 1, LW, 1, 'rgba(0,0,0,.25)');
-  for (let i = 0; i < 40; i++) b.pe(30 + rd() * 290, LY0 + 4 + rd() * (LY1 - LY0 - 8), 1.5 + rd() * 1.5, 1 + rd(), c3);
+function propBush(c1, c2) { return spr(24, 16, H => { H.e(8, 10, 8, 5, c1); H.e(16, 10, 8, 5, c1); H.e(12, 7, 8, 5, c2); }, 1); }
+function laneV(b, c, rd) {
+  const [c1, c2, c3, edge, hi] = c;
+  for (let y = LT; y < LB; y++) for (let x = LXL; x < LXR; x++) { const n = rd(); b.p(x, y, n < .12 ? c2 : n > .93 ? c3 : c1); }
+  b.r(LXL - 1, LT, 1, LB - LT, edge); b.r(LXR, LT, 1, LB - LT, edge); b.r(LXL, LT, 1, LB - LT, hi); b.r(LXR - 1, LT, 1, LB - LT, 'rgba(0,0,0,.25)');
+  for (let i = 0; i < 46; i++) b.pe(LXL + 4 + rd() * (LXR - LXL - 8), LT + 6 + rd() * (LB - LT - 12), 1.5 + rd() * 1.5, 1 + rd(), c3);
 }
-const SCENE = {
-  0(a, b, rd) {
-    a.grad(0, 115, [[0, '#3d9cec'], [.5, '#8ed2ff'], [1, '#e8f9ff']]); a.pe(262, 36, 14, 14, '#fff6b0'); a.pe(262, 36, 11, 11, '#ffe84a');
-    b.pe(60, 100, 120, 40, '#8cc7a8'); b.pe(220, 104, 140, 44, '#79bb95'); b.pe(20, 108, 80, 26, '#5aa66c'); b.pe(170, 114, 120, 30, '#4e9a60'); b.pe(300, 110, 90, 28, '#5aa66c');
-    const trees = [propTree(40, ['#2c7a3a', '#3fa24c', '#4cb85a'], '#6b4423', 1), propTree(30, ['#2a8a46', '#3fb85a', '#5ad06a'], '#6b4423', 2), propTree(52, ['#2f8f3f', '#3da64a', '#58c564'], '#6b4423', 3)];
-    for (let i = 0; i < 13; i++) { const t = trees[i % 3]; b.put(t, 56 + i * 20 + rd() * 6 - t.width / 2, 92 - t.height + (i % 2) * 2); }
-    b.r(0, 80, LW, 8, '#5cb848'); for (let x = 0; x < LW; x += 2) b.p(x + (rd() * 2 | 0), 78 + (rd() * 4 | 0), rd() > .5 ? '#7fd05a' : '#4a9c3a');
-    laneBase(b, '#c4935a', '#b8854d', '#d9ab72', '#6a4426', '#e6bf85', rd);
-    b.r(0, LY1 + 1, LW, 40, '#4aa83c'); for (let x = 0; x < LW; x++) b.p(x, LY1 + 1 + (rd() * 3 | 0), rd() > .5 ? '#6ac84a' : '#3a8a30');
-    for (let i = 0; i < 26; i++) { const x = 52 + rd() * 266, y = 78 + rd() * 8; b.p(x, y, ['#fff', '#ffe14a', '#ff9ac8', '#b58aff'][rd() * 4 | 0]); b.p(x, y + 1, '#3a8a30'); }
-    b.put(propOak(), -2, 19); b.put(propHive(), 4, 44);
-  },
-  1(a, b, rd) {
-    a.grad(0, 100, [[0, '#6aa8cc'], [.5, '#a8d4e4'], [1, '#e6f6f0']]); a.pe(80, 40, 12, 12, '#fffbe0');
-    b.pe(70, 92, 120, 30, '#7aa89a'); b.pe(240, 96, 130, 32, '#6a9a8a');
-    for (let i = 0; i < 11; i++) b.put(propTree(36 + (i % 3) * 8, ['#3a8a66', '#4aa07a', '#5ab890'], '#5a4a30', 20 + i), 50 + i * 26 - 10, 66 - (i % 2) * 3);
-    for (let y = 62; y < LY0; y++) for (let x = 0; x < LW; x++) { const n = rd(); b.p(x, y, n < .08 ? '#7fcde8' : (y % 5 === 0 ? '#4a9fc4' : '#3f94bc')); }
-    for (let i = 0; i < 22; i++) { const x = 52 + rd() * 266; b.r(x, 70 + rd() * 10, 1, 16, '#5a7a3a'); b.pe(x, 68 + rd() * 8, 1.4, 3.2, '#7a4a24'); }
-    const rowH = (LY1 - LY0) / 3;
-    laneBase(b, '#72915a', '#5f7f48', '#8aaa6a', '#3a4a28', '#9ac07a', rd);
-    for (let y = Math.round(LY0 + rowH); y < Math.round(LY0 + 2 * rowH); y++) for (let x = 0; x < LW; x++) { const n = rd(); b.p(x, y, n < .1 ? '#8fdcf4' : (n > .9 ? '#2a7ab0' : '#3a9ad0')); }
-    b.r(0, Math.round(LY0 + rowH) - 1, LW, 2, '#c8e8d0'); b.r(0, Math.round(LY0 + 2 * rowH) - 1, LW, 2, '#c8e8d0');
-    b.r(0, LY1 + 1, LW, 40, '#58783e');
-    b.put(propRaft(), 0, 128); b.put(propHive(), 6, 52);
-    b.put(propOak(), -30, 30);
-  },
-  2(a, b, rd) {
-    a.grad(0, 115, [[0, '#ff8f45'], [.35, '#ffb764'], [.7, '#ffdc98'], [1, '#fff0c4']]); a.pe(250, 40, 22, 22, '#ffe8a0'); a.pe(250, 40, 18, 18, '#fff6cc'); a.pe(250, 40, 14, 14, '#ffffff');
-    for (let i = 0; i < 6; i++) { const x = 20 + i * 60 + rd() * 20, w = 24 + rd() * 20, h = 18 + rd() * 22; b.r(x, 92 - h, w, h, '#c4703c'); for (let y = 0; y < h; y += 4) b.r(x, 92 - h + y, w, 1, '#a85a30'); b.r(x, 92 - h, w, 2, '#dc8a50'); }
-    b.pe(60, 106, 120, 30, '#e8aa60'); b.pe(230, 108, 130, 34, '#dc9a50'); b.pe(300, 100, 60, 20, '#e8aa60');
-    b.pe(120, 120, 150, 30, '#d08a40');
-    for (let i = 0; i < 6; i++) b.put(propCactus(26 + (i % 3) * 8), 70 + i * 44 + rd() * 10, 84 - (i % 3) * 3);
-    b.r(0, 80, LW, 8, '#e4b872');
-    laneBase(b, '#ecc684', '#e0b672', '#f6dca0', '#a8783a', '#f8e0a8', rd);
-    for (let k = 0; k < 14; k++) { let x = 60 + rd() * 250, y = LY0 + 5 + rd() * 50; for (let s = 0; s < 8; s++) { b.p(x, y, '#b88a4a'); x += rd() > .5 ? 1 : -1; y += 1; } }
-    b.r(0, LY1 + 1, LW, 40, '#dcae64');
-    b.put(propStump(false), 2, 58); b.put(propHive(), 4, 40);
-    for (let i = 0; i < 5; i++) b.put(propRock(14, 10, '#a8886a'), 60 + rd() * 250, 76 + rd() * 6);
-  },
-  3(a, b, rd) {
-    a.grad(0, 130, [[0, '#04061a'], [.5, '#0b1240'], [1, '#1a2c6a']]);
-    for (let i = 0; i < 130; i++) { const x = rd() * LW, y = rd() * 90; a.p(x, y, rd() > .8 ? '#ffffff' : '#9fb4ff'); if (rd() > .93) { a.p(x + 1, y, '#9fb4ff'); a.p(x, y + 1, '#9fb4ff'); } }
-    a.pe(258, 36, 16, 16, '#fffbe0'); a.pe(254, 32, 3, 3, '#e6dfb0'); a.pe(263, 40, 4, 4, '#e6dfb0'); a.pe(262, 28, 2, 2, '#e6dfb0');
-    b.pe(80, 104, 130, 30, '#0c1c30'); b.pe(250, 106, 130, 32, '#0a1828');
-    for (let i = 0; i < 16; i++) b.put(propPine(20 + (i % 3) * 6, '#0a2a2c', '#0e3a3a'), 44 + i * 18 + rd() * 6, 66 + (i % 2) * 6);
-    b.r(0, 82, LW, 6, '#12303a'); for (let x = 0; x < LW; x += 3) b.p(x, 80 + (rd() * 3 | 0), '#1a4450');
-    laneBase(b, '#27444e', '#1d3640', '#36606a', '#0a1a22', '#4a7a82', rd);
-    b.r(0, LY1 + 1, LW, 40, '#16303a');
-    for (let i = 0; i < 12; i++) b.put(propMush(['#40e0d0', '#ff7ad0', '#7affb0'][i % 3]), 56 + rd() * 262, 74 + rd() * 8);
-    b.put(propStump(true), 2, 58); b.put(propHive(), 4, 40); b.put(propLantern(), 40, 98);
+const CFG = [
+  { sky: [[0, '#3d9cec'], [.5, '#8ed2ff'], [1, '#e8f9ff']], ground: ['#5cb848', '#4aa83c', '#7fd05a'], lane: ['#c4935a', '#b8854d', '#d9ab72', '#6a4426', '#e6bf85'], plaza: ['#b58a52', '#9a7440'], far: '#79bb95' },
+  { sky: [[0, '#6aa8cc'], [.5, '#a8d4e4'], [1, '#e6f6f0']], ground: ['#5f8f4a', '#527f3f', '#7ab05a'], lane: ['#72915a', '#5f7f48', '#8aaa6a', '#3a4a28', '#9ac07a'], plaza: ['#8a6a3a', '#6a4a24'], far: '#6a9a8a' },
+  { sky: [[0, '#ff8f45'], [.35, '#ffb764'], [.7, '#ffdc98'], [1, '#fff0c4']], ground: ['#e4b872', '#d8aa64', '#f0cc88'], lane: ['#ecc684', '#e0b672', '#f6dca0', '#a8783a', '#f8e0a8'], plaza: ['#c89a58', '#a8783a'], far: '#d98f45' },
+  { sky: [[0, '#04061a'], [.5, '#0b1240'], [1, '#1a2c6a']], ground: ['#17323c', '#122a34', '#24505a'], lane: ['#27444e', '#1d3640', '#36606a', '#0a1a22', '#4a7a82'], plaza: ['#2a4a54', '#1a323c'], far: '#0c1c30' }
+];
+function sceneP(w, a, b, rd) {
+  const C = CFG[w];
+  a.grad(0, 150, C.sky);
+  if (w === 0) { a.pe(140, 24, 14, 14, '#fff6b0'); a.pe(140, 24, 11, 11, '#ffe84a'); }
+  if (w === 1) { a.pe(40, 26, 12, 12, '#fffbe0'); }
+  if (w === 2) { a.pe(138, 28, 22, 22, '#ffe8a0'); a.pe(138, 28, 18, 18, '#fff6cc'); a.pe(138, 28, 14, 14, '#ffffff'); }
+  if (w === 3) { for (let i = 0; i < 120; i++) { const x = rd() * LW, y = rd() * 120; a.p(x, y, rd() > .8 ? '#ffffff' : '#9fb4ff'); } a.pe(142, 30, 16, 16, '#fffbe0'); a.pe(138, 26, 3, 3, '#e6dfb0'); a.pe(147, 34, 4, 4, '#e6dfb0'); a.pe(146, 22, 2, 2, '#e6dfb0'); }
+  // suelo y horizonte
+  for (let y = 26; y < LH; y++) for (let x = 0; x < LW; x++) { const n = rd(); b.p(x, y, n < .1 ? C.ground[1] : n > .94 ? C.ground[2] : C.ground[0]); }
+  b.pe(40, 34, 70, 16, C.far); b.pe(140, 32, 70, 14, C.far);
+  // laterales
+  const side = (x, y, i) => {
+    if (w === 0) { const t = propTree(30 + (i % 3) * 4, ['#2c7a3a', '#3fa24c', '#4cb85a'], '#6b4423', 10 + i); b.put(t, x - t.width / 2, y - t.height + 6); }
+    else if (w === 1) { const t = propTree(30, ['#3a8a66', '#4aa07a', '#5ab890'], '#5a4a30', 30 + i); b.put(t, x - t.width / 2, y - t.height + 6); for (let k = 0; k < 3; k++) { b.r(x + (k - 1) * 4, y + 2, 1, 8, '#5a7a3a'); b.pe(x + (k - 1) * 4, y, 1.3, 3, '#7a4a24'); } }
+    else if (w === 2) { if (i % 2) b.put(propCactus(26 + (i % 3) * 6), x - 10, y - 24); else b.put(propRock(18, 12, '#a8886a'), x - 9, y - 8); }
+    else { const t = propPine(18 + (i % 3) * 4, '#0a2a2c', '#0e3a3a'); b.put(t, x - t.width / 2, y - t.height + 4); if (i % 2) b.put(propMush(['#40e0d0', '#ff7ad0', '#7affb0'][i % 3]), x + 8, y - 4); }
+  };
+  for (let i = 0; i < 8; i++) { side(2 + rd() * 6, 56 + i * 26, i); side(LW - 2 - rd() * 6, 66 + i * 26, i + 3); }
+  for (let i = 0; i < 40; i++) { const x = rd() > .5 ? rd() * 12 : LW - rd() * 12, y = 40 + rd() * 230; if (w === 0 || w === 1) { b.p(x, y, ['#fff', '#ffe14a', '#ff9ac8', '#b58aff'][rd() * 4 | 0]); b.p(x, y + 1, '#3a8a30'); } }
+  // carril
+  laneV(b, C.lane, rd);
+  if (w === 1) { // río central: columnas 1 y 2
+    const x0 = Math.round(LXL + (LXR - LXL) / 4), x1 = Math.round(LXL + (LXR - LXL) * 3 / 4);
+    for (let y = LT; y < LB; y++) for (let x = x0; x < x1; x++) { const n = rd(); b.p(x, y, n < .1 ? '#8fdcf4' : n > .9 ? '#2a7ab0' : '#3a9ad0'); }
+    b.r(x0 - 1, LT, 2, LB - LT, '#c8e8d0'); b.r(x1 - 1, LT, 2, LB - LT, '#c8e8d0');
+    for (let y = 0; y < 52; y++) for (let x = x0 - 8; x < x1 + 8; x++) if (y + LB > LB && rd() > .02) b.p(x, LB + y, rd() < .1 ? '#8fdcf4' : '#3a9ad0');
   }
-};
+  // puerta de los insectos (arriba) y plaza (abajo)
+  b.pe(90, LT + 2, 54, 9, w === 3 ? '#050c12' : w === 2 ? '#7a4a22' : '#1a3a1a'); b.pe(90, LT + 4, 46, 6, w === 3 ? '#02060a' : '#2a1408');
+  b.pe(90, 258, 84, 24, C.plaza[0]); b.pe(90, 260, 76, 20, C.plaza[1]); b.pe(90, 257, 70, 18, C.plaza[0]);
+  for (let i = 0; i < 30; i++) b.pe(30 + rd() * 120, 244 + rd() * 28, 1.5 + rd(), 1, C.lane[2]);
+  if (w === 3) b.put(propLantern(), 60, 236);
+  if (w === 0 || w === 1) for (let i = 0; i < 6; i++) b.put(propBush('#2f8f3f', '#4cb85a'), 6 + i * 30 + rd() * 8, 270 + rd() * 6);
+}
 const BG = [];
 function makeBG(w) {
   const A = lowC(), B = lowC(), a = PXL(A), b = PXL(B), rd = rng(w * 131 + 7);
-  SCENE[w](a, b, rd);
+  sceneP(w, a, b, rd);
   return { sky: up(A), front: up(B) };
 }
-function makeCloud(seed, pal) { const rd = rng(seed); return spr(60, 22, H => { for (let i = 0; i < 6; i++) H.e(10 + i * 8 + rd() * 4, 12 + Math.sin(i) * 3, 8 + rd() * 4, 6 + rd() * 3, '#ffffff'); H.e(30, 15, 28, 5, '#ffffff'); }, 1); }
+function makeCloud(seed) { const rd = rng(seed); return spr(60, 22, H => { for (let i = 0; i < 6; i++) H.e(10 + i * 8 + rd() * 4, 12 + Math.sin(i) * 3, 8 + rd() * 4, 6 + rd() * 3, '#ffffff'); H.e(30, 15, 28, 5, '#ffffff'); }, 1); }
 const CLOUDS = [];

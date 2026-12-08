@@ -1,6 +1,9 @@
 'use strict';
 // ============ CONSTANTES ============
-const VW = 960, VH = 540, CW = 72, CH = 64, FX = 150, FY = 262, COLS = 11, ROWS = 3; // una línea ancha con 3 niveles de profundidad
+// Pantalla VERTICAL (como Clash Royale): 540x960. La lógica usa un "carril" horizontal (x = avance hacia la colmena,
+// y = lateral) que se proyecta en pantalla con S(): sx = LANE_X0 + y, sy = LANE_Y0 - x.
+const VW = 540, VH = 960, CW = 72, CH = 112, FX = 0, FY = 0, COLS = 8, ROWS = 4, LX1 = COLS * CW, LANE_X0 = 46, LANE_Y0 = 690;
+const S = (x, y) => [LANE_X0 + y, LANE_Y0 - x];
 const RAR = ['Común', 'Rara', 'Épica', 'Legendaria'];
 const RARC = ['#cfd6e0', '#4aa3ff', '#b35cff', '#ffc83d'];
 
@@ -31,10 +34,10 @@ const WORLDS = [
     desc: 'Tu hogar en el viejo roble. ¡Aprende lo básico!',
     story: 'Tu colmena vive en lo alto de un viejo roble 🌳. Un día, los insectos del bosque deciden robar toda la miel... ¡Defiende tu hogar, pequeña abeja!',
     weather: ['sol', 'sol', 'lluvia', 'viento'], mini: 'b_oruga', boss: 'b_arana', tip: '☀️ Mundo normal' },
-  { n: 'El Río', e: '🌊', water: [1], costMult: 1, start: 150, dark: false, prodMult: 1, sky: 9, skyVal: 25,
+  { n: 'El Río', e: '🌊', water: [1, 2], costMult: 1, start: 150, dark: false, prodMult: 1, sky: 9, skyVal: 25,
     desc: 'La colmena cayó al río. ¡Necesitas nenúfares 🪷 para el agua!',
     story: 'Una gran tormenta ⛈️ arranca el roble y tu colmena cae al río 🌊. Flota sobre un tronco... ¡y los bichos acuáticos nadan hacia ti! Usa Nenúfares 🪷 para defender el agua.',
-    weather: ['sol', 'lluvia', 'lluvia', 'viento'], mini: 'b_cangrejo', boss: 'b_sapo', tip: '🌊 Canal de agua en el camino: ¡usa Nenúfares!' },
+    weather: ['sol', 'lluvia', 'lluvia', 'viento'], mini: 'b_cangrejo', boss: 'b_sapo', tip: '🌊 Río en el centro del camino: ¡usa Nenúfares!' },
   { n: 'La Sequía', e: '🏜️', water: [], costMult: 1.5, start: 250, dark: false, prodMult: 1.15, sky: 10, skyVal: 25,
     desc: 'El río se secó. Arena, calor y TODO cuesta +50% 💸',
     story: 'El río se secó ☀️ y tu colmena quedó varada en un desierto 🏜️. Con tanto calor, las flores casi no dan néctar y todo cuesta más. ¡Gasta con inteligencia!',
@@ -125,7 +128,7 @@ function levelDiff(w, l) { return w * 8 + l; }
 function levelDur(w, l) { return 70 + l * 8 + w * 10; }
 function poolFor(w, l) { return POOLS[w].filter(p => p[1] <= l).map(p => p[0]); }
 function rowsFor(w, id) {
-  const ed = ED[id], water = WORLDS[w].water, all = [0, 1, 2];
+  const ed = ED[id], water = WORLDS[w].water, all = [0, 1, 2, 3];
   if (ed.air) return all;
   if (ed.water) return water;
   return all.filter(r => !water.includes(r));
@@ -148,8 +151,8 @@ function genLevel(w, l) {
   // mini jefe sorpresa (elite) en niveles 3 y 8
   if (l === 3 || l === 8) add(dur * 0.65, pool[pool.length - 1], true);
   // jefes
-  if (l === 5) spawns.push({ t: dur * 0.6, id: WORLDS[w].mini, row: 1, boss: true });
-  if (l === 10) spawns.push({ t: dur * 0.6, id: WORLDS[w].boss, row: 1, boss: true });
+  if (l === 5) spawns.push({ t: dur * 0.6, id: WORLDS[w].mini, row: 0, boss: true });
+  if (l === 10) spawns.push({ t: dur * 0.6, id: WORLDS[w].boss, row: 0, boss: true });
   spawns.sort((a, b) => a.t - b.t);
   return { dur, spawns, flags, hpMult: 1 + (d - 1) * 0.018 };
 }
