@@ -1,6 +1,6 @@
 # 🐝 Bee's: Defiende la Colmena
 
-Juego horizontal de defensa de torres en pixel art. Mezcla los carriles de *Plants vs Zombies* 🌻 con el mazo de cartas de *Clash Royale* 👑.
+Juego horizontal de defensa de torres en pixel art: una **línea ancha** con la colmena a la izquierda, donde colocas tus abejas en 3 niveles de profundidad. Mezcla los carriles de *Plants vs Zombies* 🌻 con el mazo de cartas de *Clash Royale* 👑.
 Sin instalación: abre `bees/index.html` en el navegador.
 
 ## 🌍 Mundos (4 × 10 niveles)
@@ -24,3 +24,6 @@ combos · poderes de la Reina · estrellas por nivel · huevos dorados secretos 
 ## 🧱 Archivos
 `data.js` (cartas, mundos, enemigos, generador de niveles) · `sprites.js` (pixel art procedural) · `audio.js` · `game.js` (motor) · `ui.js` (menús y guardado).
 Para ajustar la dificultad edita `levelDiff`, `genLevel` y los valores de `WORLDS`/`ED` en `data.js`.
+
+## 🎨 Gráficos
+Sprites dibujados a 2x con un *shader de pixel art* propio (luz, 5 tonos con matiz, dithering, contorno de color), alas animadas, sombras, fondos por capas con parallax de nubes, props sombreados (colmena gigante, árboles, cactus…), iluminación aditiva, partículas, viñeta y HUD de madera con panal. El lienzo renderiza a 2x para verse nítido.

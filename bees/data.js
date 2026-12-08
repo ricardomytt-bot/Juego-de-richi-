@@ -1,6 +1,6 @@
 'use strict';
 // ============ CONSTANTES ============
-const VW = 960, VH = 540, CW = 96, CH = 80, FX = 96, FY = 60, COLS = 9, ROWS = 5;
+const VW = 960, VH = 540, CW = 72, CH = 64, FX = 150, FY = 262, COLS = 11, ROWS = 3; // una línea ancha con 3 niveles de profundidad
 const RAR = ['Común', 'Rara', 'Épica', 'Legendaria'];
 const RARC = ['#cfd6e0', '#4aa3ff', '#b35cff', '#ffc83d'];
 
@@ -31,10 +31,10 @@ const WORLDS = [
     desc: 'Tu hogar en el viejo roble. ¡Aprende lo básico!',
     story: 'Tu colmena vive en lo alto de un viejo roble 🌳. Un día, los insectos del bosque deciden robar toda la miel... ¡Defiende tu hogar, pequeña abeja!',
     weather: ['sol', 'sol', 'lluvia', 'viento'], mini: 'b_oruga', boss: 'b_arana', tip: '☀️ Mundo normal' },
-  { n: 'El Río', e: '🌊', water: [2, 3], costMult: 1, start: 150, dark: false, prodMult: 1, sky: 9, skyVal: 25,
+  { n: 'El Río', e: '🌊', water: [1], costMult: 1, start: 150, dark: false, prodMult: 1, sky: 9, skyVal: 25,
     desc: 'La colmena cayó al río. ¡Necesitas nenúfares 🪷 para el agua!',
     story: 'Una gran tormenta ⛈️ arranca el roble y tu colmena cae al río 🌊. Flota sobre un tronco... ¡y los bichos acuáticos nadan hacia ti! Usa Nenúfares 🪷 para defender el agua.',
-    weather: ['sol', 'lluvia', 'lluvia', 'viento'], mini: 'b_cangrejo', boss: 'b_sapo', tip: '🌊 2 carriles de agua: ¡usa Nenúfares!' },
+    weather: ['sol', 'lluvia', 'lluvia', 'viento'], mini: 'b_cangrejo', boss: 'b_sapo', tip: '🌊 Canal de agua en el camino: ¡usa Nenúfares!' },
   { n: 'La Sequía', e: '🏜️', water: [], costMult: 1.5, start: 250, dark: false, prodMult: 1.15, sky: 10, skyVal: 25,
     desc: 'El río se secó. Arena, calor y TODO cuesta +50% 💸',
     story: 'El río se secó ☀️ y tu colmena quedó varada en un desierto 🏜️. Con tanto calor, las flores casi no dan néctar y todo cuesta más. ¡Gasta con inteligencia!',
@@ -125,14 +125,14 @@ function levelDiff(w, l) { return w * 8 + l; }
 function levelDur(w, l) { return 70 + l * 8 + w * 10; }
 function poolFor(w, l) { return POOLS[w].filter(p => p[1] <= l).map(p => p[0]); }
 function rowsFor(w, id) {
-  const ed = ED[id], water = WORLDS[w].water, all = [0, 1, 2, 3, 4];
+  const ed = ED[id], water = WORLDS[w].water, all = [0, 1, 2];
   if (ed.air) return all;
   if (ed.water) return water;
   return all.filter(r => !water.includes(r));
 }
 function genLevel(w, l) {
   const d = levelDiff(w, l), dur = levelDur(w, l), pool = poolFor(w, l), spawns = [];
-  const n = Math.round(7 + d * 0.95);
+  const n = Math.round(6 + d * 0.72);
   const first = 22;
   const add = (t, id, elite) => {
     const rows = rowsFor(w, id); if (!rows.length) return;
@@ -143,13 +143,13 @@ function genLevel(w, l) {
     add(first + (dur - first) * u, pool[Math.floor(Math.random() * pool.length)]);
   }
   // oleadas enormes (banderas)
-  const flags = [dur * 0.5, dur * 0.92], bursts = 2 + Math.floor(d / 8);
+  const flags = [dur * 0.5, dur * 0.92], bursts = 2 + Math.floor(d / 10);
   flags.forEach(ft => { for (let i = 0; i < bursts; i++) add(ft + Math.random() * 3, pool[Math.floor(Math.random() * pool.length)]); });
   // mini jefe sorpresa (elite) en niveles 3 y 8
   if (l === 3 || l === 8) add(dur * 0.65, pool[pool.length - 1], true);
   // jefes
-  if (l === 5) spawns.push({ t: dur * 0.6, id: WORLDS[w].mini, row: 2, boss: true });
-  if (l === 10) spawns.push({ t: dur * 0.6, id: WORLDS[w].boss, row: 2, boss: true });
+  if (l === 5) spawns.push({ t: dur * 0.6, id: WORLDS[w].mini, row: 1, boss: true });
+  if (l === 10) spawns.push({ t: dur * 0.6, id: WORLDS[w].boss, row: 1, boss: true });
   spawns.sort((a, b) => a.t - b.t);
   return { dur, spawns, flags, hpMult: 1 + (d - 1) * 0.018 };
 }
