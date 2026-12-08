@@ -1,7 +1,7 @@
 'use strict';
 // ================= MOTOR DEL JUEGO =================
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
-cv.width = VW * 2; cv.height = VH * 2; ctx.imageSmoothingEnabled = false;
+cv.width = VW * 2; cv.height = VH * 2; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
 let scene = 'menu', P = null, PL = null, T = 0, lastT = 0;
 const mouse = { x: 480, y: 270 };
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -299,8 +299,8 @@ function finish(res) {
   } else if (k === 'endless') {
     info.score = P.wave; info.miel = P.wave * 20 + P.kills; if (P.wave > SAVE.st.endlessBest) SAVE.st.endlessBest = P.wave; info.res = 'end';
   } else if (k === 'duel') {
-    if (res === 'win') { info.tr = 22 + Math.floor(Math.random() * 8); info.miel = 80; info.gems = 1; SAVE.st.duelW++; mis('win', 1); }
-    else { info.tr = -Math.min(SAVE.trophies, 14); info.miel = 20; SAVE.st.duelL++; }
+    if (res === 'win') { info.tr = 22 + Math.floor(Math.random() * 8); info.miel = 140; info.gems = 1; SAVE.st.duelW++; mis('win', 1); }
+    else { info.tr = -Math.min(SAVE.trophies, 14); info.miel = 35; SAVE.st.duelL++; }
     SAVE.trophies = Math.max(0, SAVE.trophies + info.tr);
   }
   SAVE.miel += info.miel; SAVE.gems += info.gems; checkAch(); saveGame();
@@ -379,15 +379,15 @@ function clickPolen(x, y) {
 
 // ---------------- DIBUJO ----------------
 function text(s, x, y, size, col, al, st) {
-  ctx.font = `bold ${size}px "Courier New",monospace`; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle';
+  ctx.font = `700 ${size}px "Fredoka","Baloo 2","Trebuchet MS",Verdana,sans-serif`; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle';
   ctx.lineWidth = Math.max(2, size / 4.5); ctx.strokeStyle = st || '#2a1608'; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); ctx.fillStyle = col || '#fff'; ctx.fillText(s, x, y);
 }
-function chamfer(x, y, w, h, c) { ctx.beginPath(); ctx.moveTo(x + c, y); ctx.lineTo(x + w - c, y); ctx.lineTo(x + w, y + c); ctx.lineTo(x + w, y + h - c); ctx.lineTo(x + w - c, y + h); ctx.lineTo(x + c, y + h); ctx.lineTo(x, y + h - c); ctx.lineTo(x, y + c); ctx.closePath(); }
+function chamfer(x, y, w, h, c) { ctx.beginPath(); ctx.roundRect(x, y, w, h, Math.min(c * 2.4, h / 2, w / 2)); }
 function shadeHex(hex, a) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => a > 0 ? v + (255 - v) * a : v * (1 + a)); return `rgb(${c.map(v => Math.max(0, Math.min(255, v | 0))).join(',')})`; }
 function box(x, y, w, h, fill, bord) {
-  chamfer(x - 3, y - 3, w + 6, h + 6, 6); ctx.fillStyle = bord || '#1e0f06'; ctx.fill();
-  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, shadeHex(fill, .28)); g.addColorStop(.5, fill); g.addColorStop(1, shadeHex(fill, -.32));
-  chamfer(x, y, w, h, 4); ctx.fillStyle = g; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(x + 4, y + 1, w - 8, 2);
+  chamfer(x - 3, y - 3, w + 6, h + 6, 6); ctx.fillStyle = bord || '#4a2a12'; ctx.fill();
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, shadeHex(fill, .3)); g.addColorStop(.55, fill); g.addColorStop(1, shadeHex(fill, -.22));
+  chamfer(x, y, w, h, 5); ctx.fillStyle = g; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.roundRect(x + 5, y + 2, w - 10, Math.max(3, h * .16), 4); ctx.fill();
 }
 function sprite(c, x, y, sc, flip, sx, sy) {
   const k = c.k || 1, w = c.width * sc / k, h = c.height * sc / k; sx = sx || 1; sy = sy || 1;
@@ -395,7 +395,10 @@ function sprite(c, x, y, sc, flip, sx, sy) {
 }
 function sprC(c, x, y, sc) { const k = c.k || 1, h = c.height * sc / k, w = c.width * sc / k; ctx.drawImage(c, x - w / 2, y - h / 2, w, h); }
 function outlineCB(c, x, y, sc, col) { if (!SAVE.opt.cb) return; const t = tintOf(c, col), k = c.k || 1, w = c.width * sc / k, h = c.height * sc / k; [[-2, 0], [2, 0], [0, -2], [0, 2]].forEach(o => ctx.drawImage(t, x - w / 2 + o[0], y - h / 2 + o[1], w, h)); }
-function hpBar(x, y, w, f, col) { ctx.fillStyle = '#1b1020'; ctx.fillRect(x - w / 2 - 2, y - 2, w + 4, 8); ctx.fillStyle = '#3a0a10'; ctx.fillRect(x - w / 2, y, w, 4); const g = ctx.createLinearGradient(0, y, 0, y + 4); g.addColorStop(0, shadeHex(col, .4)); g.addColorStop(1, col); ctx.fillStyle = g; ctx.fillRect(x - w / 2, y, Math.max(0, w * f), 4); }
+function hpBar(x, y, w, f, col) {
+  ctx.fillStyle = '#2b1630'; ctx.beginPath(); ctx.roundRect(x - w / 2 - 2, y - 2, w + 4, 9, 4.5); ctx.fill(); ctx.fillStyle = '#5a2030'; ctx.beginPath(); ctx.roundRect(x - w / 2, y, w, 5, 2.5); ctx.fill();
+  if (f > 0) { const g = ctx.createLinearGradient(0, y, 0, y + 5); g.addColorStop(0, shadeHex(col, .45)); g.addColorStop(1, col); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x - w / 2, y, Math.max(5, w * Math.max(0, Math.min(1, f))), 5, 2.5); ctx.fill(); }
+}
 function shadow(x, y, rx, ry, a) { ctx.fillStyle = `rgba(15,8,30,${a || .3})`; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 6.3); ctx.fill(); }
 function glow(x, y, r, col, a) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
 function wings(x, y, dir, ph, s) {
@@ -515,7 +518,7 @@ function drawDark() {
   P.fx.forEach(f => { if (f.ty === 'boom') { const q = S(f.x, f.y); L(q[0], q[1], f.rad * 1.4); } });
   P.pr.forEach(p => { const q = S(p.x, p.y); L(q[0], q[1] - 30, 50); });
   L(270, 760, 200); L(96, 765, 90); L(448, 770, 80); L(mouse.x, mouse.y, 130);
-  ctx.imageSmoothingEnabled = true; ctx.drawImage(mask, 0, 0, VW, VH); ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(mask, 0, 0, VW, VH);
 }
 function drawSky() {
   const B = BG[P.w]; ctx.drawImage(B.sky, 0, 0, VW, VH);
@@ -603,7 +606,7 @@ let MENU_W = 0; setInterval(() => { if (scene === 'menu') MENU_W = (MENU_W + 1) 
 function drawMenuBG() {
   const w = MENU_W, B = BG[w]; ctx.drawImage(B.sky, 0, 0, VW, VH);
   if (w < 2) CLOUDS.forEach((c, i) => { const x = ((T * (6 + i * 2) + i * 230) % (VW + 220)) - 110; sprC(c, x, 120 + i * 70, 3.6 + i * .5); });
-  ctx.drawImage(B.front, 0, 0, VW, VH); ctx.fillStyle = w === 3 ? 'rgba(0,0,20,.2)' : 'rgba(255,255,255,.06)'; ctx.fillRect(0, 0, VW, VH);
+  ctx.drawImage(B.front, 0, 0, VW, VH); ctx.fillStyle = 'rgba(50,25,80,.62)'; ctx.fillRect(0, 0, VW, VH);
   menuBees.forEach(b => { b.t += .016; b.x += (b.pop ? 0 : b.vx) * .016; b.y += (b.pop ? b.vy : Math.sin(b.t * 2) * .5) * (b.pop ? .016 : 1); if (b.pop && b.t > 1.2) b.dead = true; if (b.x > VW + 40) b.x = -40; shadow(b.x, b.y + 4, 16, 4, .15); wings(b.x, b.y - 22, 1, T * 36 + b.t, 1); sprite(SP.bee[b.k || 'obrera'], b.x, b.y - 30, 4); });
   for (let i = menuBees.length - 1; i >= 0; i--) if (menuBees[i].dead) menuBees.splice(i, 1);
 }
@@ -618,7 +621,7 @@ function frame(ts) {
   const dt = Math.min(.05, (ts - lastT) / 1000 || 0); lastT = ts; T += dt;
   try {
     update(dt);
-    ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, VW, VH);
+    ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.imageSmoothingEnabled = true; ctx.clearRect(0, 0, VW, VH);
     if (scene === 'play' && P) drawPlay();
     else if (scene === 'polen' && PL) drawPolen();
     else drawMenuBG();

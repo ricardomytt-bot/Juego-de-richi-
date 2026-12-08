@@ -89,14 +89,14 @@ function bubble(x, y, w, lines, size, tail) {
   ctx.font = `bold ${size}px "Courier New",monospace`; ctx.fillStyle = '#3a2410'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; lines.forEach((l, i) => ctx.fillText(l, bx + 8, by + 13 + i * (size + 4)));
 }
 function drawHiveBase() {
-  const sh = P.hive.hit > 0 ? (Math.random() - .5) * 6 : 0, c = SP.hive, sc = 2.7, w = c.width * sc, h = c.height * sc, x = 270 + sh, yb = 818;
+  const sh = P.hive.hit > 0 ? (Math.random() - .5) * 6 : 0, c = SP.hive, sc = 2.7, w = c.width * sc / c.k, h = c.height * sc / c.k, x = 270 + sh, yb = 818;
   shadow(270, yb + 2, 74, 12, .35); glow(270, yb - 50, 130, 'rgba(255,190,60,A)', .25 + Math.sin(T * 2) * .06);
   ctx.save(); ctx.translate(x, yb - h * 1.0 + Math.sin(T * 1.5) * 1); ctx.drawImage(c, -w / 2, 0, w, h);
   if (P.hive.hit > 0) { ctx.globalAlpha = .5; ctx.drawImage(tintOf(c, '#ff4040'), -w / 2, 0, w, h); ctx.globalAlpha = 1; } ctx.restore();
   // barra de vida de la colmena
-  const f = Math.max(0, P.hive.hp / P.hive.max); box(142, 822, 256, 16, '#2a1a0a'); const g = ctx.createLinearGradient(0, 822, 0, 838); g.addColorStop(0, f > .35 ? '#9aff7a' : '#ff9a7a'); g.addColorStop(1, f > .35 ? '#2fa02a' : '#c0301a'); ctx.fillStyle = g; ctx.fillRect(142, 822, 256 * f, 16);
+  const f = Math.max(0, P.hive.hp / P.hive.max); box(142, 822, 256, 16, '#2a1a0a'); const g = ctx.createLinearGradient(0, 822, 0, 838); g.addColorStop(0, f > .35 ? '#9aff7a' : '#ff9a7a'); g.addColorStop(1, f > .35 ? '#2fa02a' : '#c0301a'); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(142, 822, Math.max(8, 256 * f), 16, 8); ctx.fill();
   text('COLMENA ' + Math.ceil(P.hive.hp), 270, 831, 11, '#fff', 'center');
-  if (f < .35 && ((T * 4) | 0) % 2) { ctx.strokeStyle = 'rgba(255,60,60,.8)'; ctx.lineWidth = 3; ctx.strokeRect(139, 819, 262, 22); }
+  if (f < .35 && ((T * 4) | 0) % 2) { ctx.strokeStyle = 'rgba(255,60,60,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(139, 819, 262, 22, 11); ctx.stroke(); }
 }
 function drawQueen() {
   const x = 96, y0 = 765 + Math.sin(T * 2.4) * 6, cast = P.queenCast > 0 ? P.queenCast / .55 : 0, c = SP.bee.real;
