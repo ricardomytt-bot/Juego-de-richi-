@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="34%" r="75%"><stop offset="0" stop-color="#2b2f55"/><stop offset=".55" stop-color="#14162b"/><stop offset="1" stop-color="#090a16"/></radialGradient>
+    <radialGradient id="halo" cx="50%" cy="38%" r="40%"><stop offset="0" stop-color="#b6ff3b" stop-opacity=".5"/><stop offset="1" stop-color="#b6ff3b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ff62"/><stop offset="1" stop-color="#7fd21a"/></linearGradient>
+    <linearGradient id="boxside" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5aa80f"/><stop offset="1" stop-color="#8fe027"/></linearGradient>
+    <linearGradient id="ghost" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd6ff"/></linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity=".5"/></filter>
+    <clipPath id="cut"><rect x="0" y="0" width="1024" height="548"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" rx="200" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="200" fill="url(#halo)"/>
+  <!-- chispas -->
+  <g fill="#b6ff3b" opacity=".8"><circle cx="190" cy="250" r="7"/><circle cx="850" cy="200" r="9"/><circle cx="800" cy="480" r="6"/><circle cx="230" cy="470" r="5"/><circle cx="880" cy="360" r="5"/></g>
+  <!-- fantasma que sale de la urna -->
+  <g clip-path="url(#cut)" filter="url(#sh)">
+    <path d="M512 190 C 400 190 372 290 372 360 L 372 600 L 652 600 L 652 360 C 652 290 624 190 512 190 Z" fill="url(#ghost)"/>
+  </g>
+  <!-- brazos agarrando el borde -->
+  <ellipse cx="372" cy="540" rx="34" ry="26" fill="url(#ghost)"/><ellipse cx="652" cy="540" rx="34" ry="26" fill="url(#ghost)"/>
+  <!-- cara -->
+  <ellipse cx="462" cy="330" rx="28" ry="38" fill="#14162b"/><ellipse cx="562" cy="330" rx="28" ry="38" fill="#14162b"/>
+  <circle cx="470" cy="316" r="10" fill="#fff"/><circle cx="570" cy="316" r="10" fill="#fff"/>
+  <path d="M458 258 L 500 276" stroke="#14162b" stroke-width="12" stroke-linecap="round"/><path d="M566 276 L 608 258" stroke="#14162b" stroke-width="12" stroke-linecap="round"/>
+  <ellipse cx="512" cy="430" rx="28" ry="38" fill="#14162b"/><ellipse cx="512" cy="446" rx="14" ry="14" fill="#e2313b"/>
+  <ellipse cx="428" cy="390" rx="22" ry="12" fill="#ffb0c0" opacity=".6"/><ellipse cx="596" cy="390" rx="22" ry="12" fill="#ffb0c0" opacity=".6"/>
+  <!-- urna de votos -->
+  <g filter="url(#sh)">
+    <rect x="300" y="520" width="424" height="270" rx="26" fill="url(#box)"/>
+    <rect x="300" y="520" width="424" height="52" rx="26" fill="url(#boxside)"/>
+    <rect x="360" y="530" width="304" height="26" rx="13" fill="#10131f"/>
+    <rect x="392" y="610" width="240" height="150" rx="18" fill="#fff"/>
+    <path d="M440 636 L 584 734 M584 636 L 440 734" stroke="#e2313b" stroke-width="30" stroke-linecap="round"/>
+  </g>
+  <!-- nombre -->
+  <text x="512" y="868" font-family="Liberation Sans, Arial Black, Arial, sans-serif" font-weight="900" font-size="104" text-anchor="middle" fill="#ffffff" letter-spacing="8">MALA</text>
+  <text x="512" y="982" font-family="Liberation Sans, Arial Black, Arial, sans-serif" font-weight="900" font-size="122" text-anchor="middle" fill="#b6ff3b" stroke="#14162b" stroke-width="8" paint-order="stroke" letter-spacing="2">DECISIÓN</text>
+</svg>
