@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#1a0a0c"/><stop offset="1" stop-color="#050203"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff2b3a" stop-opacity=".95"/><stop offset="1" stop-color="#ff2b3a" stop-opacity=".05"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="1024" height="1024" rx="190" fill="url(#bg)"/>
+  <!-- luz que se escapa por la rendija -->
+  <polygon points="470,520 560,520 760,960 270,960" fill="url(#beam)" opacity=".55" filter="url(#glow)"/>
+  <!-- marco y puerta -->
+  <rect x="300" y="190" width="424" height="640" rx="14" fill="#0b0506" stroke="#f3ece0" stroke-width="14"/>
+  <rect x="330" y="220" width="364" height="580" fill="#ff2b3a"/>
+  <!-- hoja de la puerta, entreabierta -->
+  <polygon points="330,220 560,250 560,770 330,800" fill="#0b0506"/>
+  <circle cx="525" cy="510" r="14" fill="#f3ece0"/>
+  <!-- A / B dentro de la luz -->
+  <text x="595" y="470" font-family="Arial Black, Impact, sans-serif" font-size="120" font-weight="900" fill="#f3ece0" text-anchor="middle">A</text>
+  <text x="640" y="660" font-family="Arial Black, Impact, sans-serif" font-size="120" font-weight="900" fill="#0b0506" text-anchor="middle">B</text>
+  <!-- moño de regalo -->
+  <g transform="translate(512,150)" fill="#f3ece0">
+    <path d="M0,0 C-90,-90 -150,-10 -60,30 Z"/>
+    <path d="M0,0 C90,-90 150,-10 60,30 Z"/>
+    <rect x="-30" y="-20" width="60" height="60" rx="14"/>
+  </g>
+  <!-- ojos en la rendija -->
+  <ellipse cx="490" cy="392" rx="12" ry="22" fill="#f3ece0"/>
+  <ellipse cx="530" cy="392" rx="12" ry="22" fill="#f3ece0"/>
+  <text x="512" y="930" font-family="Arial Black, Impact, sans-serif" font-size="92" font-weight="900" fill="#f3ece0" text-anchor="middle" letter-spacing="4">TÚ DECIDES</text>
+</svg>
