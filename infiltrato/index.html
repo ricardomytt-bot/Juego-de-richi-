@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Infiltrato</title>
+<meta name="claude:search" content="Infiltrato es un juego 3D de mundo abierto para el navegador, en versión beta. Un policía infiltrado cumple misiones para la mafia de Porto Sant’Elmo, una ciudad italiana ficticia junto al mar, hasta que se rebela contra el Don. Incluye tutorial, seis misiones, encargos secundarios, tiendas, coches y 15 pruebas ocultas. Se juega con teclado y ratón, mando o pantalla táctil.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body class="title">
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div id="tl"><canvas id="mini" width="232" height="232"></canvas><div class="bars"><div class="b hp"><i id="hpb"></i></div><div class="b ar"><i id="arb"></i></div></div></div>
+  <div id="tr"><div id="stars"></div><div id="money"></div><div id="clock"></div><div id="weap"><span id="wname"></span><b id="ammo"></b></div></div>
+  <div id="tc"><div id="obj" style="display:none"></div><div id="timer" style="display:none"></div><div id="boss" style="display:none"><span></span><div><i></i></div></div></div>
+  <div id="way"><i></i><span></span></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="eye"><i></i></div>
+  <div id="tip" style="display:none"></div>
+  <button id="prompt" style="display:none"><kbd></kbd><span></span></button>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="place"></div>
+</div>
+<div id="touchui">
+  <div class="tb" id="b-pause" data-k="pause">Pausa</div><div class="tb" id="b-map" data-k="map">Mapa</div>
+  <div class="tb foot" id="b-fire" data-k="fire">Golpe</div><div class="tb foot armed" id="b-aim" data-k="aim">Apuntar</div>
+  <div class="tb foot" id="b-jump" data-k="jump">Saltar</div><div class="tb foot" id="b-crouch" data-k="crouch">Agachar</div>
+  <div class="tb foot armed" id="b-reload" data-k="reload">Recargar</div><div class="tb foot" id="b-weapon" data-k="weapon">Arma</div>
+  <div class="tb drv" id="b-gas" data-k="gas">Gas</div><div class="tb drv" id="b-brake" data-k="brake">Freno</div>
+  <div class="tb drv" id="b-hand" data-k="jump">Freno de mano</div><div class="tb drv" id="b-exit" data-k="enter">Bajar</div><div class="tb drv" id="b-horn" data-k="horn">Claxon</div>
+</div>
+<div id="joy"><i></i></div>
+<div id="bt"></div><div id="bb"></div>
+<div id="dlg" style="display:none"><b></b><p></p><small>Toca o pulsa Espacio</small></div>
+<div id="banner"><b></b><span></span></div>
+<div id="flash"></div><div id="fade"></div>
+<div id="choice" class="modal" style="display:none"></div>
+<div id="shop" class="modal" style="display:none"></div>
+<div id="mapv" class="modal" style="display:none"><canvas id="bigmap"></canvas><div class="mapbar"><span>Toca el mapa para marcar un destino</span><button id="mapx" class="red">Cerrar</button></div></div>
+<div id="credits" class="modal" style="display:none"><div class="box"><h1>Fine</h1><p>Has terminado la beta de Infiltrato. La ciudad sigue abierta: quedan encargos, tiendas y pruebas por encontrar.</p><button id="credok" class="red">Volver a Porto Sant’Elmo</button></div></div>
+<div id="pause" class="modal" style="display:none"><div class="box">
+  <h2>Pausa</h2>
+  <div class="set"><label>Calidad</label><div class="seg" id="qual"><button data-q="0">Baja</button><button data-q="1">Media</button><button data-q="2">Alta</button></div></div>
+  <div class="set"><label for="sens">Sensibilidad</label><input id="sens" type="range" min="0.3" max="2.5" step="0.05" value="1"></div>
+  <div class="set"><label for="vol">Volumen</label><input id="vol" type="range" min="0" max="1" step="0.05" value="0.8"></div>
+  <div class="set"><label>Música</label><div class="seg" id="mus"><button data-m="1">Sí</button><button data-m="0">No</button></div></div>
+  <details><summary>Controles</summary><dl id="keys"></dl></details>
+  <div class="ft"><button id="restart">Abandonar misión</button><button id="resume" class="red">Seguir</button></div>
+</div></div>
+<div id="title">
+  <div class="tt"><p>Porto Sant’Elmo, verano</p><h1>Infiltrato</h1><p class="lead">Eres policía. Ellos creen que eres de la familia.</p>
+  <div id="load"><i></i></div>
+  <div id="menu" style="display:none"><button id="cont" class="red" style="display:none">Continuar</button><button id="new" class="red">Empezar</button></div>
+  <p class="beta" id="beta">Beta. Los personajes usan la base de MakeHuman; motor three.js.</p></div>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
