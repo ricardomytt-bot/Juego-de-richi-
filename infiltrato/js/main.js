@@ -27,7 +27,8 @@ async function boot(){bar(.08);await nap();const ready=new Promise(r=>loading.on
   I.sens=opt.s;setVol(opt.v);A.music=!!opt.m;$('sens').value=opt.s;$('vol').value=opt.v;segs();P.pos.set(-20,.14,-30);const warm=['hero2','hero3','don','capo','mafia','rival','police','civm1','civm2','civf1','vitale'].map((k,i)=>{const h=new Human(scene,k);h.place(-34+i*1.2,.14,-24,0);h.update(.01);return h});await Promise.race([ready,new Promise(r=>setTimeout(r,20000))]);
   titleCam(0);EN.updEnv(.3,cam,{x:-24,y:0,z:-32});EN.render(cam);await nap();warm.forEach(h=>h.dispose());
   bar(1);$('load').style.display='none';$('menu').style.display='';if(MI.hasSave()){$('cont').style.display='';$('new').classList.remove('red');$('new').textContent='Nueva partida'}window.ready=1;
-  if(test)window.T={THREE,G,P,C,I,W,MI,ui,cam,scene,ren,EN,Q,step,applyQ,spawnCar,actor,advance,render:()=>EN.render(cam)};else{last=performance.now();requestAnimationFrame(loop)}}
+  if(test)window.T={THREE,G,P,C,I,W,MI,ui,cam,scene,ren,EN,Q,step,applyQ,spawnCar,actor,advance,render:()=>EN.render(cam)};else{last=performance.now();requestAnimationFrame(loop)}
+  if(test)window.T.watch=watch,window.T.bright=bright,window.T.plan=()=>safe}
 let last=0,ft=16,acc=0,hT=0,saveT=0,safeT=0,bellH=-1,ang=0;
 function titleCam(dt){ang+=dt*.018;const a=.32+Math.sin(ang)*.5;cam.position.set(-22+Math.sin(a)*24,5.5+Math.sin(ang*1.7)*1.5,-31+Math.cos(a)*22);cam.lookAt(-34,11,-55);cam.fov=54;cam.updateProjectionMatrix();P.h.root.visible=false}
 function step(dt,draw=true){U.time.value+=dt;poll();
@@ -49,7 +50,14 @@ function step(dt,draw=true){U.time.value+=dt;poll();
   const det=LV[Q.level].det;for(const k of W.world.chunks)k.det.visible=(k.x-cam.position.x)**2+(k.z-cam.position.z)**2<det*det;
   for(const f of W.anim)f(dt,U.time.value,cam.position);const ty=ui.mode=='title';EN.updEnv(dt,cam,ty?{x:-24,y:0,z:-32}:C.cine?C.cine.t:{x:P.pos.x+Math.sin(C.yaw)*20,y:P.pos.y,z:P.pos.z+Math.cos(C.yaw)*20})}
 let slow=0;
-function loop(t){requestAnimationFrame(loop);const raw=t-last;last=t;if(document.hidden)return;const dt=clamp(raw/1000,.001,.1);step(dt);music();EN.render(cam);
+// ---------- vigilante: si la imagen sale negra, quita efectos hasta que se vea
+let safe=0,blackN=0,wT=1;
+function bright(){const g=ren.getContext(),w=g.drawingBufferWidth,h=g.drawingBufferHeight,a=new Uint8Array(8*8*4);g.bindFramebuffer(g.FRAMEBUFFER,null);let m=0;for(let i=1;i<6;i++)for(let j=1;j<5;j++){g.readPixels(w*i/6|0,h*j/5|0,8,8,g.RGBA,g.UNSIGNED_BYTE,a);for(let k=0;k<a.length;k++)if(k%4<3&&a[k]>m)m=a[k]}return m}
+function plan(n){safe=n;if(n==1){LV[Q.level].ao=false;applyQ(Q.level)}else if(n==2){for(const l of LV)l.ao=l.post=false;applyQ(Q.level)}else if(n==3){EN.env.noEnv=true;scene.environment=null}else if(n==4){ren.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}
+  if(n>4){const g=ren.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');ui.toast('No se pueden mostrar los gráficos 3D. Haz una captura de este aviso: '+(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'GPU desconocida')+', error '+g.getError(),60)}}
+function watch(dt){if(safe>4)return;wT-=dt;if(wT>0)return;wT=blackN?.25:2;if(bright()<14){if(++blackN>=3){blackN=0;plan(safe+1)}}else blackN=0}
+$('cv').addEventListener('webglcontextlost',e=>{e.preventDefault();opt.q=Math.max(0,Q.level-1);opt.fix=1;keep();if(ui.mode=='play')ui.pause();$('beta').textContent='Se agotó la memoria gráfica. Recarga la página: se abrirá con menos calidad.';const h=$('pause').querySelector('h2');if(h)h.textContent='Se agotó la memoria gráfica. Recarga la página.'});
+function loop(t){requestAnimationFrame(loop);const raw=t-last;last=t;if(document.hidden)return;const dt=clamp(raw/1000,.001,.1);step(dt);music();EN.render(cam);watch(raw/1000);
   // resolución dinámica
   if(raw<250){ft=ft*.96+raw*.04;acc+=raw;if(acc>1800){acc=0;if(ft>24&&sc>.62){sc=Math.max(.6,sc*.86);size();slow=0}else if(ft>33&&sc<=.62&&++slow>2&&Q.level>0&&!opt.fix){slow=0;sc=.85;applyQ(Q.level-1);ui.toast('Calidad ajustada para que vaya fluido')}else if(ft<14&&sc<1){sc=Math.min(1,sc*1.1);size()}}}}
 // ---------- menús

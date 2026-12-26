@@ -16,9 +16,11 @@ export const U={night:{value:0},time:{value:0},wet:{value:0}};
 
 // ---------- texturas ----------
 export const T={};const mgr=new THREE.LoadingManager();export const loading=mgr;
+export const bad=[];
+async function rescue(t,u,n){try{const b=await(await fetch(u)).blob(),i=new Image();i.src=URL.createObjectURL(b);await i.decode();t.image=i}catch{bad.push(n);const c=document.createElement('canvas');c.width=c.height=4;const x=c.getContext('2d');x.fillStyle=n.endsWith('_n')?'rgb(128,128,205)':/grass|leaf/.test(n)?'#5f7038':/roof|brick/.test(n)?'#a35a3c':'#c2ad8c';x.fillRect(0,0,4,4);t.image=c}t.needsUpdate=true}
 export function loadTextures(aniso){
   const L=new THREE.TextureLoader(mgr),A=new URL('../assets/',import.meta.url).href;
-  const g=(n,srgb,rep=true)=>{const t=L.load(A+n+'.webp');if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t};
+  const g=(n,srgb,rep=true)=>{const u=A+n+'.webp',t=L.load(u,undefined,undefined,()=>rescue(t,u,n));if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;return t};
   for(const n of['plaster','cobble','paving','stone','roof','brick','grass','dirt','slat']){T[n]=g(n+'_d',1);T[n+'N']=g(n+'_n',0)}
   T.water=g('water_n',0);T.leaf=g('leaf',1,false);
   T.char=n=>{const t=g(n,1,false);t.flipY=false;return t};
