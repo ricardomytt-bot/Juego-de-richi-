@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>El Valle de Richi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+
+<div id="hud" class="hidden">
+  <canvas id="compass" width="600" height="44"></canvas>
+  <div id="counter">✦ <b id="found">0</b> / 7</div>
+  <div id="cross"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="story" class="hidden"></div>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="stick"><i></i></div>
+  <div id="btns">
+    <button data-k="use">✋</button>
+    <button data-k="jump">⤒</button>
+    <button data-k="run">»</button>
+    <button data-k="lamp">🔦</button>
+  </div>
+  <div id="topBtns">
+    <button data-k="map">🗺</button>
+    <button data-k="pause">❚❚</button>
+  </div>
+</div>
+
+<canvas id="map" class="hidden" width="512" height="512"></canvas>
+
+<div id="menu" class="overlay">
+  <h1>El Valle de Richi</h1>
+  <p class="sub">Siete cristales duermen entre las ruinas. Encuéntralos.</p>
+  <button id="play" disabled>Cargando…</button>
+  <label>Calidad gráfica
+    <select id="quality">
+      <option value="low">Baja (móviles modestos)</option>
+      <option value="mid">Media</option>
+      <option value="high">Alta (PC)</option>
+    </select>
+  </label>
+  <button id="reset" class="link">Borrar progreso</button>
+  <p class="keys pc"><b>WASD</b> caminar · <b>Ratón</b> mirar · <b>Shift</b> correr · <b>Espacio</b> saltar / nadar<br>
+    <b>E</b> tocar cristal · <b>F</b> linterna · <b>M</b> mapa · <b>T</b> avanzar la hora · <b>Esc</b> pausa</p>
+  <p class="keys mob">Arrastra a la izquierda para caminar y a la derecha para mirar.</p>
+</div>
+
+<script src="../vendor/three.min.js"></script>
+<script src="js/noise.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/vegetation.js"></script>
+<script src="js/ruins.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
