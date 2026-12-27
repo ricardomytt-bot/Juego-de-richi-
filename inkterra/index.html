@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inkterra 3D</title>
+<meta name="claude:search" content="Inkterra 3D, juego RPG de criaturas hechas de tinta (Doodlings) en el navegador. Dibuja bocetos para despertarlos, explora Camino, Pliego y Primavera, combate 2 contra 2 y libera a Marmalizard. 3D ink creature RPG with drawing, battles, bestiary, Spanish and English.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4ead6">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body class="m-boot">
+<canvas id="cv"></canvas>
+<div id="pad"></div>
+<div id="bars"><i></i><i></i></div>
+<div id="hud">
+  <div id="obj"><b></b><span id="objt"></span></div>
+  <canvas id="mini" width="220" height="220"></canvas>
+  <button id="btnM" aria-label="Cuaderno / Notebook"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M3.5 7H7M3.5 12H7M3.5 17H7M10.5 8h5M10.5 12h5"/></svg></button>
+  <div id="joy"><div id="knob"></div></div>
+  <button id="btnA">Actuar</button>
+</div>
+<div id="battle"><div id="plates"></div><div id="bhot"></div><div id="order"></div><div id="bpanel"><div id="bmsg"></div><div id="bbtn"></div></div></div>
+<canvas id="trc"></canvas>
+<div id="trui"><div id="trhint"></div><div class="row"><span id="trpct">0%</span><button class="btn gold" id="trdone"></button></div></div>
+<div id="drawn"></div>
+<div id="menu"><div id="mbox"><div id="mtabs"></div><div id="mbody"></div></div></div>
+<div id="screen"></div>
+<div id="dlgtap"></div>
+<div id="dlg"><div id="dname"></div><div id="dwrap"><div id="dghost"></div><div id="dtext"></div></div><div id="dnext"></div><div id="choice"></div></div>
+<div id="toast"></div>
+<div id="boot"><h1 class="logo">Inkterra</h1><p>Mezclando la tinta...</p></div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
