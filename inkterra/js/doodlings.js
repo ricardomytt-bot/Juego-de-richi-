@@ -18,11 +18,11 @@ function eyes(b, o) {
   });
 }
 function legs(b, o) { // patas de cuadrúpedo gorditas con garras de tinta
-  const { x = .24, zf = .26, zb = -.34, top = .46, r = .13, foot = .17, paint, claw = INK, fz = .05, toes = 3 } = o;
+  const { x = .24, zf = .26, zb = -.34, top = .46, r = .13, foot = .17, paint, claw = INK, fz = .05, toes = 3 } = o, cs = foot / .16;
   [['F', zf], ['B', zb]].forEach(([f, z], fi) => both((s, S) => {
     const bn = b.bone('leg' + f + S, 'body', s * x, top, z), k = fi ? 1.12 : 1;
-    b.add(loft([[s * (x - .03), top + .08, z, r * .9 * k, r * 1.1 * k], [s * x, top * .62, z + .01, r * 1.05 * k, r * 1.15 * k], [s * (x + .02), top * .3, z + (fi ? -.04 : .02), r * .72, r * .76], [s * (x + .02), .09, z + .02, foot * .86, foot], [s * (x + .02), .0, z + fz, foot, foot * 1.18]], 8), bn, paint);
-    for (let i = 0; i < toes; i++) { const u = (i - (toes - 1) / 2) * .085; b.add(spike([s * (x + .02) + u, .055, z + fz + foot * .85], [s * (x + .02) + u * 1.25, .012, z + fz + foot * 1.5], .038, { sides: 5, seg: 2 }), bn, claw, { jit: 0 }); }
+    b.add(loft([[s * (x - .03), top + .08, z, r * .9 * k, r * 1.1 * k], [s * x, top * .62, z + .01, r * 1.05 * k, r * 1.15 * k], [s * (x + .02), top * .3, z + (fi ? -.04 : .02), r * .72, r * .76], [s * (x + .02), .09, z + .02, foot * .86, foot], [s * (x + .02), .0, z + fz, foot * 1.1, foot * 1.26]], 8), bn, paint);
+    for (let i = 0; i < toes; i++) { const u = (i - (toes - 1) / 2) * .108 * cs; b.add(spike([s * (x + .02) + u, .07 * cs, z + fz + foot * .78], [s * (x + .02) + u * 1.3, .012, z + fz + foot * 1.85], .058 * cs, { sides: 5, seg: 2 }), bn, claw, { jit: 0 }); }
   }));
 }
 function mouth(b, o) { // sonrisa con dientecitos triangulares
@@ -194,8 +194,9 @@ MODELS.marmalizard = b => {
   legs(b, { x: .29, zf: .26, zb: -.32, top: .4, r: .125, foot: .16, paint: dip(or, .07), claw: BONE });
   b.bone('head', 'body', 0, .66, .36);
   b.add(loft([[0, .86, .2, .18, .17], [0, .88, .32, .3, .26], [0, .87, .5, .32, .25], [0, .83, .68, .25, .18], [0, .8, .86, .18, .12], [0, .79, .93, .08, .06]], 9), 'head', or);
-  b.bone('jaw', 'head', 0, .74, .4); b.add(loft([[0, .72, .32, .16, .08], [0, .7, .5, .25, .09], [0, .69, .7, .2, .07], [0, .7, .87, .1, .04]], 8), 'jaw', be);
-  for (let i = 0; i < 4; i++) both(s => { const z = .56 + i * .1, x = .235 - i * .04; b.add(spike([s * x, .76, z], [s * x, .68, z + .01], .03, { seg: 1, sides: 4 }), 'head', WHITE, { jit: 0 }); });
+  b.bone('jaw', 'head', 0, .74, .4); b.add(loft([[0, .68, .3, .17, .09], [0, .65, .5, .28, .1], [0, .64, .72, .24, .085], [0, .66, .93, .13, .05]], 8), 'jaw', mask(or, be, (x, y) => .66 - y)); b.add(loft([[0, .74, .34, .15, .02], [0, .735, .52, .23, .02], [0, .72, .74, .19, .02], [0, .71, .88, .09, .015]], 8), 'jaw', solid('#5a1220'), { jit: 0 }); b.add(loft([[0, .75, .42, .09, .03], [0, .76, .62, .1, .03], [0, .74, .8, .06, .02]], 7), 'jaw', solid('#e8506a', { r: .3 }));
+  for (let i = 0; i < 5; i++) both(s => { const z = .5 + i * .098, x = [.285, .265, .232, .185, .11][i], h = [.09, .13, .12, .15, .13][i]; b.add(spike([s * x, .79, z], [s * x * .97, .79 - h, z + .02], .045, { seg: 1, sides: 4 }), 'head', WHITE, { jit: 0 }); if (i) b.add(spike([s * x * .92, .7, z - .03], [s * x * .92, .7 + h * .85, z - .02], .04, { seg: 1, sides: 4 }), 'jaw', WHITE, { jit: 0 }); });
+  both((s, S) => { b.add(ring([s * .31, .17, .27], .135, .035, { n: 9 }), 'legF' + S, GOLD, { jit: 0 }); b.add(ring([s * .31, .17, -.32], .14, .035, { n: 9 }), 'legB' + S, GOLD, { jit: 0 }); });
   eyes(b, { x: .235, y: .96, z: .56, r: .1, iris: '#ffe03a', yaw: .62, slant: .4, slit: true, brow: '#7a2a0a', tall: 1 });
   both(s => b.add(ball([s * .06, .87, .9], [.015, .015, .015], 0), 'head', INK, { jit: 0 }));
   // golilla = rodaja de naranja
@@ -392,7 +393,7 @@ export function animate(g, t, dt) {
   body.position.set(r.x + bx + (H > .01 ? sn(t * 70) * .05 * H : 0), by - F * r.y * .45, r.z + A * .1);
   body.rotation.x = lean + A * .35 - H * .3; if (kind !== 'bi') body.rotation.z = 0; body.rotation.z += F * 1.35;
   const lk = st.look || 0; R('head', -A * .5 + sn(p * 1.3) * .035 + Z * .38 - C * .15 + H * .3, sn(p * .7) * .12 * (1 - Z) + lk, sn(p * .9) * .04 + sn(w) * .03 * W);
-  R('jaw', A * .55 + (Z ? 0 : Math.max(0, sn(p * 1.1) - .8) * .5) + C * .2); const ea = sn(p * 5.3) > .93 ? .18 : 0; R('earL', sn(w * 2) * .1 * W + Z * .3, 0, -ea - Z * .2); R('earR', sn(w * 2 + .5) * .1 * W + Z * .3, 0, ea + Z * .2);
+  R('jaw', (g.userData.id && g.userData.id.startsWith('marma') && !(Z > .5) ? .3 + br * .04 : 0) + A * .55 + (Z ? 0 : Math.max(0, sn(p * 1.1) - .8) * .5) + C * .2); const ea = sn(p * 5.3) > .93 ? .18 : 0; R('earL', sn(w * 2) * .1 * W + Z * .3, 0, -ea - Z * .2); R('earR', sn(w * 2 + .5) * .1 * W + Z * .3, 0, ea + Z * .2);
   const tw = sn(p * 2.6) * (.16 + .2 * C + .08 * W) * (1 - Z * .7); R('tail0', A * .3, tw, 0); R('tail1', sn(p * 2.6 - .6) * .06, tw * 1.2, 0); R('tail2', sn(p * 2.6 - 1.2) * .08, tw * 1.3, 0);
   R('back', -A * .35 + sn(p * 2.4) * .02); R('crest', sn(p * 3) * .06 - A * .4); R('petals', 0, 0, sn(p * .8) * .12); R('cape', sn(p * 2) * .06 - W * .25); R('scarf', -W * .5 + sn(p * 3) * .08); R('hat', sn(p * 2) * .02, 0, sn(p * 1.5) * .04); R('pot', 0, 0, sn(w) * .06 * W); if (B.frill) B.frill.scale.setScalar(1 + A * .25 + sn(p * 1.5) * .02);
   st.bl -= dt; let e = 1; if (st.bl < .16) { e = Math.abs(st.bl - .08) / .08; if (st.bl < 0) st.bl = 1.5 + Math.random() * 4; } e = Math.max(.07, Math.min(e, 1 - Z, 1 - F, 1 - H * .7)); if (B.eyeL) B.eyeL.scale.y = B.eyeR.scale.y = e;
