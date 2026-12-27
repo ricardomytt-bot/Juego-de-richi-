@@ -1,5 +1,5 @@
 // Los Doodlings: 17 criaturas modeladas a mano con el kit, cada una con su "disfraz" de material de arte.
-import { Rig, spawn, loft, spike, ball, slab, box, ring, cyl, leafPts, at, aim, mirX, solid, grad, mask, dip, glow, gloss, INK, GOLD, DGOLD, STEEL, BONE, WOOD, WHITE, BLACK, h3, lerp } from './kit.js';
+import { soft, Rig, spawn, loft, spike, ball, slab, box, ring, cyl, leafPts, at, aim, mirX, solid, grad, mask, dip, glow, gloss, INK, GOLD, DGOLD, STEEL, BONE, WOOD, WHITE, BLACK, h3, lerp } from './kit.js';
 
 const S2 = [1, -1];
 const both = fn => S2.forEach(s => fn(s, s > 0 ? 'L' : 'R'));
@@ -368,7 +368,7 @@ const CACHE = {}, KIND = { chalkoala: 'bi', penguill: 'bi', sunflowrite: 'bi', l
 export const SIZE = { smudgeagle: 1.0, pigmonarch: 1, marmawhite: 1.9, blueberrat: .95, sunflowrite: .95, leafrog: 1 };
 export function model(id) {
   const k = id === 'marmawhite' ? 'marmalizard' : id; if (!MODELS[k]) return null;
-  if (!CACHE[k]) { const r = new Rig(); MODELS[k](r); CACHE[k] = r.build(); } return CACHE[k];
+  if (!CACHE[k]) { const r = new Rig(); soft(() => MODELS[k](r)); CACHE[k] = r.build(); } return CACHE[k];
 }
 export function doodling(id, scale = 1) {
   const g = spawn(model(id), scale * (SIZE[id] || 1)); g.userData.id = id; g.userData.kind = KIND[id === 'marmawhite' ? 'marmalizard' : id] || 'quad'; g.userData.st = { walk: 0, sleep: 0, atk: 0, hurt: 0, faint: 0, cheer: 0, ph: Math.random() * 9, bl: 1 + Math.random() * 3 };

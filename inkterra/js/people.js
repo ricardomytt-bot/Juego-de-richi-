@@ -1,5 +1,5 @@
 // La gente de Inkterra: figuras cabezonas del mismo taller que los Doodlings.
-import { Rig, spawn, loft, spike, ball, slab, box, ring, cyl, leafPts, at, aim, solid, grad, mask, glow, gloss, INK, GOLD, DGOLD, STEEL, BONE, WOOD, WHITE, BLACK, h3, lerp } from './kit.js';
+import { soft, Rig, spawn, loft, spike, ball, slab, box, ring, cyl, leafPts, at, aim, solid, grad, mask, glow, gloss, INK, GOLD, DGOLD, STEEL, BONE, WOOD, WHITE, BLACK, h3, lerp } from './kit.js';
 const both = fn => [1, -1].forEach(s => fn(s, s > 0 ? 'L' : 'R'));
 const C = {};
 function base(b, o) {
@@ -35,7 +35,7 @@ const P = {
   mama(b) { const { hy, Y } = base(b, { coat: '#b4aba4', coat2: '#978f8a', skin: '#c9bdb0', hairC: '#6f6860', robe: 1, iris: '#5c5a60', sad: 1, blush: '#c4a9a0', tall: 1.1, brow: -.3 }); hair(b, hy, '#7d756c'); b.add(ball([0, hy + .22, -.24], [.17, .16, .15], 1), 'head', '#7d756c'); b.add(loft([[-.22, hy + .12, -.12, .1], [-.3, hy - .1, -.12, .09], [-.27, hy - .32, -.06, .02]], 6), 'head', '#7d756c'); b.add(at(slab([[-.16, -.3], [-.2, .02], [-.12, .22], [.12, .22], [.2, .02], [.16, -.3]], .05), [0, Y(.52), .24], [-.1, 0, 0]), 'body', '#ded7cc'); },
   impoluto(b) { const { hy, Y } = base(b, { coat: '#f4f4f2', coat2: '#d8dade', skin: '#e4e2e0', hairC: '#ffffff', robe: 1, tall: 1.75, wide: .88, eyeW: '#dff4ff', blush: 0, brow: .5, sad: 1, glove: '#ffffff' }); hair(b, hy, '#ffffff'); both(s => b.add(aim(slab(leafPts(.7, .1, 5), .06, { c: [0, .25] }), [s * .22, hy + .05, -.16], [s * .35, -1, -.12], s * .4), 'head', '#fbfbfb')); b.add(loft([[0, hy + .22, -.02, .3, .28], [0, hy + .23, -.02, .43, .4], [0, hy + .27, -.02, .28, .26], [0, hy + .78, -.03, .3, .28]], 12, { twist: 0 }), 'head', solid('#ffffff', { r: .25 })); b.add(ring([0, hy + .31, -.02], .285, .03, { n: 14, ry: .265 }), 'head', STEEL, { jit: 0 }); b.add(loft([[0, Y(.92), -.02, .2], [0, Y(.98), -.06, .34, .28], [0, Y(.9), -.03, .3, .24]], 11), 'body', '#ffffff'); b.add(loft([[-.42, 0, .1, .02], [-.4, 2.1, .1, .03]], 6), 'armR', STEEL); b.add(ball([-.4, 2.2, .1], [.12, .16, .12], 1), 'armR', glow('#ffffff', 1.1), { jit: 0 }); },
 };
-export function person(id, s = 1.18) { if (!C[id]) { const b = new Rig(); P[id](b); C[id] = b.build(); } const g = spawn(C[id], s); g.userData.st = { move: 0, talk: 0, ph: Math.random() * 9, bl: 2, wave: 0, sit: 0 }; return g; }
+export function person(id, s = 1.18) { if (!C[id]) { const b = new Rig(); soft(() => P[id](b)); C[id] = b.build(); } const g = spawn(C[id], s); g.userData.st = { move: 0, talk: 0, ph: Math.random() * 9, bl: 2, wave: 0, sit: 0 }; return g; }
 export function animateP(g, t, dt) {
   const { B, st } = g.userData, p = t + st.ph, w = p * 9.5, W = st.move, sn = Math.sin, r = B.body.userData.rest; const R = (n, x = 0, y = 0, z = 0) => { const o = B[n]; if (o) o.rotation.set(x, y, z); };
   R('legL', sn(w) * .95 * W); R('legR', -sn(w) * .95 * W); R('armL', -sn(w) * .8 * W - st.talk * .5 * Math.max(0, sn(p * 6)), 0, .1 + sn(p * 1.8) * .03 + W * .12); R('armR', sn(w) * .8 * W - st.wave * 2.6, 0, -.1 - sn(p * 1.8) * .03 - W * .12 + st.wave * sn(p * 9) * .3);

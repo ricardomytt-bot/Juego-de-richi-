@@ -14,8 +14,18 @@ const NZ = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l,
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const tri = (o, a, b, c) => { o.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); };
 
+// Modo redondeado: las mismas piezas, con más lados, esquinas limadas, puntas romas y normales suaves (criaturas y gente).
+let SOFT = false; export const soft = (f, m = 1) => { const p = SOFT; SOFT = m; try { return f(); } finally { SOFT = p; } }; // m=2: las cajas siguen rectas
+const sm = a => { if (SOFT) a.sm = 1; return a; };
+const chaikin = (P, closed) => { const o = [], n = P.length, mixp = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)); if (!closed) o.push(P[0]); for (let i = 0; i < (closed ? n : n - 1); i++) { const a = P[i], b = P[(i + 1) % n]; if (closed || i) o.push(mixp(a, b, .25)); if (closed || i < n - 2) o.push(mixp(a, b, .75)); } if (!closed) o.push(P[n - 1]); return o; };
+function softRings(rings, open) {
+  let P = rings.map(c => [c[0], c[1], c[2], c[3], c[4] ?? c[3], c[5] || 2]); if (P.length > 2) { P = chaikin(P); if (P.length < 12) P = chaikin(P); }
+  if (open) return P; let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(...V(P[i - 1], P[i])); const cap = (e, i) => { const t = NZ(V(i, e)), r = Math.min(e[3], e[4], L * .55); return r < .012 ? [] : [[.26, .92], [.48, .7], [.6, .38]].map(([h, k]) => [e[0] + t[0] * r * h, e[1] + t[1] * r * h, e[2] + t[2] * r * h, e[3] * k, e[4] * k, 2]); };
+  const n = P.length; return [...cap(P[0], P[1]).reverse(), ...P, ...cap(P[n - 1], P[n - 2])];
+}
 // rings: [x,y,z, rx, ry?, exponente?]
 export function loft(rings, sides = 8, o = {}) {
+  if (SOFT) { rings = softRings(rings, o.open); sides = Math.min(18, Math.round(sides * (rings.some(r => r[3] > .14) ? 1.9 : 1.4))); o = { ...o, twist: 0 }; }
   const out = [], n = rings.length, R = []; let right = null;
   for (let i = 0; i < n; i++) {
     const c = rings[i], p = rings[Math.max(0, i - 1)], q = rings[Math.min(n - 1, i + 1)];
@@ -37,12 +47,12 @@ export function loft(rings, sides = 8, o = {}) {
     else if (i % 2 === 0) { tri(out, a, b, d); tri(out, b, c, d); } else { tri(out, a, b, c); tri(out, a, c, d); }
   }
   if (!o.open) for (let j = 0; j < sides; j++) { const k = (j + 1) % sides; tri(out, R[0][k], R[0][j], rings[0]); tri(out, R[n - 1][j], R[n - 1][k], rings[n - 1]); }
-  return out;
+  return sm(out);
 }
 // cuerno / púa curvada
 export function spike(a, b, r, o = {}) {
-  const bend = o.bend || [0, 0, 0], n = o.seg || 4, rings = [], fl = o.flat || 1;
-  for (let i = 0; i <= n; i++) { const k = i / n, b2 = 4 * k * (1 - k); const s = Math.pow(1 - k, o.pow || .8) * r + .002; rings.push([lerp(a[0], b[0], k) + bend[0] * b2, lerp(a[1], b[1], k) + bend[1] * b2, lerp(a[2], b[2], k) + bend[2] * b2, s, s * fl]); }
+  const bend = o.bend || [0, 0, 0], n = SOFT ? 5 : o.seg || 4, rings = [], fl = o.flat || 1; if (SOFT) b = a.map((v, i) => lerp(v, b[i], .9));
+  for (let i = 0; i <= n; i++) { const k = i / n, b2 = 4 * k * (1 - k); const s = SOFT ? r * 1.06 * Math.pow(Math.max(0, 1 - Math.pow(k, 1.9)), .62) + r * .05 : Math.pow(1 - k, o.pow || .8) * r + .002; rings.push([lerp(a[0], b[0], k) + bend[0] * b2, lerp(a[1], b[1], k) + bend[1] * b2, lerp(a[2], b[2], k) + bend[2] * b2, s, s * fl]); }
   return loft(rings, o.sides || 5, o);
 }
 const PHI = (1 + Math.sqrt(5)) / 2;
@@ -50,16 +60,22 @@ const icoV = [[-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0], [0, -1, PH
 const icoF = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
 const icoC = {};
 export function ball(c, r, det = 1) {
+  if (SOFT) { const m = typeof r === 'number' ? r : Math.max(...r); det = m < .035 ? 1 : 2; }
   if (!icoC[det]) { let f = icoF.map(t => t.map(i => icoV[i])); for (let k = 0; k < det; k++) { const g = []; for (const [a, b, d] of f) { const m = (p, q) => NZ([p[0] + q[0], p[1] + q[1], p[2] + q[2]]); const ab = m(a, b), bd = m(b, d), da = m(d, a); g.push([a, ab, da], [ab, b, bd], [da, bd, d], [ab, bd, da]); } f = g; } icoC[det] = f; }
   const R = typeof r === 'number' ? [r, r, r] : r, out = [];
   for (const f of icoC[det]) for (const p of f) out.push(c[0] + p[0] * R[0], c[1] + p[1] * R[1], c[2] + p[2] * R[2]);
-  return out;
+  return sm(out);
 }
 // contorno 2D con volumen biselado (orejas, plumas, alas, pétalos). Centrado en XY, grosor en Z
 export function slab(pts, th = .05, o = {}) {
   const out = [], n = pts.length; let ar = 0; for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; ar += a[0] * b[1] - b[0] * a[1]; } if (ar < 0) pts = pts.slice().reverse();
-  const c = o.c || [pts.reduce((s, p) => s + p[0], 0) / n, pts.reduce((s, p) => s + p[1], 0) / n], k = o.k ?? .72, cv = o.curve || 0;
+  const p0 = pts; if (SOFT) pts = chaikin(chaikin(pts, 1), 1);
+  const c = o.c || [p0.reduce((s, p) => s + p[0], 0) / n, p0.reduce((s, p) => s + p[1], 0) / n], k = o.k ?? .72, cv = o.curve || 0;
   const z = (x, y) => cv * (x * x + y * y);
+  if (SOFT) { // cojín: borde redondo y centro abombado
+    const m = pts.length, lv = [[1.0, 0], [.975, .42], [.9, .72], [.72, .93], [.4, 1.06]], pt = (i, [k, h], s) => { const p = pts[i % m], x = lerp(c[0], p[0], k), y = lerp(c[1], p[1], k); return [x, y, z(x, y) + s * th * .5 * h * 1.1]; };
+    for (const s of [1, -1]) { for (let l = 0; l < lv.length - 1; l++) for (let i = 0; i < m; i++) { const A = pt(i, lv[l], s), B = pt(i + 1, lv[l], s), D = pt(i, lv[l + 1], s), E = pt(i + 1, lv[l + 1], s); if (s > 0) { tri(out, A, B, E); tri(out, A, E, D); } else { tri(out, B, A, E); tri(out, A, D, E); } } const C = [c[0], c[1], z(...c) + s * th * .5 * 1.18 * Math.min(1.3, o.puff || 1)]; for (let i = 0; i < m; i++) { const A = pt(i, lv[4], s), B = pt(i + 1, lv[4], s); s > 0 ? tri(out, A, B, C) : tri(out, B, A, C); } } return sm(out);
+  }
   for (const s of [1, -1]) for (let i = 0; i < n; i++) {
     const a = pts[i], b = pts[(i + 1) % n], A = [a[0], a[1], z(a[0], a[1])], B = [b[0], b[1], z(b[0], b[1])];
     const ia = [lerp(c[0], a[0], k), lerp(c[1], a[1], k)], ib = [lerp(c[0], b[0], k), lerp(c[1], b[1], k)];
@@ -69,6 +85,7 @@ export function slab(pts, th = .05, o = {}) {
   return out;
 }
 export function box(c, s, bv = .12) {
+  if (SOFT === 1) { const [w, h, d] = s.map(v => v / 2), out = [], n = 5, e = Math.min(w, h, d) * .62, f = (u, v, ax, q) => { const p = [0, 0, 0]; p[ax] = q; p[(ax + 1) % 3] = u; p[(ax + 2) % 3] = v; const H = [w, h, d], k = p.map((x, i) => x * H[i]), i = k.map((x, i) => clamp(x, -H[i] + e, H[i] - e)), g = NZ(V(i, k)); return [c[0] + i[0] + g[0] * e, c[1] + i[1] + g[1] * e, c[2] + i[2] + g[2] * e]; }; const g = [-1, -.86, -.45, .45, .86, 1]; for (let ax = 0; ax < 3; ax++) for (const q of [1, -1]) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const A = f(g[i], g[j], ax, q), B = f(g[i + 1], g[j], ax, q), C = f(g[i + 1], g[j + 1], ax, q), D = f(g[i], g[j + 1], ax, q); if (q > 0) { tri(out, A, B, C); tri(out, A, C, D); } else { tri(out, B, A, C); tri(out, A, D, C); } } return out; }
   const [w, h, d] = s.map(v => v / 2), b = Math.min(w, h, d) * bv * 2;
   const pr = [[-w + b, -h], [w - b, -h], [w, -h + b], [w, h - b], [w - b, h], [-w + b, h], [-w, h - b], [-w, -h + b]];
   const ring = (z, k) => pr.map(p => [c[0] + p[0] - Math.sign(p[0]) * k * b, c[1] + p[1] - Math.sign(p[1]) * k * b, c[2] + z]);
@@ -78,10 +95,10 @@ export function box(c, s, bv = .12) {
   return out;
 }
 export function ring(c, R, r, o = {}) {
-  const n = o.n || 12, m = o.m || 5, ax = o.axis || 'y', out = [], P = []; const ry = o.ry || R;
+  const n = SOFT ? Math.max(20, o.n || 12) : o.n || 12, m = SOFT ? 7 : o.m || 5, ax = o.axis || 'y', out = [], P = []; const ry = o.ry || R;
   for (let i = 0; i < n; i++) { const a = i / n * 6.28318, q = []; for (let j = 0; j < m; j++) { const b = j / m * 6.28318, rr = 1 + Math.cos(b) * r / R; const u = Math.cos(a) * R * rr, v = Math.sin(a) * ry * rr, w = Math.sin(b) * r * (o.h || 1); q.push(ax === 'y' ? [c[0] + u, c[1] + w, c[2] - v] : ax === 'z' ? [c[0] + u, c[1] + v, c[2] + w] : [c[0] + w, c[1] + u, c[2] + v]); } P.push(q); }
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = P[i][j], b = P[(i + 1) % n][j], d = P[i][(j + 1) % m], e = P[(i + 1) % n][(j + 1) % m]; tri(out, a, b, e); tri(out, a, e, d); }
-  return out;
+  return sm(out);
 }
 export const cyl = (a, b, r, sides = 8, r2 = r) => loft([[...a, r], [...b, r2]], sides, { twist: 0 });
 export const leafPts = (l, w, n = 5, tip = .6) => { const L = [], R = []; for (let i = 1; i < n; i++) { const k = i / n, ww = Math.sin(Math.pow(k, tip) * 3.1416) * w; L.push([-ww, k * l]); R.unshift([ww, k * l]); } return [[0, 0], ...L, [0, l], ...R]; };
@@ -92,13 +109,13 @@ export function at(s, p = [0, 0, 0], r = [0, 0, 0], k = 1, order = 'YXZ') {
   _e.set(r[0], r[1], r[2], order); _q.setFromEuler(_e); _s.set(...(typeof k === 'number' ? [k, k, k] : k)); _p.set(...p); _m.compose(_p, _q, _s);
   const o = new Array(s.length), flip = _s.x * _s.y * _s.z < 0;
   for (let i = 0; i < s.length; i += 3) { _v.set(s[i], s[i + 1], s[i + 2]).applyMatrix4(_m); let j = i; if (flip) { const m = (i / 3) % 3; j = i + (m === 1 ? 3 : m === 2 ? -3 : 0); } o[j] = _v.x; o[j + 1] = _v.y; o[j + 2] = _v.z; }
-  return o;
+  o.sm = s.sm; return o;
 }
 export const mirX = s => at(s, [0, 0, 0], [0, 0, 0], [-1, 1, 1]);
 // orienta el eje +Y local hacia dir
 export function aim(s, p, dir, roll = 0, k = 1) {
   const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(...dir).normalize()); if (roll) q.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), roll));
-  const m = new T.Matrix4().compose(new T.Vector3(...p), q, new T.Vector3(k, k, k)), o = [];
+  const m = new T.Matrix4().compose(new T.Vector3(...p), q, new T.Vector3(k, k, k)), o = []; o.sm = s.sm;
   for (let i = 0; i < s.length; i += 3) { _v.set(s[i], s[i + 1], s[i + 2]).applyMatrix4(m); o.push(_v.x, _v.y, _v.z); } return o;
 }
 
@@ -119,6 +136,7 @@ export class Rig {
   constructor() { this.bones = []; this.map = {}; this.pos = []; this.nor = []; this.col = []; this.mat = []; this.bi = []; this.bone('root', null, 0, 0, 0); }
   bone(name, parent, x, y, z) { const i = this.bones.length; this.map[name] = i; this.bones.push({ name, parent: parent == null ? -1 : this.map[parent], w: [x, y, z] }); return name; }
   add(s, bone, paint, o = {}) {
+    if (SOFT === 1 || SOFT && s.sm) return this.addSoft(s, bone, paint);
     const j = o.jit ?? .012, b = this.map[bone]; if (b === undefined) throw Error('bone ' + bone);
     if (typeof paint === 'string') paint = solid(paint);
     const q = s.slice(); if (j) for (let i = 0; i < q.length; i += 3) { const x = Math.round(s[i] * 200), y = Math.round(s[i + 1] * 200), z = Math.round(s[i + 2] * 200); q[i] += (h3(x, y, z) - .5) * j; q[i + 1] += (h3(y, z, x) - .5) * j; q[i + 2] += (h3(z, x, y) - .5) * j; }
@@ -138,6 +156,13 @@ export class Rig {
         this.col.push(c[0] * l, c[1] * l, c[2] * l); this.mat.push(c[3], c[4], c[5]); this.bi.push(b);
       }
     }
+    return this;
+  }
+  addSoft(s, bone, paint) { // normales suaves y color por vértice
+    const b = this.map[bone]; if (b === undefined) throw Error('bone ' + bone); if (typeof paint === 'string') paint = solid(paint);
+    const m = new Map(), key = i => Math.round(s[i] * 900) * 73856093 ^ Math.round(s[i + 1] * 900) * 19349663 ^ Math.round(s[i + 2] * 900) * 83492791, K = new Int32Array(s.length / 3), ok = [];
+    for (let i = 0; i < s.length; i += 9) { const ux = s[i + 3] - s[i], uy = s[i + 4] - s[i + 1], uz = s[i + 5] - s[i + 2], vx = s[i + 6] - s[i], vy = s[i + 7] - s[i + 1], vz = s[i + 8] - s[i + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, live = Math.hypot(x, y, z) > 1e-9; ok.push(live); for (let v = 0; v < 3; v++) { const k = K[i / 3 + v] = key(i + v * 3); if (!live) continue; let e = m.get(k); if (!e) m.set(k, e = [0, 0, 0, null]); e[0] += x; e[1] += y; e[2] += z; } }
+    for (let i = 0; i < s.length; i += 9) { if (!ok[i / 9]) continue; for (let v = 0; v < 3; v++) { const q = i + v * 3, e = m.get(K[q / 3]); if (!e[3]) { const n = NZ(e); e[3] = [n, paint(s[q], s[q + 1], s[q + 2], n[0], n[1], n[2])]; } const [n, c] = e[3]; this.pos.push(s[q], s[q + 1], s[q + 2]); this.nor.push(n[0], n[1], n[2]); this.col.push(c[0], c[1], c[2]); this.mat.push(c[3], c[4], c[5]); this.bi.push(b); } }
     return this;
   }
   geo(skinned) {
