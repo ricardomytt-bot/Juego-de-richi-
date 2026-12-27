@@ -1,10 +1,19 @@
 # Gran Premio Turbo Realista
 
-Copia de Gran Premio Turbo con 12 técnicas gráficas, cada una con su interruptor. El juego original no se modifica.
+Copia de Gran Premio Turbo con 24 técnicas de gráficos y sonido, cada una con su interruptor en Ajustes > Gráficos y técnicas. El juego original no se modifica.
 
-- `index.html`: página y estilos
-- `js/game.js`: el juego
-- `js/fx.js`: las 12 técnicas (ruido procedural, normal maps, roughness, oclusión ambiental, cielo, sombras, reflejo planar, subsurface scattering, partículas, luz volumétrica, motion blur y color grade)
+- `index.html`: página, menú y controles
+- `js/game.js`: el juego (carreras, historia, menús, en línea)
+- `js/fx.js`: técnicas gráficas (ruido procedural, normal maps, oclusión ambiental, cielo, sombras, reflejos, partículas, luz volumétrica, motion blur, color...)
+- `js/car.js` y `people/auto.json`: auto esculpido
+- `js/people.js` y `people/`: pilotos y personajes con esqueleto y expresiones
+- `js/stands.js` y `people/publico.webp`: gradas y público
+- `js/sound.js` y `audio/`: motor por capas, rivales en 3D con Doppler, ambiente, golpes y música
 - `vendor/`: three.js r128 (licencia MIT)
 
-Para probarlo en local: `python3 -m http.server` dentro de esta carpeta.
+## Créditos
+
+- Cuerpos, piel, pelo y ropa: hechos a partir de los datos de MakeHuman (CC0 1.0). Los pilotos son inventados.
+- Auto, gradas, sonidos y música: creados para este juego.
+
+Para probarlo en tu computadora hay que abrirlo con un servidor local, por ejemplo `python3 -m http.server` dentro de esta carpeta.

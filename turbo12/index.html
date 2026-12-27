@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Gran Premio Turbo Realista</title>
-<meta name="claude:search" content="Juego de carreras 3D de monoplazas estilo Fórmula 1 con pilotos inventados de ocho países. Se crea un piloto propio y hay modo historia con escenas animadas, torneo, salas en línea con código, clasificación, cuatro circuitos, garaje, música y narrador, con controles táctiles o teclado.">
+<meta name="claude:search" content="Juego de carreras 3D de monoplazas estilo Fórmula 1 con gráficos realistas: autos esculpidos, pilotos inventados con rostro, gradas llenas de público y sonido 3D de motores. Botones Jugar (historia), Carrera rápida y En línea con código de sala. En Ajustes: piloto, auto, taller, torneo, mejores tiempos y 24 técnicas gráficas que se encienden y apagan. Cuatro circuitos, controles táctiles o teclado.">
 <style>
 html,body{margin:0;height:100%;background:#05070d;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -30,7 +30,14 @@ h3{margin:8px 0 5px;font-size:.8rem;text-transform:uppercase;opacity:.75}
 .row{display:flex;flex-wrap:wrap;gap:7px}
 .sw{width:36px;height:36px;border-radius:50%;padding:0;border:3px solid #0000}
 .sw.on{border-color:#fff}
-#menu.home #sheet{height:64%}
+#menu.home #sheet{height:auto;background:none;padding:0 16px max(26px,env(safe-area-inset-bottom));max-width:440px}
+#menu.home #head,#menu.home #tabs,#tabs{display:none}#menu.home #panel{overflow:visible}
+.go{display:block;width:100%;margin-top:12px;padding:17px 14px;border-radius:18px;font-size:1.3rem;font-weight:900;background:#0d1424d9;border:1.5px solid #ffffff3d}
+.go.career{padding:22px 14px;font-size:1.75rem;background:linear-gradient(#ff3b2f,#b30000);border-color:#ff8a80;box-shadow:0 8px 30px #e1060066}
+.go:active{transform:scale(.97)}
+#menu:not(.home) h1{display:none}#gear{position:fixed;top:80px;right:10px;width:48px;height:48px;padding:0;border-radius:50%;font-size:1.4rem;pointer-events:auto}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:8px}.more .card{margin:0;padding:16px 12px}
+@media (orientation:landscape) and (max-height:560px){#menu.home #sheet{max-width:300px;margin:auto 18px 0 auto}.go{margin-top:8px;padding:11px;font-size:1.05rem}.go.career{padding:14px;font-size:1.35rem}.more{grid-template-columns:repeat(3,1fr)}}
 #head{display:flex;align-items:center;gap:8px;font-weight:900;font-style:italic;text-transform:uppercase}
 .big{background:linear-gradient(#ff3b2f,#b30000);font-size:1.1rem;text-align:center}
 #story{position:fixed;inset:0;display:none;flex-direction:column;justify-content:flex-end;padding:12px;box-sizing:border-box}
@@ -81,7 +88,8 @@ h3{margin:8px 0 5px;font-size:.8rem;text-transform:uppercase;opacity:.75}
 <body>
 <canvas id="c"></canvas>
 <div id="menu">
-<div id="top"><h1>Gran Premio <b>Turbo</b></h1><p id="msg">Desliza sobre el auto para girarlo</p></div>
+<div id="top"><h1>Gran Premio <b>Turbo</b></h1><p id="msg"></p></div>
+<button id="gear" aria-label="Ajustes">⚙️</button>
 <div id="sheet"><div id="head"></div><div class="tabs" id="tabs"></div><div id="panel"></div></div>
 </div>
 <button id="mute">🔊</button>
@@ -91,10 +99,14 @@ h3{margin:8px 0 5px;font-size:.8rem;text-transform:uppercase;opacity:.75}
 <div id="big"></div>
 <div class="pad" id="steer"><button id="izq">◀</button><button id="der">▶</button></div>
 <div class="pad" id="right"><button id="turbo">⚡ TURBO</button><div class="low"><button id="brk">FRENO</button><button id="gas">▲<br>ACELERA</button></div></div>
-<button id="ba" aria-label="Antes o después de las 12 técnicas">DESPUÉS</button><div id="cap"><span id="capN"></span><div id="capT"></div><div id="capS"></div><u><b id="capB"></b></u></div>
+<button id="ba" aria-label="Antes o después de las técnicas">DESPUÉS</button><div id="cap"><span id="capN"></span><div id="capT"></div><div id="capS"></div><u><b id="capB"></b></u></div>
 <button id="quit">✕ Salir</button>
 <script src="vendor/three.min.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/people.js"></script>
+<script src="js/stands.js"></script>
+<script src="js/car.js"></script>
+<script src="js/sound.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
