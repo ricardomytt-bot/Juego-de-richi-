@@ -2,8 +2,8 @@
 window.SND = (() => {
   // duración exacta de cada bucle en segundos (los archivos traen un margen a cada lado para que no se note la unión)
   const LEN = {crowd:7.00000,gravel:3.00000,m_menu:36.92306,m_r0:37.89472,m_r1:41.73912,m_r2:34.28571,m_r3:39.45204,m_sad:30.96773,m_story:26.66667,m_tense:18.46152,m_win:22.85712,off5500:2.59637,off9500:2.60211,on11200:2.60358,on4500:2.61333,on6500:2.60308,on8800:2.60454,rain:5.00000,riv10800:2.60000,riv7600:2.60526,road:5.00000,skid:2.20000,wind:5.00000};
-  const ONE = ['crash0', 'crash1', 'crash2', 'gun', 'shift', 'pop0', 'pop1', 'pop2', 'turbo', 'pass', 'light', 'go', 'radio', 'click', 'camera', 'kerb', 'cheer', 'ooh'], BUF = {}, PAD = .15, load = {};
-  let ac = null, fx, mus, musDuck, eng, amb, wet, W = null, song = '', cur = null, ready = false, failed = false;
+  const ONE = ['crash0', 'crash1', 'crash2', 'gun2', 'jack', 'snap', 'debris', 'thunder', 'shift', 'pop0', 'pop1', 'pop2', 'turbo', 'pass', 'light', 'go', 'radio', 'click', 'camera', 'kerb', 'cheer', 'ooh'], BUF = {}, PAD = .15, load = {};
+  let ac = null, fx, mus, musDuck, eng, amb, wet, W = null, song = '', cur = null, ready = false, failed = false, all = null;
   const E = { gear: 0, rpm: 4200, load: 0, cut: 0, pops: 0, boost: false }, near = new Map();
   const G = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; }, set = (p, v, k = .05) => p.setTargetAtTime(v, ac.currentTime, k), cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const get = n => load[n] || (load[n] = fetch('audio/' + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, x) => { const p = ac.decodeAudioData(b, y, x); if (p && p.catch) p.catch(() => { }); })).then(b => BUF[n] = b).catch(e => { delete load[n]; throw e; }));
@@ -15,7 +15,7 @@ window.SND = (() => {
     // eco de las gradas y los muros
     const n = ac.sampleRate * 1.1 | 0, ir = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / ac.sampleRate; lp += ((Math.random() * 2 - 1) - lp) * .35; d[i] = lp * Math.exp(-t * 5.5) * (t < .02 ? 0 : 1); } for (const [t, a] of [[.031, .5], [.047, .4], [.083, .28]]) d[(t + c * .004) * ac.sampleRate | 0] += a; }
     const cv = ac.createConvolver(); cv.buffer = ir; wet = G(0, cv); cv.connect(fx); eng.connect(wet);
-    Promise.all([...ONE, ...Object.keys(LEN).filter(k => k[1] !== '_')].map(get)).then(() => { ready = true; }).catch(() => { failed = true; });
+    all = Promise.all([...ONE, ...Object.keys(LEN).filter(k => k[1] !== '_')].map(get)).then(() => { ready = true; }).catch(() => { failed = true; });
     if (song) music(song);
   }
   const tracks = new Set();
@@ -44,7 +44,7 @@ window.SND = (() => {
     if (was > .55 && E.load <= .55 && E.rpm > 7500) E.pops = 2 + Math.random() * 3 | 0; if (E.pops && real && Math.random() < dt * 14) { E.pops--; play('pop' + (Math.random() * 3 | 0), .22 + Math.random() * .16, .85 + Math.random() * .3); }
     const ld = E.cut > 0 ? .15 : E.load, R = real ? .62 : 0; blend(ON, E.rpm * (1 + .006 * Math.sin(o.t * 31)), ld * R); blend(OFF, E.rpm, (1 - ld) * R * .75); if (o.boost && !E.boost) play('turbo', .5); E.boost = o.boost;
     // aire, llantas, piano y grava
-    const u = v / 95, ax = Math.abs(p.x), side = Math.sign(p.x) || 1; set(W.wind.g, u * u * .5, .1); set(W.wind.r, .75 + u * .6, .1); set(W.road.g, cl(u * 1.3) * .24 * (ax < 8.4 ? 1 : .4), .08); set(W.road.r, .6 + u * .7, .1); set(W.rain.g, o.rain ? .4 : 0, .3);
+    const u = v / 95, ax = Math.abs(p.x), side = Math.sign(p.x) || 1; set(W.wind.g, u * u * .5, .1); set(W.wind.r, .75 + u * .6, .1); set(W.road.g, cl(u * 1.3) * .24 * (ax < 8.4 ? 1 : .4), .08); set(W.road.r, .6 + u * .7, .1); set(W.rain.g, o.rain * .4, .3);
     const sk = cl((o.lat - 11) / 26) * (v > 14 ? 1 : 0) + (o.brake && v > 25 ? .45 : 0) + (o.go && v < 14 && gas && !o.wait ? .5 : 0); set(W.skid.g, cl(sk) * .34 * (o.rain || o.snow ? .35 : 1), .05); set(W.skid.r, .85 + u * .3, .1); set(W.gravel.g, ax > 8.4 && v > 4 ? cl(.15 + u) * .55 : 0, .05); set(W.gravel.r, .7 + u * .6, .1);
     if (ax > 6.9 && ax < 8.6 && v > 8) { if ((E.kerb -= dt) <= 0) { play('kerb', .5, .9 + Math.random() * .2, side * .5); E.kerb = cl(2.1 / v, .035, .2); } } else E.kerb = 0;
     // público y eco según la cercanía de las gradas
@@ -58,7 +58,7 @@ window.SND = (() => {
     }); for (const [q, n] of near) if (!seen.has(q)) { near.delete(q); kill(n); }
     return true;
   }
-  const MAP = { gun: ['gun', .8], radio: ['radio', .6], flash: ['camera', .25], click: ['click', .5], cheer: ['cheer', .75], ooh: ['ooh', .7], light: ['light', .7], go: ['go', .8], whoosh: ['pass', .5] };
+  const MAP = { gun: ['gun2', .7], jack: ['jack', .7], snap: ['snap', .9], debris: ['debris', .55], thunder: ['thunder', .8], shift: ['shift', .8], radio: ['radio', .6], flash: ['camera', .25], click: ['click', .5], cheer: ['cheer', .75], ooh: ['ooh', .7], light: ['light', .7], go: ['go', .8], whoosh: ['pass', .5] };
   function sfx(n) { if (!ready) return false; if (n === 'screech' || n === 'curb') return !!W; if (n === 'crash') { play('crash' + (Math.random() * 3 | 0), .85, .92 + Math.random() * .16); return true; } const m = MAP[n] || MAP.click; return play(m[0], m[1], .97 + Math.random() * .06); }
-  return { init, music, step, end, sfx, duck, vol: v => { if (ac) set(fx.gain, v); }, get ready() { return ready; }, get song() { return !!cur && !musicFail; }, get pending() { return !musicFail; }, state: () => ({ rpm: E.rpm | 0, gear: E.gear + 1, load: E.load, near: near.size, run: !!W, song: cur && cur.k, ready, failed, gains: W && Object.fromEntries(Object.entries(W).map(([k, l]) => [k, +l.g.value.toFixed(3)])) }) };
+  return { wait: () => all, init, music, step, end, sfx, duck, vol: v => { if (ac) set(fx.gain, v); }, get ready() { return ready; }, get song() { return !!cur && !musicFail; }, get pending() { return !musicFail; }, state: () => ({ rpm: E.rpm | 0, gear: E.gear + 1, load: E.load, near: near.size, run: !!W, song: cur && cur.k, ready, failed, gains: W && Object.fromEntries(Object.entries(W).map(([k, l]) => [k, +l.g.value.toFixed(3)])) }) };
 })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Gran Premio Turbo Realista</title>
-<meta name="claude:search" content="Juego de carreras 3D de monoplazas estilo Fórmula 1 con gráficos realistas: autos esculpidos, pilotos inventados con rostro, gradas llenas de público y sonido 3D de motores. Botones Jugar (historia), Carrera rápida y En línea con código de sala. En Ajustes: piloto, auto, taller, torneo, mejores tiempos y 26 técnicas gráficas que se encienden y apagan. Cuatro circuitos, controles táctiles o teclado.">
+<meta name="claude:search" content="Juego de carreras 3D de monoplazas estilo Fórmula 1 con gráficos realistas: autos esculpidos, pilotos inventados con rostro, gradas llenas de público y sonido 3D de motores. Botones Jugar (historia), Carrera rápida y En línea con código de sala. En Ajustes: piloto, auto, taller, torneo, mejores tiempos y 32 técnicas gráficas que se encienden y apagan. Cuatro circuitos, controles táctiles o teclado.">
 <style>
 html,body{margin:0;height:100%;background:#05070d;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -51,8 +51,9 @@ h3{margin:8px 0 5px;font-size:.8rem;text-transform:uppercase;opacity:.75}
 #choices button{text-align:left}
 #radio{position:fixed;top:132px;left:10px;right:10px;margin:auto;max-width:460px;display:none;background:#05070de6;border-left:4px solid #ffd83d;border-radius:8px;padding:7px 10px;font-size:.82rem;pointer-events:none}
 #pit{position:fixed;left:50%;transform:translateX(-50%);bottom:128px;display:none;padding:6px 14px;font-size:.8rem}
-#pitbox{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#000b;font-weight:900}
-#pitgo{width:170px;height:170px;border-radius:50%;font-size:1.5rem;background:#7a0c0c}
+#pitbox{position:fixed;left:0;right:0;bottom:0;display:none;flex-direction:column;align-items:center;gap:10px;padding:40px 14px max(22px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000a 45%);font-weight:900;text-align:center}
+#pitgo{width:132px;height:132px;border-radius:50%;font-size:1.35rem;background:#7a0c0cdd;border:3px solid #ffffff55}
+body.inpit .pad,body.inpit #ba,body.inpit #cam,body.inpit #pit,body.inpit #big,body.inpit #tyre{visibility:hidden!important}
 #pitgo.green{background:#00b050}
 #tyre{position:fixed;top:86px;left:64px;display:none;background:#05070dbb;border-radius:10px;padding:5px 9px;font-size:.75rem;font-weight:800}
 .code{font-size:2.6rem;font-weight:900;letter-spacing:.3em;text-align:center;background:#151b2b;border:2px dashed #ffd83d;border-radius:12px;padding:6px 0 6px .3em;user-select:text;-webkit-user-select:text}
@@ -82,11 +83,33 @@ h3{margin:8px 0 5px;font-size:.8rem;text-transform:uppercase;opacity:.75}
 #capT{font-size:1.5rem;font-weight:900;font-style:italic}#capS{opacity:.8;margin-top:2px}#capN{float:right;font-weight:900;color:#ffd83d}
 #cap u{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#fff2;border-radius:0 0 14px 14px;overflow:hidden}#capB{display:block;height:100%;width:0;background:#ffd83d;transition:width .5s}
 .tec{position:relative;padding-right:58px!important;opacity:.72}.tec.on{opacity:1}.tec i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.75rem;font-weight:900;padding:4px 9px;border-radius:99px;background:#39415a}.tec.on i{background:#ffd83d;color:#111}
-@media (prefers-reduced-motion:reduce){#cap.pop{animation:none}}
+#cam{position:fixed;top:168px;right:10px;display:none;padding:7px 13px;font-size:1.05rem;z-index:3}
+#toast{position:fixed;top:19%;left:0;right:0;text-align:center;font-weight:900;font-size:1.15rem;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .3s;pointer-events:none}
+#rep{position:fixed;left:14px;right:14px;top:max(14px,env(safe-area-inset-top));display:none;justify-content:space-between;align-items:center;font-weight:900;font-style:italic;pointer-events:none;text-shadow:0 2px 8px #000}
+#rep button{pointer-events:auto}#rep i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff2a1f;margin-right:8px}
+.rep{background:#ffd83d;color:#111}
+#chip{position:fixed;top:36%;left:50%;transform:translateX(-50%);display:none;background:#05070dcc;border-radius:99px;padding:8px 16px;font-weight:800;font-size:.85rem;pointer-events:none}
+#load{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;box-sizing:border-box;padding:24px 22px max(30px,env(safe-area-inset-bottom));background:#0a0d15;overflow:hidden;text-align:center;opacity:1}
+#load.out{opacity:0;transition:opacity .45s;pointer-events:none}
+#loadbg{position:absolute;inset:-4%;background:#0a0d15 url(img/home.jpg) center/cover;animation:zoom 14s ease-out both}
+#load:after{content:"";position:absolute;inset:0;background:linear-gradient(#05070d55,#05070d00 30%,#05070dcc 68%,#05070df5)}
+#load>div:not(#loadbg){position:relative;z-index:1}
+@keyframes zoom{from{transform:scale(1.09)}to{transform:scale(1)}}
+#lights{display:flex;gap:10px;background:#0b0d12;border:2px solid #2c313d;border-radius:14px;padding:9px 13px;margin-bottom:18px}
+#lights i{width:30px;height:30px;border-radius:50%;background:#2a0d0d;box-shadow:inset 0 2px 6px #000}
+#lights i.on{background:radial-gradient(circle at 40% 35%,#ff9a8a,#ff1d0d 45%,#a80600);box-shadow:0 0 20px #ff2a1acc}
+#load.go #lights i{background:#2a0d0d;box-shadow:inset 0 2px 6px #000}
+#loadT{font-size:1.9rem;line-height:1.1;font-weight:900;font-style:italic;text-transform:uppercase}
+#loadS{margin-top:5px;font-weight:700;opacity:.85}
+#loadtrack{width:min(420px,80%);height:5px;border-radius:9px;background:#fff3;margin:18px 0 14px;overflow:hidden}
+#loadbar{display:block;height:100%;background:#ffd83d;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+#loadtip{max-width:440px;font-size:.92rem;line-height:1.35;min-height:2.7em}
+@media (prefers-reduced-motion:reduce){#loadbg{animation:none}#cap.pop{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="load"><div id="loadbg"></div><div id="lights"><i></i><i></i><i></i><i></i><i></i></div><div id="loadT">Gran Premio Turbo</div><div id="loadS">Calentando motores…</div><div id="loadtrack"><span id="loadbar"></span></div><div id="loadtip"></div></div>
 <div id="menu">
 <div id="top"><h1>Gran Premio <b>Turbo</b></h1><p id="msg"></p></div>
 <button id="gear" aria-label="Ajustes">⚙️</button>
@@ -100,14 +123,17 @@ h3{margin:8px 0 5px;font-size:.8rem;text-transform:uppercase;opacity:.75}
 <div class="pad" id="steer"><button id="izq">◀</button><button id="der">▶</button></div>
 <div class="pad" id="right"><button id="turbo">⚡ TURBO</button><div class="low"><button id="brk">FRENO</button><button id="gas">▲<br>ACELERA</button></div></div>
 <button id="ba" aria-label="Antes o después de las técnicas">DESPUÉS</button><div id="cap"><span id="capN"></span><div id="capT"></div><div id="capS"></div><u><b id="capB"></b></u></div>
+<button id="cam" aria-label="Cambiar cámara">📷</button><div id="toast"></div><div id="rep"><span><i></i><b id="repT"></b></span><button id="repSkip">Saltar ⏭</button></div><div id="chip">Cargando…</div>
 <button id="quit">✕ Salir</button>
 <script src="vendor/three.min.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/world.js"></script>
 <script src="js/hair.js"></script>
 <script src="js/people.js"></script>
 <script src="js/stands.js"></script>
 <script src="js/car.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/extra.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

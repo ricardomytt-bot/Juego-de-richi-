@@ -2,7 +2,7 @@
 window.STANDS = (() => {
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), lin = h => new T.Color(h).convertSRGBToLinear();
   const ROWS = 11, D = .82, UP = .52, X0 = -4.1, Y0 = 1.75, LEN = 23, U = { uEx: { value: 0 }, uT: { value: 0 }, uLit: { value: 1 }, uCam: { value: V(0, 0, 0) } };
-  let map = null; const tex = () => map || (map = new T.TextureLoader().load('people/publico.webp'), map.encoding = T.sRGBEncoding, map.anisotropy = 8, map);
+  let map = null, okT; const got = new Promise(r => { okT = r; }), tex = () => map || (map = new T.TextureLoader().load('people/publico.webp', okT, undefined, okT), map.encoding = T.sRGBEncoding, map.anisotropy = 8, map);
   const M = {}, mat = (k, o) => M[k] || (M[k] = new T.MeshStandardMaterial(o));
   const conc = () => M.conc || (M.conc = FX.patch(new T.MeshStandardMaterial({ color: lin('#9a9da3'), roughness: .9 }), {}, { key: 'concreto', color: `{vec3 a_=abs(normalize(cross(dFdx(vWP),dFdy(vWP))));vec2 c_=a_.y>.6?vWP.xz:vec2(vWP.x+vWP.z,vWP.y);float n_=texture2D(uNoise,c_*.09).r,f_=texture2D(uNoise,c_*.9).g,dr=texture2D(uNoise,vec2(c_.x*.7,c_.y*.04)).a;diffuseColor.rgb*=mix(1.,(.6+.55*n_)*(.82+.3*f_)*(1.-.35*sr(.55,.8,dr)*step(a_.y,.6)),uN);}`, normal: `if(uM>.5){vec2 c_=vWP.xz+vWP.y;normal=bumpH(-vViewPosition,normal,texture2D(uNoise,c_*1.3).g*.02*sr(60.,8.,length(vViewPosition)));}` }));
   const sheet = c => FX.patch(new T.MeshStandardMaterial({ color: lin(c), roughness: .42, metalness: .55, side: T.DoubleSide, envMapIntensity: .7 }), {}, { key: 'lamina', vh: '', color: `{float n_=texture2D(uNoise,vWP.xz*.05).r;diffuseColor.rgb*=mix(1.,.72+.45*n_,uN);}`, normal: `if(uM>.5){vec3 w_=(vec4(1.,0.,0.,0.)*viewMatrix).xyz;normal=normalize(normal+0.*w_);}` });
@@ -68,5 +68,5 @@ vec3 transformed=vec3(dc.y*position.x,position.y-seat*.36+up_*abs(sin(uT*(5.+inf
     } if (!K.solo) blocks = own; return { group: G, people: CG, ppl };
   }
   function lod(v) { for (const b of blocks) { const d = b.p.distanceTo(v); for (const [o, r] of b.far) o.visible = d < r; b.cr.count = d < 160 ? b.n : d < 420 ? b.n * .6 | 0 : b.n * .3 | 0; } }
-  return { build, crowd, lod, preload: tex, U, get tex() { return map; } };
+  return { build, crowd, lod, preload: () => (tex(), got), U, get tex() { return map; } };
 })();
