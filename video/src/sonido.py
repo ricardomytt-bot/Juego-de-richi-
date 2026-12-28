@@ -11,7 +11,7 @@ def bp(x,lo=None,hi=None,o=2):
 def voz(l,solo=0):
     f=f"{sys.argv[1]}/{l['id']}_{solo or tk.get(l['id'],1)}.wav"
     # cadena limpia: sin cambiar el tono; ecualización y compresión suaves
-    v=dict(narrador=1.06,vecino=1.15,todas=.84).get(l['who'],1.0)
+    v=dict(narrador=1.04,todas=.92).get(l['who'],1.0)
     o=subprocess.run(['ffmpeg','-v','error','-i',f,'-af',f'aresample={SR}:resampler=soxr,atempo={v},highpass=f=85,equalizer=f=280:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.1:g=2.5,treble=g=2:f=8500,acompressor=threshold=-20dB:ratio=2.6:attack=6:release=120:makeup=2','-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout
     x=np.frombuffer(o,'f4').astype(float)
     e=np.convolve(np.abs(x),np.ones(882)/882,'same'); q=np.where(e>.035*e.max())[0]; x=x[max(0,q[0]-600):q[-1]+1800]

@@ -1,16 +1,12 @@
-# Voces con Qwen3-TTS VoiceDesign: cada personaje se describe con texto y dice todas sus líneas de corrido.
-# python voces.py <modelo> <dir_salida> <tomas: 1,2,3> [personajes]
-import sys,json,os,time,torch,soundfile as sf
-from qwen_tts import Qwen3TTSModel
-A=os.path.dirname(os.path.abspath(__file__)); torch.set_num_threads(int(os.environ.get('HILOS',4)))
-R=json.load(open(A+'/reparto.json')); G={l['id']:l['text'] for l in json.load(open(A+'/guion.json'))}
-quien=sys.argv[4].split(',') if len(sys.argv)>4 else list(R)
-m=Qwen3TTSModel.from_pretrained(sys.argv[1],device_map='cpu',dtype=torch.float32)
-os.makedirs(sys.argv[2],exist_ok=True)
-for s in map(int,sys.argv[3].split(',')):
-    for q in quien:
-        f=f'{sys.argv[2]}/{q}_{s}.wav'
-        if os.path.exists(f): continue
-        t=time.time(); torch.manual_seed(1000*s+len(q))
-        w,sr=m.generate_voice_design(text='\n'.join(R[q].get('actuado',{}).get(i,G[i]) for i in R[q]['lineas']),language='Spanish',instruct=R[q]['voz'],max_new_tokens=420)
-        sf.write(f,w[0],sr); print(q,s,round(len(w[0])/sr,1),'s en',round(time.time()-t),flush=True)
+# Voces con VoxCPM2: python voces.py <pesos> <salida>
+# f=archivo, v=descripción o actuación, t=texto, s=semilla, n=pasos, ref=muestra que fija el timbre del personaje
+import sys,os,json,torch,soundfile as sf
+if not hasattr(torch.jit,"script"): torch.jit.script=lambda f=None,*a,**k:f # PyTorch reciente ya no lo trae
+from voxcpm import VoxCPM
+R=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'reparto.json'))); D=sys.argv[2]
+m=VoxCPM.from_pretrained(sys.argv[1],load_denoiser=False,optimize=False)
+for x in R['muestras']+R['frases']:
+    f=f"{D}/{x['f']}.wav"
+    if os.path.exists(f): continue
+    torch.manual_seed(x['s']); k={'reference_wav_path':f"{D}/{x['ref']}.wav"} if 'ref' in x else {}
+    sf.write(f,m.generate(text=f"({x['v']}){x['t']}",cfg_value=2.0,inference_timesteps=x['n'],**k),m.tts_model.sample_rate); print(x['f'],flush=True)

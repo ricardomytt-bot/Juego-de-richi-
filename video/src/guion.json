@@ -1,7 +1,7 @@
 [
 {"id":"n1","who":"narrador","text":"En este pueblo, las mamás son la policía."},
 {"id":"m1","who":"mama","text":"¡Alto ahí! ¿Y el suéter?"},
-{"id":"r1","who":"richi","text":"¡Eh! ¡Pero hace calor!"},
+{"id":"r1","who":"richi","text":"¡Pero hace calor!"},
 {"id":"m2","who":"mama","text":"¡Yo tengo frío, tú te lo pones!"},
 {"id":"n2","who":"narrador","text":"Decir \"ahorita lo hago\" son veinte años de cárcel."},
 {"id":"v1","who":"vecino","text":"Ay, sí, sí... ahorita lo ha..."},

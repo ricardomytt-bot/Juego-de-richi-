@@ -6,8 +6,8 @@ Corto vertical (1080×1920, 30 fps) hecho con Blender (modelos), Three.js (anima
 |---|---|
 | `src/modelos_blender.py` | Modela personajes y utilería en Blender y exporta `assets/modelos.glb` |
 | `src/guion.json` | Diálogos |
-| `src/reparto.json`, `src/voces.py` | Describe cada personaje y genera sus voces (Qwen3-TTS VoiceDesign) |
-| `src/cortar.py` | Corta cada toma en frases y comprueba que se entiendan |
+| `src/reparto.json`, `src/voces.py` | Voz de cada personaje (muestra aprobada) y sus frases, con VoxCPM2 (Apache-2.0) |
+| `src/cortar.py` | Saca frases sueltas de las muestras aprobadas (`<frase>_9.wav`) |
 | `src/sonido.py` | Línea de tiempo, música, efectos y mezcla → `src/tiempos.json`, `audio/mezcla.wav` |
 | `src/motor.js`, `src/historia.js` | Personajes, cámaras y las 8 escenas |
 | `src/render.cjs` | Fotogramas en Chromium |

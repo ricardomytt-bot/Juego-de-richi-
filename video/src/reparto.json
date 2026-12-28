@@ -1,55 +1,313 @@
 {
- "narrador": {
-  "lineas": [
-   "n1",
-   "n2",
-   "n3"
-  ],
-  "voz": "Narrador mexicano de videos virales de comedia, hombre joven de 25 años, acento de la Ciudad de México. Voz clara, brillante y con mucha energía, tono cómplice y pícaro, como quien cuenta un chisme increíble. Ritmo rápido, entonación muy expresiva, enfatiza las palabras absurdas."
- },
- "mama": {
-  "lineas": [
-   "m1",
-   "m2",
-   "j1",
-   "m3"
-  ],
-  "voz": "Mamá mexicana de 45 años, enojada y regañona, acento mexicano muy marcado. Voz femenina fuerte, firme y teatral de caricatura, como sargento de policía regañando a su hijo. Grita las órdenes con autoridad cómica, sube el tono en las preguntas. En la última frase se asusta y le tiembla la voz."
- },
- "richi": {
-  "lineas": [
-   "r1",
-   "r2",
-   "r3",
-   "r4"
-  ],
-  "voz": "Niño mexicano travieso de 9 años, personaje de caricatura. Voz infantil aguda, clara y simpática, acento mexicano. Habla con exageración cómica: se queja, duda con miedo y luego se pone muy tierno y pícaro al llamar a su abuelita."
- },
- "abuela": {
-  "lineas": [
-   "a1",
-   "a2",
-   "a3",
-   "a4"
-  ],
-  "voz": "Abuelita mexicana de 78 años, personaje de caricatura. Voz de anciana, rasposa, temblorosa y nasal pero con muchísimo carácter, acento mexicano de pueblo. Empieza furiosa y amenazante, luego muy dulce y cariñosa al ofrecer comida, y termina con un tono indignado y peligroso."
- },
- "vecino": {
-  "lineas": [
-   "v1"
-  ],
-  "actuado": {
-   "v1": "Ay, sí, sí... ahorita lo ha..."
+ "muestras": [
+  {
+   "f": "narr_2",
+   "s": 7,
+   "n": 16,
+   "v": "Hombre mexicano joven, voz natural y cálida, narrador de historias, tono divertido y conversacional",
+   "t": "En este pueblo, las mamás son la policía. Y si corres, mandan la chancla teledirigida."
   },
-  "voz": "Señor mexicano de 50 años, flojo y panzón, acostado en su sillón. Voz grave, perezosa y arrastrada, medio dormido, bosteza y habla lento, tono cómico y despreocupado."
- },
- "todas": {
-  "lineas": [
-   "t1"
-  ],
-  "voz": "Jueza mexicana de 45 años, voz femenina fuerte y firme, sentencia con autoridad teatral y dicción perfectamente clara, exclamación enérgica de caricatura.",
-  "actuado": {
-   "t1": "¡Culpable!"
+  {
+   "f": "mama_2",
+   "s": 7,
+   "n": 16,
+   "v": "Señora mexicana de cuarenta años, voz natural de mamá, molesta, regañando con firmeza sin gritar",
+   "t": "Alto ahí. ¿Y el suéter? Yo tengo frío, tú te lo pones."
+  },
+  {
+   "f": "abuela_2",
+   "s": 7,
+   "n": 16,
+   "v": "Abuelita mexicana de ochenta años, voz anciana natural y cariñosa pero mandona",
+   "t": "¿Quién me tiene al niño sin comer? ¿Cómo que ya te llenaste?"
+  },
+  {
+   "f": "vecino_2",
+   "s": 7,
+   "n": 16,
+   "v": "Hombre mexicano de cincuenta años, voz grave, relajado y con flojera",
+   "t": "Ay, sí, sí, ahorita lo hago. Al ratito, no se me desespere."
+  },
+  {
+   "f": "richi_c",
+   "s": 11,
+   "n": 14,
+   "v": "Chico mexicano adolescente de catorce años, voz juvenil natural, simpático y travieso",
+   "t": "¡Pero hace calor! ¿Qué tan alto? Tengo derecho a una llamada. ¿Abuelita?"
   }
- }
+ ],
+ "frases": [
+  {
+   "f": "L_n1_1",
+   "s": 1,
+   "n": 12,
+   "v": "animado, contando un chisme",
+   "t": "En este pueblo, las mamás son la policía.",
+   "ref": "narr_2"
+  },
+  {
+   "f": "L_m1_1",
+   "s": 1,
+   "n": 12,
+   "v": "firme, regañando",
+   "t": "¡Alto ahí! ¿Y el suéter?",
+   "ref": "mama_2"
+  },
+  {
+   "f": "L_m2_1",
+   "s": 1,
+   "n": 12,
+   "v": "molesta, regañando con autoridad",
+   "t": "¡Yo tengo frío, tú te lo pones!",
+   "ref": "mama_2"
+  },
+  {
+   "f": "L_n2_1",
+   "s": 1,
+   "n": 12,
+   "v": "divertido, exagerado",
+   "t": "Decir \"ahorita lo hago\" son veinte años de cárcel.",
+   "ref": "narr_2"
+  },
+  {
+   "f": "L_v1_1",
+   "s": 1,
+   "n": 12,
+   "v": "con flojera, bostezando",
+   "t": "Ay, sí, sí... ahorita lo ha...",
+   "ref": "vecino_2"
+  },
+  {
+   "f": "L_n3_1",
+   "s": 1,
+   "n": 12,
+   "v": "divertido, con suspenso",
+   "t": "Y si corres... mandan la chancla teledirigida.",
+   "ref": "narr_2"
+  },
+  {
+   "f": "L_j1_1",
+   "s": 1,
+   "n": 12,
+   "v": "severa, interrogando",
+   "t": "¿Y si tus amigos se avientan de un puente?",
+   "ref": "mama_2"
+  },
+  {
+   "f": "L_t1_1",
+   "s": 1,
+   "n": 12,
+   "v": "gritando con autoridad, indignada",
+   "t": "¡Culpable!",
+   "ref": "mama_2"
+  },
+  {
+   "f": "L_a1_1",
+   "s": 1,
+   "n": 12,
+   "v": "indignada, regañona",
+   "t": "¿Quién me tiene al niño sin comer?",
+   "ref": "abuela_2"
+  },
+  {
+   "f": "L_m3_1",
+   "s": 1,
+   "n": 12,
+   "v": "nerviosa, asustada, titubeando",
+   "t": "Pero, mamá, yo...",
+   "ref": "mama_2"
+  },
+  {
+   "f": "L_a2_1",
+   "s": 1,
+   "n": 12,
+   "v": "regañando, enérgica",
+   "t": "¡Y tú, sin suéter!",
+   "ref": "abuela_2"
+  },
+  {
+   "f": "L_a3_1",
+   "s": 1,
+   "n": 12,
+   "v": "dulce y cariñosa",
+   "t": "¿Otro platito, mijo?",
+   "ref": "abuela_2"
+  },
+  {
+   "f": "L_a4_1",
+   "s": 1,
+   "n": 12,
+   "v": "ofendida, incrédula, amenazante",
+   "t": "¿Cómo que ya te llenaste?",
+   "ref": "abuela_2"
+  },
+  {
+   "f": "L_n1_2",
+   "s": 2,
+   "n": 12,
+   "v": "animado, contando un chisme",
+   "t": "En este pueblo, las mamás son la policía.",
+   "ref": "narr_2"
+  },
+  {
+   "f": "L_m1_2",
+   "s": 2,
+   "n": 12,
+   "v": "firme, regañando",
+   "t": "¡Alto ahí! ¿Y el suéter?",
+   "ref": "mama_2"
+  },
+  {
+   "f": "L_m2_2",
+   "s": 2,
+   "n": 12,
+   "v": "molesta, regañando con autoridad",
+   "t": "¡Yo tengo frío, tú te lo pones!",
+   "ref": "mama_2"
+  },
+  {
+   "f": "L_n2_2",
+   "s": 2,
+   "n": 12,
+   "v": "divertido, exagerado",
+   "t": "Decir \"ahorita lo hago\" son veinte años de cárcel.",
+   "ref": "narr_2"
+  },
+  {
+   "f": "L_v1_2",
+   "s": 2,
+   "n": 12,
+   "v": "con flojera, bostezando",
+   "t": "Ay, sí, sí... ahorita lo ha...",
+   "ref": "vecino_2"
+  },
+  {
+   "f": "L_n3_2",
+   "s": 2,
+   "n": 12,
+   "v": "divertido, con suspenso",
+   "t": "Y si corres... mandan la chancla teledirigida.",
+   "ref": "narr_2"
+  },
+  {
+   "f": "L_j1_2",
+   "s": 2,
+   "n": 12,
+   "v": "severa, interrogando",
+   "t": "¿Y si tus amigos se avientan de un puente?",
+   "ref": "mama_2"
+  },
+  {
+   "f": "L_t1_2",
+   "s": 2,
+   "n": 12,
+   "v": "gritando con autoridad, indignada",
+   "t": "¡Culpable!",
+   "ref": "mama_2"
+  },
+  {
+   "f": "L_a1_2",
+   "s": 2,
+   "n": 12,
+   "v": "indignada, regañona",
+   "t": "¿Quién me tiene al niño sin comer?",
+   "ref": "abuela_2"
+  },
+  {
+   "f": "L_m3_2",
+   "s": 2,
+   "n": 12,
+   "v": "nerviosa, asustada, titubeando",
+   "t": "Pero, mamá, yo...",
+   "ref": "mama_2"
+  },
+  {
+   "f": "L_a2_2",
+   "s": 2,
+   "n": 12,
+   "v": "regañando, enérgica",
+   "t": "¡Y tú, sin suéter!",
+   "ref": "abuela_2"
+  },
+  {
+   "f": "L_a3_2",
+   "s": 2,
+   "n": 12,
+   "v": "dulce y cariñosa",
+   "t": "¿Otro platito, mijo?",
+   "ref": "abuela_2"
+  },
+  {
+   "f": "L_a4_2",
+   "s": 2,
+   "n": 12,
+   "v": "ofendida, incrédula, amenazante",
+   "t": "¿Cómo que ya te llenaste?",
+   "ref": "abuela_2"
+  },
+  {
+   "f": "L_r1_1",
+   "s": 1,
+   "n": 12,
+   "v": "quejándose, exagerado",
+   "t": "¡Pero hace calor!",
+   "ref": "richi_c"
+  },
+  {
+   "f": "L_r2_1",
+   "s": 1,
+   "n": 12,
+   "v": "con duda, nervioso, curioso",
+   "t": "¿Qué tan alto?",
+   "ref": "richi_c"
+  },
+  {
+   "f": "L_r3_1",
+   "s": 1,
+   "n": 12,
+   "v": "serio, luego tierno y pícaro",
+   "t": "Tengo derecho a una llamada. ¿Abuelita?",
+   "ref": "richi_c"
+  },
+  {
+   "f": "L_r4_1",
+   "s": 1,
+   "n": 12,
+   "v": "satisfecho, lleno, contento",
+   "t": "¡Ya me llené, abuela!",
+   "ref": "richi_c"
+  },
+  {
+   "f": "L_r1_2",
+   "s": 2,
+   "n": 12,
+   "v": "quejándose, exagerado",
+   "t": "¡Pero hace calor!",
+   "ref": "richi_c"
+  },
+  {
+   "f": "L_r2_2",
+   "s": 2,
+   "n": 12,
+   "v": "con duda, nervioso, curioso",
+   "t": "¿Qué tan alto?",
+   "ref": "richi_c"
+  },
+  {
+   "f": "L_r3_2",
+   "s": 2,
+   "n": 12,
+   "v": "serio, luego tierno y pícaro",
+   "t": "Tengo derecho a una llamada. ¿Abuelita?",
+   "ref": "richi_c"
+  },
+  {
+   "f": "L_r4_2",
+   "s": 2,
+   "n": 12,
+   "v": "satisfecho, lleno, contento",
+   "t": "¡Ya me llené, abuela!",
+   "ref": "richi_c"
+  }
+ ]
 }
