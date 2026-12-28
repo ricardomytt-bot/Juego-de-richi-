@@ -6,7 +6,7 @@ window.PEOPLE = (() => {
   const u8 = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; };
   const get = n => fetch('people/' + n + '.json').then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => { j.buf = u8(j.b); delete j.b; return j; });
   const img = (n, lin) => tex[n] || (tex[n] = new Promise(ok => { const t = loader.load('people/' + n, () => ok(t), undefined, () => ok(null)); if (!lin) t.encoding = T.sRGBEncoding; t.anisotropy = 8; }));
-  const HAIR = ['short02', 'ponytail01', 'short04', null, 'long01', 'afro01'], FACES = ['m1', 'm2', 'f1', 'f2'];
+  const HAIR = ['lado', 'cola', 'crop', 'rapado', 'largo', 'afro'], FACES = ['m1', 'm2', 'f1', 'f2'];
   const CAST = ['diego', 'camila', 'haruto', 'giulia', 'oliver', 'max', 'lucia', 'marcus'];
 
   /* ---------- materiales ---------- */
@@ -23,10 +23,10 @@ outgoingLight+=uSkin*directionalLights[0].color*diffuseColor.rgb*(w_*vec3(.34,.1
 #endif
 `;
   const mk = (o, p) => FX.patch(new T.MeshStandardMaterial(Object.assign({ skinning: true, envMapIntensity: .95 }, o)), {}, p);
-  function skinMat(map, tint, beard, hair, old, head) {
-    const u = { uBeard: { value: beard }, uHc: { value: new T.Color(hair).convertSRGBToLinear() }, uOld: { value: old } };
-    return mk({ map, color: new T.Color(...tint), roughness: .52, morphTargets: head }, Object.assign({}, RPV, { key: 'piel' + head, uni: u, fh: 'uniform float uBeard,uOld;uniform vec3 uHc;' + N3,
-      color: `float thin_=0.;` + (head ? `
+  function skinMat(map, tint, beard, hair, old, head, style, fem) {
+    const u = { uBeard: { value: beard }, uHc: { value: new T.Color(hair).convertSRGBToLinear() }, uOld: { value: old }, uFem: { value: fem ? 1 : 0 }, uFade: { value: (HAIR3D.S[style] || {}).fade || 0 } };
+    return mk({ map, color: new T.Color(...tint), roughness: .56, morphTargets: head }, Object.assign({}, RPV, { key: 'piel' + head, uni: u, fh: 'uniform float uBeard,uOld,uFem,uFade;uniform vec3 uHc;' + N3 + HAIR3D.SCALP,
+      color: `float thin_=0.,sk_=0.;` + (head ? `
 vec3 r_=vRp;thin_=sr(.72,.86,abs(r_.x))*step(6.6,r_.y)*(1.-step(7.6,r_.y))+sr(.16,.0,abs(r_.x))*sr(1.45,1.62,r_.z)*.35;
 float lip=sr(.35,.27,length((r_-vec3(0.,6.65,1.5))*vec3(1.15,3.,.25)));
 float jaw=sr(6.86,6.58,r_.y+abs(r_.x)*-.32+n3(r_*9.)*.12)*sr(6.0,6.2,r_.y-abs(r_.x)*.35)*sr(.1,.5,r_.z)*(1.-sr(.36,.3,length((r_-vec3(0.,6.65,1.5))*vec3(1.1,2.7,.25))));
@@ -34,10 +34,14 @@ float mus=sr(.1,.03,abs(r_.y-6.815+abs(r_.x)*.36))*sr(.4,.24,abs(r_.x))*.9*step(
 float str_=mix(n3(vec3(r_.x*70.,r_.y*17.,r_.z*70.)),.62,sr(.004,.014,length(fwidth(r_)))),bd_=uBeard*clamp(max(jaw,mus),0.,1.);
 float bs_=uBeard>.9?1.:.45;vec3 q0=diffuseColor.rgb;float fl=fb(r_*2.3)-.5;diffuseColor.rgb*=1.+uSkin*vec3(.05,-.12,-.12)*fl;
 diffuseColor.rgb=mix(diffuseColor.rgb,q0*vec3(1.16,.86,.84),uSkin*(.55*sr(.42,.1,length((abs(r_.x)-.55)*vec2(1.,0.)+vec2(0.,r_.y-6.95)))*step(.6,r_.z)+.5*sr(.2,.05,length(r_.xy-vec2(0.,6.95)))*step(1.4,r_.z)));
-diffuseColor.rgb=mix(diffuseColor.rgb,uHc*(.35+.9*str_),bs_*bd_*sr(.12,.55,str_*1.1+bd_*.25-.1));` : `diffuseColor.rgb*=1.+uSkin*vec3(.06,-.1,-.1)*(fb(vRp*3.)-.5);`),
-      rough: head ? `float oil=sr(.45,.1,abs(vRp.x))*step(1.,vRp.z)*sr(6.95,7.25,vRp.y);roughnessFactor=mix(.6,mix(.56,.39,oil)-lip*.17+(n3(vRp*46.)-.5)*.08+bd_*.25,uSkin);` : `roughnessFactor=mix(.6,.5+(n3(vRp*30.)-.5)*.16,uSkin);`,
+diffuseColor.rgb=mix(diffuseColor.rgb,uHc*(.35+.9*str_),bs_*bd_*sr(.12,.55,str_*1.1+bd_*.25-.1));
+/* raíz del pelo pintada en el cuero cabelludo: el borde sale suave, sin línea de corte */
+{float sc_=scalp(r_,uFem)+(n3(r_*vec3(26.,14.,26.))-.5)*.09,k_=sr(-.03,.16,sc_);sk_=k_*uHair;float ro_=mix(n3(vec3(r_.x*85.,r_.y*34.,r_.z*85.)),.6,sr(.004,.014,length(fwidth(r_))));diffuseColor.rgb=mix(diffuseColor.rgb,uHc*(.4+.5*ro_),uHair*k_*mix(.5+.45*ro_,.86,k_*k_));}
+/* labios y cuenca de los ojos con más color */
+diffuseColor.rgb=mix(diffuseColor.rgb,q0*mix(vec3(1.,.72,.70),vec3(1.02,.60,.60),uFem),lip*.55*uSkin);diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.72,.72),uSkin*sr(.22,.08,length(vec2((abs(r_.x)-.31)*.75,r_.y-7.23)))*step(1.,r_.z)*.6);` : `diffuseColor.rgb*=1.+uSkin*vec3(.06,-.1,-.1)*(fb(vRp*3.)-.5);`),
+      rough: head ? `float oil=sr(.45,.1,abs(vRp.x))*step(1.,vRp.z)*sr(6.95,7.25,vRp.y);roughnessFactor=mix(.6,mix(.62,.50,oil)-lip*.2+(n3(vRp*46.)-.5)*.08+bd_*.25,uSkin);` : `roughnessFactor=mix(.6,.5+(n3(vRp*30.)-.5)*.16,uSkin);`,
       normal: `if(uSkin>.5){float ds=length(vViewPosition);float po=(n3(vRp*62.)*.6+n3(vRp*31.)*.4)*.42*${head ? '(1.-lip*.6)' : '1.'}*.0011*sr(4.5,.8,ds);${head ? 'po+=n3(vec3(vRp.x*7.,vRp.y*42.,vRp.z*7.))*lip*.0016*sr(3.,.7,ds);po+=bd_*str_*.0024*sr(4.,.8,ds);po-=uOld*.0036*(sr(.55,.9,n3(vec3(vRp.x*1.6,vRp.y*17.,2.)))*sr(7.62,7.75,vRp.y)*sr(8.1,7.9,vRp.y)*step(.9,vRp.z)+sr(.5,.85,n3(vec3(vRp.x*6.,vRp.y*22.+abs(vRp.x)*9.,5.)))*sr(.62,.72,abs(vRp.x))*sr(.95,.85,abs(vRp.x))*sr(.3,.1,abs(vRp.y-7.27)));' : ''}normal=bumpH(-vViewPosition,normal,po);}`,
-      out: SSS }));
+      out: SSS + 'outgoingLight*=1.-.62*sk_;' }));
   }
   const suitMat = (a, b, old) => mk({ color: new T.Color(a).convertSRGBToLinear(), roughness: .78 }, Object.assign({}, RPV, { key: 'mono', uni: { uB: { value: new T.Color(b).convertSRGBToLinear() } }, fh: 'uniform vec3 uB;' + N3 + `
 float seam(float d){float w=fwidth(d);return sr(.035+w,.012,abs(d))*min(1.,.03/max(w,.03));}
@@ -66,12 +70,6 @@ vec4 mk_=vec4(kn*.030+wa*.024+cr*.022+an*.036,el*.03+sh*.018,.012,0.);vec3 qx=dF
 float h0=fold(q,mk_),hx=fold(q+qx,mk_)-h0,hy=fold(q+qy,mk_)-h0;
 normal=bumpD(-vViewPosition,normal,hx,hy);}`,
     out: `outgoingLight+=uCloth*diffuseColor.rgb*pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.5)*.22;` }));
-  const hairMat = (map, c) => { const m = mk({ map, color: new T.Color(c).convertSRGBToLinear(), roughness: .55, side: T.DoubleSide, alphaTest: .42 }, { key: 'pelo', color: `float hl=dot(texture2D(map,vUv).rgb,vec3(.33));diffuseColor.rgb*=.75+.5*hl;`, rough: `roughnessFactor=.62;`,
-    out: `if(uHair>.5){vec3 V_=normalize(vViewPosition),t_=normalize(cross(cross(vec3(0.,1.,.15),normal),normal)+1e-4);float sh_=(hl-.5)*.5;
-#if NUM_DIR_LIGHTS > 0
-{vec3 H_=normalize(directionalLights[0].direction+V_);float ka=dot(normalize(t_+normal*(sh_-.08)),H_),kb=dot(normalize(t_+normal*(sh_+.18)),H_),lt=max(0.,dot(normal,directionalLights[0].direction)*.6+.4);outgoingLight+=directionalLights[0].color*lt*(pow(sqrt(max(0.,1.-ka*ka)),90.)*vec3(.16)+pow(sqrt(max(0.,1.-kb*kb)),28.)*diffuseColor.rgb*.75);}
-#endif
-{float ka=dot(normalize(t_+normal*sh_),V_);outgoingLight+=pow(sqrt(max(0.,1.-ka*ka)),22.)*(diffuseColor.rgb*.45+.012);}}`, alpha: '1.' }); return m; };
   const plain = (o, x) => mk(Object.assign({ roughness: .6 }, o), Object.assign({ key: 'ropa' }, x || {}));
   const eyeMat = map => { const m = new T.MeshPhysicalMaterial({ map, skinning: true, envMapIntensity: .8, roughness: .35, clearcoat: 1, clearcoatRoughness: .02 }); return FX.patch(m, {}, { key: 'ojo', color: `diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(.92))*vec3(1.02,.97,.95),uEye);`, rough: `roughnessFactor=mix(.6,.22,uEye);`,
     out: `if(uEye>.5){vec3 V_=normalize(vViewPosition);vec3 up_=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);outgoingLight*=mix(1.,.62,sr(.12,.75,dot(normal,up_)));vec3 rr=reflect(-V_,normal),k1=normalize(up_*.55+vec3(.35,0.,.75));outgoingLight+=vec3(1.7)*sr(.972,.985,dot(rr,k1));}` }); };
@@ -88,6 +86,16 @@ normal=bumpD(-vViewPosition,normal,hx,hy);}`,
     if (d.m) { const n = t.n, l = []; g.userData.mk = []; for (const m of ['blink', 'open', 'smile', 'oo', 'brow', 'sad']) { const a = new Float32Array(n * 3); if (d.m[m]) { const ix = new Uint16Array(P, ...d.m[m][0]), v = new Int16Array(P, ...d.m[m][1]); for (let i = 0; i < ix.length; i++) for (let c = 0; c < 3; c++) a[ix[i] * 3 + c] = v[i * 3 + c] / (ps * 4); } g.userData.mk.push(m); l.push(new T.BufferAttribute(a, 3)); } g.morphAttributes.position = l; g.morphTargetsRelative = true; }
     g.computeBoundingSphere(); g.boundingSphere.radius = 14; return geos[k] = g;
   }
+  // cuello del traje: banda lisa que rodea la garganta
+  function collarGeo(g, J) {
+    const P = g.attributes.position, R = g.attributes.rp, N = 48, lo = [], hi = [], pos = [], id = []; let yl = 0, yh = 0, nl = 0, nh = 0, cz = 0, n = 0;
+    for (let i = 0; i < P.count; i++) { const y = R.getY(i); if (y < 5.75) { yl += P.getY(i); nl++; } if (y > 5.95 && y < 6.1 && R.getZ(i) < .95) { yh += P.getY(i); nh++; } if (y < 6.05) { cz += P.getZ(i); n++; } } yl = yl / nl - .10; yh = yh / nh - .02; cz /= n;
+    const ring = (a, b) => { const r = new Float32Array(N); for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y < a || y > b) continue; const x = P.getX(i), z = P.getZ(i) - cz, d = Math.hypot(x, z); if (d > .95) continue; const k = (Math.atan2(x, z) / 6.28318 + 1) % 1 * N | 0; for (const j of [k - 1, k, k + 1]) r[(j + N) % N] = Math.max(r[(j + N) % N], d); } let m = 0, c = 0; for (const v of r) if (v) { m += v; c++; } m /= c || 1; for (let i = 0; i < N; i++) if (!r[i]) r[i] = m; for (let t = 0; t < 3; t++) { const q = r.slice(); for (let i = 0; i < N; i++) r[i] = Math.max(q[i], (q[(i + N - 1) % N] + q[i] + q[(i + 1) % N]) / 3); } return r; };
+    const A = ring(yl, yl + .28), B = ring(yh - .22, yh + .06), prof = [[-.05, .10], [.25, .075], [.55, .06], [.9, .06], [1, .045], [.98, .0], [.7, -.02]];
+    prof.forEach(([t, o]) => { for (let i = 0; i <= N; i++) { const a = (i + .5) / N * 6.28318, k = i % N, front = Math.max(0, Math.cos(a)), r = A[k] + (B[k] - A[k]) * Math.max(0, Math.min(1, t)) + o; pos.push(Math.sin(a) * r - J[0], yl + (yh - yl) * t - front * .10 * t - J[1], Math.cos(a) * r + cz - J[2]); } });
+    for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; id.push(a, a + 1, b, b, a + 1, b + 1); }
+    const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); o.setIndex(id); o.computeVertexNormals(); return o;
+  }
   const memo = (k, f) => mats[k] || (mats[k] = f());
   // c = [nombre, país, bandera, traje, franja, piel, pelo, peinado, ojos, barba]
   function make(id, c, opt = {}) {
@@ -96,15 +104,18 @@ normal=bumpD(-vViewPosition,normal,hx,hy);}`,
     bones[0].updateMatrixWorld(true); const sk = new T.Skeleton(bones), parts = []; rig.add(bones[0]); rig.scale.setScalar(SC); rig.position.y = -h.y * SC; g.add(rig);
     const X = p.x, beard = c[9] ? 1 : id === 'diego' || id === 'max' ? .42 : 0, hc = c[6];
     const hue = me ? tintFor(c[5], h.skin) : h.tint, tk = hue.join(), put = (part, m) => { const ge = geom(id, part); if (!ge || !m) return; const o = new T.SkinnedMesh(ge, m); o.frustumCulled = false; o.bind(sk, new T.Matrix4()); if (ge.morphAttributes.position) { o.morphTargetInfluences = [0, 0, 0, 0, 0, 0]; o.userData.mf = true; } o.castShadow = part !== 'lash' && part !== 'brow' && part !== 'eyes'; o.receiveShadow = part !== 'eyes'; rig.add(o); parts.push(o); return o; };
-    const hrid = me ? HAIR[c[7]] : h.hair, hair = X.hair[hrid];
-    put('head', memo('sk' + id + tk + beard + hc, () => skinMat(X.skin, hue, beard, hc, h.old, true))); put('limb', memo('li' + id + tk, () => skinMat(X.limb, hue, 0, hc, 0, false)));
+    const style = styleOf(id, c, h), fem = h.sex === 'female';
+    put('head', memo('sk' + id + tk + beard + hc + style, () => skinMat(X.skin, hue, beard, hc, h.old, true, style, fem))); put('limb', memo('li' + id + tk, () => skinMat(X.limb, hue, 0, hc, 0, false)));
     put('suit', memo('su' + c[3] + c[4], () => suitMat(c[3], c[4]))); put('collar', mats['su' + c[3] + c[4]]); put('shoes', memo('sh' + h.shoes, () => plain({ map: X.shoes, roughness: .5, color: 0xffffff })));
     put('eyes', memo('ey' + X.eyeOf(c), () => eyeMat(X.eye[X.eyeOf(c)]))); put('teeth', memo('te', () => plain({ map: X.teeth, roughness: .28, color: 0xe9e2d6, morphTargets: true, side: T.DoubleSide }, { key: 'diente' })));
     put('brow', memo('br' + h.brow + hc, () => cut(X.brow, dark(hc)))); put('lash', memo('la' + h.lash, () => cut(X.lash, 0x0a0706)));
-    if (hrid) put(me ? 'hair' + c[7] : 'hair', memo('ha' + hrid + hc, () => hairMat(hair, light(hc)))); for (const n in h.g) if (n.startsWith('fit_')) put(n, memo(n, () => plain({ map: X.fit[n], normalMap: X.fitN[n] || null, roughness: .85, color: 0xffffff, side: T.DoubleSide }, { key: 'ropa' + !!X.fitN[n] })));
+    { const q = FX.level === 'high' ? 1 : FX.level === 'med' ? .62 : .4, k = id + '/pelo/' + style + q, ge = geos[k] || (geos[k] = HAIR3D.build(geom(id, 'head'), J[4], style, q, fem)), m = HAIR3D.material(light(hc), style), o = new T.Mesh(ge, m); o.customDepthMaterial = m.userData.depth; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; bones[4].add(o); }
+    if (h.g.suit) { const k = id + '/cuello', ge = geos[k] || (geos[k] = collarGeo(geom(id, 'head'), J[3])), o = new T.Mesh(ge, memo('cuello', () => FX.patch(new T.MeshStandardMaterial({ color: 0x020203, roughness: .82, side: T.DoubleSide }), {}, { key: 'cuello' }))); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; bones[3].add(o); }
+    for (const n in h.g) if (n.startsWith('fit_')) put(n, memo(n, () => plain({ map: X.fit[n], normalMap: X.fitN[n] || null, roughness: .85, color: 0xffffff, side: T.DoubleSide }, { key: 'ropa' + !!X.fitN[n] })));
     const H = {}; base.bones.forEach((n, i) => { H[n] = bones[i]; }); g.human = driver(g, H, J, parts, h, id); g.arms = []; g.head = H.head; g.human.act(0, Math.random() * 9, {}); return g;
   }
   const dark = c => '#' + new T.Color(c).lerp(new T.Color(0x0c0806), .45).getHexString(), light = c => { const k = new T.Color(c), l_ = (k.r + k.g + k.b) / 3; k.lerp(new T.Color(l_, l_, l_), .22).multiplyScalar(1.3); const mx = Math.max(k.r, k.g, k.b); if (mx > .62) k.multiplyScalar(.62 / mx); k.r = Math.min(1, k.r + .04); k.g = Math.min(1, k.g + .035); k.b = Math.min(1, k.b + .03); return '#' + k.getHexString(); };
+  const styleOf = (id, c, h) => FACES.includes(id) ? HAIR[c[7]] || 'lado' : id === 'marcus' ? 'rapado' : HAIR3D.MAP[h.hair] || 'lado';
   const AVG = {}; function tintFor(c, sk) { const t = new T.Color(c).convertSRGBToLinear(), a = AVG[sk] || [.62, .36, .24]; return [t.r / a[0], t.g / a[1], t.b / a[2]].map(v => Math.max(.05, Math.min(2.4, v))); }
   function average(t, k) { try { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), i = t.image; x.drawImage(i, i.width * .55, i.height * .4, i.width * .1, i.height * .06, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data, s = [0, 0, 0]; for (let q = 0; q < d.length; q += 4) for (let j = 0; j < 3; j++) s[j] += d[q + j]; AVG[k] = s.map(v => Math.pow(v / 1024 / 255, 2.2)); } catch (e) { } }
 
@@ -145,14 +156,14 @@ normal=bumpD(-vViewPosition,normal,hx,hy);}`,
   /* ---------- carga ---------- */
   const EYES = { [0x2a1a10]: 'darkbrown', [0x2f6fb8]: 'blue', [0x3f8a4a]: 'green', [0x6a7078]: 'grey' }, OWN = { oliver: 'blue', max: 'blue', giulia: 'green' };
   function need(id, c) {
-    if (!base) ready = ready || get('base').then(b => { base = b; }); const me = FACES.includes(id), st = me ? HAIR[c[7]] : undefined;
+    if (!base) ready = ready || get('base').then(b => { base = b; }); 
     return (ready || Promise.resolve()).then(() => who[id] || (who[id + '?'] = who[id + '?'] || get(id).then(j => (who[id + '!'] = j)))).then(async () => {
-      const j = who[id] || who[id + '!'], h = j.h, X = j.x || (j.x = { hair: {}, eye: {}, fit: {}, fitN: {}, eyeOf: c => OWN[id] || EYES[c[8]] || 'darkbrown' }), hn = me ? st : h.hair, e = X.eyeOf(c || []), L = [];
-      const w = (n, f, lin) => L.push(img(n, lin).then(f)); w('sk_' + h.skin + '.jpg', t => { X.skin = t; t && !AVG[h.skin] && average(t, h.skin); }); w('li_' + h.skin + '.jpg', t => X.limb = t); w('of_' + h.shoes + '.jpg', t => X.shoes = t); w('teeth.webp', t => X.teeth = t); w('br_' + h.brow + '.webp', t => X.brow = t); w('la_' + h.lash + '.webp', t => X.lash = t); w('ey_' + e + '.jpg', t => X.eye[e] = t); if (hn) w('ha_' + hn + '.webp', t => X.hair[hn] = t);
+      const j = who[id] || who[id + '!'], h = j.h, X = j.x || (j.x = { hair: {}, eye: {}, fit: {}, fitN: {}, eyeOf: c => OWN[id] || EYES[c[8]] || 'darkbrown' }), e = X.eyeOf(c || []), L = [];
+      const w = (n, f, lin) => L.push(img(n, lin).then(f)); w('sk_' + h.skin + '.jpg', t => { X.skin = t; t && !AVG[h.skin] && average(t, h.skin); }); w('li_' + h.skin + '.jpg', t => X.limb = t); w('of_' + h.shoes + '.jpg', t => X.shoes = t); w('teeth.webp', t => X.teeth = t); w('br_' + h.brow + '.webp', t => X.brow = t); w('la_' + h.lash + '.webp', t => X.lash = t); w('ey_' + e + '.jpg', t => X.eye[e] = t);
       for (const n in h.g) if (n.startsWith('fit_')) { w('of_' + n.slice(4) + '.jpg', t => X.fit[n] = t); if (n.includes('double')) w('of_' + n.slice(4) + '_n.jpg', t => X.fitN[n] = t, true); }
       await Promise.all(L); who[id] = j;
     });
   }
-  const has = (id, c) => { const w = who[id]; if (!base || !w) return false; return FACES.includes(id) ? !HAIR[c[7]] || HAIR[c[7]] in w.x.hair && w.x.eyeOf(c) in w.x.eye : true; };
+  const has = (id, c) => { const w = who[id]; if (!base || !w) return false; return FACES.includes(id) ? w.x.eyeOf(c) in w.x.eye : true; };
   return { make, need, has, height: id => { const h = who[id].h; return (h.j[4][1] - h.y + 2) * SC; }, CAST, FACES, get base() { return base; } };
 })();
