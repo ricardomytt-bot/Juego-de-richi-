@@ -60,7 +60,7 @@ const DMG = {
 };
 
 /* ---------- cámaras ---------- */
-const CAMS = ['🎥 Persecución', '🪖 Cabina', '📹 Sobre el casco', '🏁 Nariz'], CV = {
+const CAMS = ['🎬 Cine', '🪖 Cabina', '📹 Sobre el casco', '🏁 Nariz', '🛰️ Vista alta'], CV = {
   shake: 0, pop: 0, wheel: null,
   // volante propio con pantalla: gira con el auto y muestra marcha y velocidad
   makeWheel() {

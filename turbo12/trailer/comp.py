@@ -13,7 +13,7 @@ def text(parts,size,track=0,w='BlackItalic'):
 WH=(255,255,255,255);RD=(255,42,30,255)
 T=[(1.2,4.2,'l',text([('OCHO ',WH),('PILOTOS',RD)],104)),(4.8,7.8,'l',text([('UNA SOLA ',WH),('COPA',RD)],104)),(41,47.6,'l',text([('4 ',RD),('CIRCUITOS',WH)],112)),(53,59.5,'l',text([('EL CLIMA ',WH),('CAMBIA',RD)],112)),(63,67.6,'l',text([('CADA GOLPE ',WH),('CUENTA',RD)],112)),(69,75.6,'l',text([('BOXES EN ',WH),('2 SEGUNDOS',RD)],112)),(85.5,91.6,'l',text([('HAZ ',WH),('HISTORIA',RD)],112))]
 if VT:T=[(a,z,k,None) for a,z,k,_ in T];TV=[[('OCHO',WH),('PILOTOS',RD)],[('UNA SOLA',WH),('COPA',RD)],[('4',RD),('CIRCUITOS',WH)],[('EL CLIMA',WH),('CAMBIA',RD)],[('CADA GOLPE',WH),('CUENTA',RD)],[('BOXES EN',WH),('2 SEGUNDOS',RD)],[('HAZ',WH),('HISTORIA',RD)]];TV=[[text([p],142) for p in t] for t in TV];GP=text([('GRAN PREMIO',WH)],140);TU=text([('TURBO',RD)],250)
-TI=text([('GRAN PREMIO ',WH),('TURBO',RD)],152);SU=text([('REALISTA',WH)],54,34,'BoldItalic') if os.path.exists(D+'BoldItalic.otf') else text([('REALISTA',WH)],54,34);SM=text([('15 DE ENERO ',WH),('DE 2027',RD)],84 if not VT else 78)
+TI=text([('GRAN PREMIO ',WH),('TURBO',RD)],152);SU=text([('REALISTA',WH)],54,34,'BoldItalic') if os.path.exists(D+'BoldItalic.otf') else text([('REALISTA',WH)],54,34);SM=text([('PRÓXIMAMENTE',WH)],84 if not VT else 104)
 def put(im,o,x,y,a=1,s=1):
     if a<=0:return
     if s!=1:o=o.resize((int(o.width*s),int(o.height*s)),Image.BICUBIC)

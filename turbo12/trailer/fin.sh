@@ -1,11 +1,6 @@
-# espera las tomas verticales, compone cada tramo cuando está listo y arma el video
-cd "$(dirname "$0")"; export VERT=1
-v/bin/python - <<'P' > segs
-import json
-for x in json.load(open('tl.json')):print(x['n'],x['a'],x['z'])
-P
-while read n a z; do while [ "$(ls fv/$n 2>/dev/null | wc -l)" -lt $((z-a)) ]; do sleep 5; done; sleep 2; v/bin/python comp.py $a $z w_$n.mp4 </dev/null; echo "$n listo"; done < segs
-(echo "file 'v0.mp4'"; while read n a z; do echo "file 'w_$n.mp4'"; done < segs; echo "file 'v9.mp4'") > lstv
-F=$(v/bin/python -c "import imageio_ffmpeg as i;print(i.get_ffmpeg_exe())"); O=ent/trailer-vertical-RM-Studios.mp4
-$F -y -v error -f concat -safe 0 -i lstv -i mix.wav -map 0:v -map 1:a -c:v libx264 -preset faster -crf 21 -maxrate 10M -bufsize 16M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 224k -movflags +faststart $O
-$F -y -v error -i $O -vf "fps=1/1.33,scale=216:-1,tile=12x3" -frames:v 1 sheetv.png; ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of csv=p=0 $O; ls -la ent; cat v?.log
+cd "$(dirname "$0")"; F=$(v/bin/python -c "import imageio_ffmpeg as i;print(i.get_ffmpeg_exe())")
+v/bin/python cards.py RM STUDIOS & VERT=1 v/bin/python cards.py RM STUDIOS & wait
+v/bin/python comp.py 1089 1243 s6.mp4 & VERT=1 v/bin/python comp.py 1089 1243 w_titulo.mp4 & wait
+enc(){ $F -y -v error -f concat -safe 0 -i $1 -i mix.wav -map 0:v -map 1:a -c:v libx264 -preset faster -crf 21 -maxrate 10M -bufsize 16M -threads 2 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 224k -movflags +faststart ent/$2; ffprobe -v error -show_entries stream=width,height,nb_frames,duration -of csv=p=0 ent/$2; }
+enc lst trailer-horizontal-RM-Studios.mp4; enc lstv trailer-vertical-RM-Studios.mp4
+$F -y -v error -i ent/trailer-vertical-RM-Studios.mp4 -vf "select='eq(n,60)+eq(n,1290)+eq(n,1395)',scale=360:-1,tile=3x1" -frames:v 1 a1.png; $F -y -v error -i ent/trailer-horizontal-RM-Studios.mp4 -vf "select='eq(n,60)+eq(n,1395)',scale=640:-1,tile=1x2" -frames:v 1 a2.png; echo LISTO

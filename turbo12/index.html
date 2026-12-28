@@ -91,6 +91,15 @@ body.inpit .pad,body.inpit #ba,body.inpit #cam,body.inpit #pit,body.inpit #big,b
 #rep button{pointer-events:auto}#rep i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff2a1f;margin-right:8px}
 .rep{background:#ffd83d;color:#111}
 #chip{position:fixed;top:36%;left:50%;transform:translateX(-50%);display:none;background:#05070dcc;border-radius:99px;padding:8px 16px;font-weight:800;font-size:.85rem;pointer-events:none}
+/* carrera limpia: vidrio transparente para que se vea la pista */
+#hud{background:linear-gradient(#05070d8c,#05070d00);border-radius:0;top:0;left:0;right:0;padding:max(8px,env(safe-area-inset-top)) 6px 14px;text-shadow:0 1px 6px #000c}
+#bar{left:22%;right:22%;height:4px;border-radius:9px;overflow:hidden;background:#fff3}
+.pad button{background:#0b102033;border:1.5px solid #ffffff47;text-shadow:0 1px 6px #000a;border-radius:18px}
+#turbo{background:#0a7bff4d}#gas{background:#00b05a4d}
+.pad button.on{filter:none;background:#ffffff45;border-color:#fff}
+#quit,#mute,#cam,#tyre{background:#0b102055;border-color:#ffffff30}
+body.intro #hud,body.intro .pad,body.intro #big,body.intro #cam,body.intro #quit,body.intro #ba,body.intro #mute,body.intro #tyre,body.intro #pit,body.intro #radio{visibility:hidden!important}
+body.intro:before,body.intro:after{content:"";position:fixed;left:0;right:0;height:9vh;background:#000;z-index:2;pointer-events:none}body.intro:before{top:0}body.intro:after{bottom:0}
 #load{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;box-sizing:border-box;padding:24px 22px max(30px,env(safe-area-inset-bottom));background:#0a0d15;overflow:hidden;text-align:center;opacity:1}
 #load.out{opacity:0;transition:opacity .45s;pointer-events:none}
 #loadbg{position:absolute;inset:-4%;background:#0a0d15 url(img/home.jpg) center/cover;animation:zoom 14s ease-out both}
