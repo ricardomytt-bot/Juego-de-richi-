@@ -42,9 +42,9 @@ for f in ([int(x) for x in one.split(',')] if one else range(A,Z)):
             u=ease((q-a)/.9);v=max(0,(q-z+.5)/.5);put(im,o,70-90*(1-u)+(q-a)*5+v*60,H-BAR-190,u*(1-v))
     if 13.4<=q<20:lights(im,q)
     if VT and q>=92.9:
-        u=ease((q-92.9)/1.2);sc=1+.35*(1-u);put(im,GP,W/2-GP.width*sc/2,330,u,sc);u=ease((q-93.4)/1.2);sc=1+.35*(1-u);put(im,TU,W/2-TU.width*sc/2,455,u,sc);put(im,SU,W/2-SU.width/2+17,760,ease((q-95.5)/1.2));put(im,SM,W/2-SM.width/2,1400,ease((q-96.6)/1.2))
+        u=ease((q-92.9)/1.2);sc=1+.35*(1-u);put(im,GP,W/2-GP.width*sc/2,330,u,sc);u=ease((q-93.4)/1.2);sc=1+.35*(1-u);put(im,TU,W/2-TU.width*sc/2,455,u,sc);put(im,SM,W/2-SM.width/2,1400,ease((q-96.6)/1.2))
     elif q>=92.9:
-        u=ease((q-92.9)/1.2);sc=1.0+.35*(1-u)+.006*(q-93);put(im,TI,W/2-TI.width*sc/2,205-(sc-1)*100,u,sc);v=ease((q-95.5)/1.2);put(im,SU,W/2-SU.width/2+17,392,v);put(im,SM,W/2-SM.width/2,H-BAR-150,ease((q-96.6)/1.2))
+        u=ease((q-92.9)/1.2);sc=1.0+.35*(1-u)+.006*(q-93);put(im,TI,W/2-TI.width*sc/2,205-(sc-1)*100,u,sc);put(im,SM,W/2-SM.width/2,H-BAR-150,ease((q-96.6)/1.2))
     fl=max([0]+[(1-(q-c)/w)*g for c,w,g in((20,.9,.85),(60,.7,.6),(62,.35,.5),(92,.9,.8),(12,.5,.25),(52,.5,.35)) if c<=q<c+w])
     if fl>0:im=Image.eval(im,lambda v:int(v+(255-v)*fl))
     if q>102.2:im=Image.eval(im,lambda v:int(v*max(0,1-(q-102.2)/2.2)))
