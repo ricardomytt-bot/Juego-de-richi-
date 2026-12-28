@@ -26,7 +26,7 @@ for i in range(len(CAP)-1):
     if CAP[i+1][0]-b<.3: CAP[i]=(a,CAP[i+1][0],c,d)
     else: CAP[i]=(a,b+.12,c,d)
 TIT=[(X['cu_fresa']['t0']+.3,X['cu_fresa']['t0']+1.6,'ELLA','#FF7A8A',150),(X['cu_platano']['t0']+.1,X['cu_platano']['t0']+1.33,'ÉL','#FFD21F',170),(X['cu_bebe']['t0']+1.85,X['cu_bebe']['t0']+3.2,'¡¿PIÑA?!','#FFA63C',190),
- (X['abuela']['t0']+.1,X['abuela']['t0']+1.3,'la suegra','#E0A0FF',84),(X['nooo']['t0']+.05,X['nooo']['t0']+2,'¡NOOOO!','#FF4A55',210),(X['pulsera']['t0']+.7,X['pulsera']['t0']+1.5,'¿¡QUÉ!?','#FFD21F',170),
+ (X['abuela']['t0']+.1,X['abuela']['t0']+1.3,'la suegra','#E0A0FF',84),(X['nooo']['t0']+.05,X['nooo']['t0']+2,'¡NOOOO!','#FF4A55',210),(X['pulsera']['t0']+.7,X['pulsera']['t0']+1.5,'¡¿QUÉ?!','#FFD21F',170),
  (X['auto']['t0']+.1,X['auto']['t0']+1.5,'Mientras tanto…','#FFFFFF',92),(L['14']['t']+L['14']['d']*.5,99,'PARTE 2','#FFD21F',190)]
 ss=lambda a,b,x:(lambda q:q*q*(3-2*q))(max(0,min(1,(x-a)/(b-a))))
 Z=dict(hospital=(1,1.10,.5,.60),cu_fresa=(1.02,1.12,.5,.45),cu_platano=(1.02,1.14,.5,.42),cu_bebe=(1.0,1.16,.5,.5),fresa_jura=(1,1.09,.45,.5),platano_corona=(1,1.12,.5,.45),abuela=(1,1.12,.5,.48),mama=(1.12,1.18,.5,.5),doctor_entra=(1,1.14,.5,.5),doctor_adn=(1,1.10,.5,.45),nooo=(1.0,1.22,.5,.45),lluvia=(1.02,1.10,.5,.45),puerta=(1.0,1.10,.5,.5),pulsera=(1.0,1.16,.5,.52),auto=(1.0,1.12,.5,.6),final=(1.06,1.0,.5,.5))
@@ -49,8 +49,8 @@ def cuadro(i):
         if a<=t<b: p=min(1,(t-a)/.16); e=.4+.6*p+.18*math.sin(p*math.pi); letra(im,s,540,300,n,c,3 if n>100 else 0,e)
     for a,b,q,c in CAP:
         if a<=t<b:
-            n=76; sp=32; ws=[w.upper() for w,_ in q]; tw=sum(fo(n).getlength(w) for w in ws)+sp*(len(ws)-1); n2=n*min(1,960/tw); r=n2/n; x=540-tw*r/2; e=1+.12*max(0,1-(t-a)/.1)
-            for w,(_,tw0) in zip(ws,q): l=fo(n2).getlength(w); letra(im,w,x+l/2,1690 if o['n'] in('pulsera','doctor_adn') else 1500,n2,c if t>=tw0 else '#FFFFFF',0,e,.15); x+=l+sp*r
+            n=76; sp=40; ws=[w.upper() for w,_ in q]; tw=sum(fo(n).getlength(w) for w in ws)+sp*(len(ws)-1); n2=n*min(1,960/tw); r=n2/n; x=540-tw*r/2; e=1+.12*max(0,1-(t-a)/.1)
+            for w,(_,tw0) in zip(ws,q): l=fo(n2).getlength(w); letra(im,w,x+l/2,{'pulsera':1690,'doctor_adn':300}.get(o['n'],1500),n2,c if t>=tw0 else '#FFFFFF',0,e,.15); x+=l+sp*r
     if t>J['dur']-.12: im=Image.blend(im,Image.new('RGB',(W,H)),min(1,(t-J['dur']+.12)/.12))
     return im
 NT=int(round(J['dur']*FPS))
