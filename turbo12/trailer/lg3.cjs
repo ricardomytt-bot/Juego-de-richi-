@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');const S=require('fs').readFileSync(__dirname+'/logo.html','utf8').match(/<svg[\s\S]*<\/svg>/)[0].replace(/width="1200" height="1200"/,'style="width:100%;height:100%;display:block"');
+const full=S.replace('viewBox="0 0 600 600"','viewBox="20 20 560 560"').replace(/<circle cx="300" cy="300" r="280" fill="url\(#g\)"\/>/,'<rect width="600" height="600" fill="url(#g)"/>').replace('<circle cx="300" cy="300" r="280"/>','<rect width="600" height="600"/>');
+const V=[['transparente',S,1],['fondo-negro',`<div style="width:100vw;height:100vh;padding:14%;box-sizing:border-box;background:radial-gradient(#3a0a06,#060304 70%)">${S}</div>`],['perfil',full]];
+(async()=>{const b=await chromium.launch();for(const [n,x,t] of V){const p=await b.newPage({viewport:{width:2048,height:2048}});await p.setContent('<body style="margin:0">'+x);await p.screenshot({path:`${__dirname}/logos/rm-${n}.png`,omitBackground:!!t})}await b.close()})()
