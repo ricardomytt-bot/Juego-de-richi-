@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 D=sys.argv[1]; toma=sys.argv[2] if len(sys.argv)>2 else '1'; os.makedirs(D,exist_ok=True)
 MOD=os.environ.get('MODELO','gemini-3.8-flash-tts') # gratis: 10 grabaciones al día por modelo
 U=f'https://generativelanguage.googleapis.com/v1beta/models/{MOD}:generateContent'
-G=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'guion.json')))
+G=json.load(open(os.environ.get('GUION') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'guion.json')))
 def graba(l):
     i,q,como,t=l; f=f'{D}/{i}_{q}_{toma}.wav'
     if os.path.exists(f): return f'{i} ya estaba'

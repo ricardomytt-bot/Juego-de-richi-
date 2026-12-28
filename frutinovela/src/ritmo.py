@@ -1,6 +1,6 @@
 # Acelera las voces: recorta pausas y sube el tempo sin cambiar el tono. python ritmo.py entrada salida
 import sys,glob,os,subprocess,numpy as np,soundfile as sf
-I,O=sys.argv[1:3]; os.makedirs(O,exist_ok=True); T={'09':1.0,'12':1.2,'13':1.2,'02':1.25,'14':1.28,'05':1.22,'07':1.25}; P={'07':.32,'02':.16}
+I,O=sys.argv[1:3]; os.makedirs(O,exist_ok=True); T={} if len(sys.argv)>3 else {'09':1.0,'12':1.2,'13':1.2,'02':1.25,'14':1.28,'05':1.22,'07':1.25}; P={'07':.32,'02':.16}
 for f in sorted(glob.glob(I+'/*_1.wav')):
     n=os.path.basename(f)[:-6]; x,sr=sf.read(f); x=x if x.ndim==1 else x.mean(1); h=sr//100
     e=np.array([np.sqrt(np.mean(x[i:i+h]**2)) for i in range(0,len(x)-h,h)]); v=e>e.max()*.025
