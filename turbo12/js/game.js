@@ -501,11 +501,12 @@ function update(dt){
  if(!race.lastLap&&lap===race.laps-1&&race.laps>1){race.lastLap=true;radio('¡Última vuelta! ¡Todo lo que tengas!',true)}
  if(!demo&&p.d>=L*race.laps)finish();
 }
-function enterPit(){document.body.classList.add('inpit');$('radio').style.display='none';radioT=0;$('big').textContent='';pit={time:0,green:2.8+Math.random()*.8,done:false,out:0};p.v=0;p.boost=false;$('pitbox').style.display='flex';$('pitgo').textContent='ESPERA…';$('pitgo').className='';$('pitmsg').textContent=(p.dmg&&p.dmg.bits?'🔧 Llantas y alerón nuevos.':'🔧 Llantas nuevas.')+' Toca cuando se ponga VERDE.';PIT.enter()}
+const freeKeys=()=>{for(const k in keys)keys[k]=0;for(const e of document.querySelectorAll('.pad .on'))e.classList.remove('on')};
+function enterPit(){document.body.classList.add('inpit');freeKeys();$('radio').style.display='none';radioT=0;$('big').textContent='';pit={time:0,green:2.8+Math.random()*.8,done:false,out:0};p.v=0;p.boost=false;$('pitbox').style.display='flex';$('pitgo').textContent='ESPERA…';$('pitgo').className='';$('pitmsg').textContent=(p.dmg&&p.dmg.bits?'🔧 Llantas y alerón nuevos.':'🔧 Llantas nuevas.')+' Toca cuando se ponga VERDE.';PIT.enter()}
 function updatePit(dt){if(!pit)return;
  pit.time+=dt;const lit=pit.time>pit.green;if(lit&&!pit.lit){pit.lit=true;$('pitgo').textContent='¡YA!';$('pitgo').className='green';if(!sfxOk('go'))beep(81,.2)}
  if(!pit.out&&(pit.done||pit.time>pit.green+2.5)){pit.out=pit.time;pit.secs=Math.max(1.8,pit.time-pit.green+1.9-cfg.up.boxes*.25);$('pitbox').style.display='none';radio('Parada de '+pit.secs.toFixed(1)+' segundos. ¡Sal ya!',true);sfx('whoosh')}
- if(pit.out&&pit.time>pit.out+.95){const lost=Math.max(0,pit.secs-1.9)*35;for(const o of cars){o.d+=lost;o.v=Math.max(o.v,o.top*.8)}p.tyre=career()?WX.wet>.4?3:1:p.tyre;p.wear=0;p.warned=p.hurtSaid=false;p.stops++;p.v=22;DMG.repair(p);pit=null;camH=H[idx(p.d+8)];FX.lost();fade()}
+ if(pit.out&&pit.time>pit.out+.95){const lost=Math.max(0,pit.secs-1.9)*35;for(const o of cars){o.d+=lost;o.v=Math.max(o.v,o.top*.8)}p.tyre=career()?WX.wet>.4?3:1:p.tyre;p.wear=0;p.warned=p.hurtSaid=false;p.stops++;p.v=22;DMG.repair(p);pit=null;document.body.classList.remove('inpit');freeKeys();camH=H[idx(p.d+8)];FX.lost();fade()}
 }
 const sfxOk=n=>SND.ready&&(sfx(n),true);
 $('pitgo').addEventListener('pointerdown',e=>{e.preventDefault();if(!pit)return;if(pit.lit)pit.done=true;else{pit.green+=.8;$('pitmsg').textContent='¡Muy pronto! Pierdes tiempo. Espera el verde.';sfx('crash')}});
@@ -600,7 +601,7 @@ function hud(){
 }
 function show(racing){
  for(const id of['steer','right'])$(id).style.display=racing?'flex':'none';
- $('hud').style.display=racing?'grid':'none';for(const id of['tyre','pit','pitbox','radio'])$(id).style.display='none';if(!racing&&rgain)rgain.gain.value=0;$('quit').style.display=racing?'block':'none';$('ba').style.display=$('cam').style.display=racing&&race.mode!=='demo'?'block':'none';$('rep').style.display='none';$('menu').style.display=racing?'none':'flex';$('big').textContent='';
+ document.body.classList.remove('inpit');$('hud').style.display=racing?'grid':'none';for(const id of['tyre','pit','pitbox','radio'])$(id).style.display='none';if(!racing&&rgain)rgain.gain.value=0;$('quit').style.display=racing?'block':'none';$('ba').style.display=$('cam').style.display=racing&&race.mode!=='demo'?'block':'none';$('rep').style.display='none';$('menu').style.display=racing?'none':'flex';$('big').textContent='';
 }
 function menu(text){loadN++;REP.on=false;cam.near=.3;cam.up.set(0,1,0);SND.end();state='menu';if(demo||before){demo=null;before=false;refreshFx()}$('cap').style.display='none';setSong('menu');pit=null;$('story').classList.remove('on');for(const k in keys)keys[k]=0;for(const e of document.querySelectorAll('.pad .on'))e.classList.remove('on');if(egain)egain.gain.value=0;show(false);announce({rid:null});$('msg').textContent=text;size();panel()}
 function finish(){
@@ -805,11 +806,11 @@ async function start_(mode,track,laps,extra){
  await LOAD.hide();if(!ok())return false;state='race';last=0;if(rgain)rgain.gain.value=race.rain?.12:0;return true;
 }
 async function startOnline(tr,go){announce({rid:go,last:null});if(await start('online',tr,3,{rid:go}))p.x=(Math.random()*8)-4;else if(net&&state!=='race')announce({rid:null})}
-const HOME=[['career','▶ Jugar'],['quick','🏁 Carrera rápida'],['online','🌐 En línea']];
+const HOME=[['quick','▶ Jugar'],['career','📖 Modo historia'],['online','🌐 En línea']];
 const MORE=[['pil','🧑‍🚀 Mi piloto'],['car','🏎️ Mi auto'],['taller','🔧 Taller y trofeos'],['opt','🔊 Sonido y dificultad'],['gfx','✨ Gráficos y técnicas'],['tour','🏆 Torneo'],['board','📊 Mejores tiempos']];
-const TITLE={quick:'Elige circuito',online:'En línea',set:'Ajustes',career:'Mi historia',...Object.fromEntries(MORE)};
+const TITLE={quick:'Carrera rápida',online:'En línea',set:'Ajustes',career:'Mi historia',...Object.fromEntries(MORE)};
 function go(v){
- // Jugar entra directo a la historia
+ // Modo historia entra directo al capítulo que sigue
  if(v==='career'){view='taller';if(cfg.career<8)return weekend(cfg.career);v='taller'}
  view=v;tab=0;peek=false;yaw=v==='pil'?.25:.7;pitch=v==='pil'?.08:.28;
  netMsg='';rebuild();panel();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Gran Premio Turbo Realista</title>
-<meta name="claude:search" content="Juego de carreras 3D de monoplazas estilo Fórmula 1 con gráficos realistas: autos esculpidos, pilotos inventados con rostro, gradas llenas de público y sonido 3D de motores. Botones Jugar (historia), Carrera rápida y En línea con código de sala. En Ajustes: piloto, auto, taller, torneo, mejores tiempos y 32 técnicas gráficas que se encienden y apagan. Cuatro circuitos, controles táctiles o teclado.">
+<meta name="claude:search" content="Juego de carreras 3D de monoplazas estilo Fórmula 1 con gráficos realistas: autos esculpidos, pilotos inventados con rostro, gradas llenas de público y sonido 3D de motores. Botones Jugar (carrera rápida), Modo historia y En línea con código de sala. En Ajustes: piloto, auto, taller, torneo, mejores tiempos y 32 técnicas gráficas que se encienden y apagan. Cuatro circuitos, controles táctiles o teclado.">
 <style>
 html,body{margin:0;height:100%;background:#05070d;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -33,11 +33,11 @@ h3{margin:8px 0 5px;font-size:.8rem;text-transform:uppercase;opacity:.75}
 #menu.home #sheet{height:auto;background:none;padding:0 16px max(26px,env(safe-area-inset-bottom));max-width:440px}
 #menu.home #head,#menu.home #tabs,#tabs{display:none}#menu.home #panel{overflow:visible}
 .go{display:block;width:100%;margin-top:12px;padding:17px 14px;border-radius:18px;font-size:1.3rem;font-weight:900;background:#0d1424d9;border:1.5px solid #ffffff3d}
-.go.career{padding:22px 14px;font-size:1.75rem;background:linear-gradient(#ff3b2f,#b30000);border-color:#ff8a80;box-shadow:0 8px 30px #e1060066}
+.go.quick{padding:22px 14px;font-size:1.75rem;background:linear-gradient(#ff3b2f,#b30000);border-color:#ff8a80;box-shadow:0 8px 30px #e1060066}
 .go:active{transform:scale(.97)}
 #menu:not(.home) h1{display:none}#gear{position:fixed;top:80px;right:10px;width:48px;height:48px;padding:0;border-radius:50%;font-size:1.4rem;pointer-events:auto}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:8px}.more .card{margin:0;padding:16px 12px}
-@media (orientation:landscape) and (max-height:560px){#menu.home #sheet{max-width:300px;margin:auto 18px 0 auto}.go{margin-top:8px;padding:11px;font-size:1.05rem}.go.career{padding:14px;font-size:1.35rem}.more{grid-template-columns:repeat(3,1fr)}}
+@media (orientation:landscape) and (max-height:560px){#menu.home #sheet{max-width:300px;margin:auto 18px 0 auto}.go{margin-top:8px;padding:11px;font-size:1.05rem}.go.quick{padding:14px;font-size:1.35rem}.more{grid-template-columns:repeat(3,1fr)}}
 #head{display:flex;align-items:center;gap:8px;font-weight:900;font-style:italic;text-transform:uppercase}
 .big{background:linear-gradient(#ff3b2f,#b30000);font-size:1.1rem;text-align:center}
 #story{position:fixed;inset:0;display:none;flex-direction:column;justify-content:flex-end;padding:12px;box-sizing:border-box}
@@ -83,7 +83,8 @@ body.inpit .pad,body.inpit #ba,body.inpit #cam,body.inpit #pit,body.inpit #big,b
 #capT{font-size:1.5rem;font-weight:900;font-style:italic}#capS{opacity:.8;margin-top:2px}#capN{float:right;font-weight:900;color:#ffd83d}
 #cap u{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#fff2;border-radius:0 0 14px 14px;overflow:hidden}#capB{display:block;height:100%;width:0;background:#ffd83d;transition:width .5s}
 .tec{position:relative;padding-right:58px!important;opacity:.72}.tec.on{opacity:1}.tec i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.75rem;font-weight:900;padding:4px 9px;border-radius:99px;background:#39415a}.tec.on i{background:#ffd83d;color:#111}
-@media (orientation:landscape) and (max-height:560px){#cam{top:86px!important;right:auto!important;left:58px}#ba{top:86px!important;right:92px!important}}
+@media (orientation:portrait){#radio{top:212px!important}}
+@media (orientation:landscape) and (max-height:560px){#cam{top:86px!important;right:auto!important;left:58px}#tyre{left:112px!important}#pit{bottom:14px!important}#ba{top:86px!important;right:92px!important}}
 #cam{position:fixed;top:168px;right:10px;display:none;padding:7px 13px;font-size:1.05rem;z-index:3}
 #toast{position:fixed;top:19%;left:0;right:0;text-align:center;font-weight:900;font-size:1.15rem;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .3s;pointer-events:none}
 #rep{position:fixed;left:14px;right:14px;top:max(14px,env(safe-area-inset-top));display:none;justify-content:space-between;align-items:center;font-weight:900;font-style:italic;pointer-events:none;text-shadow:0 2px 8px #000}
