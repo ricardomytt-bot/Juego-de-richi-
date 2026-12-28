@@ -133,7 +133,7 @@ function extras(root){
  root.flame=new T.Group();root.add(root.flame);root.flame.visible=false;
  for(const s of[-.05,.05]){const f=add(root.flame,new T.ConeGeometry(.075,1.1,10),FLAME,s,.63,-2.75);f.rotation.x=-Math.PI/2}
  box(root,.12,.09,.04,TAIL,0,.455,-2.40);
- const sh=add(root,new T.PlaneGeometry(2.6,5.6),FAKE,0,.04,.2);sh.rotation.x=-Math.PI/2;sh.userData.fake=true;root.fake=sh;sh.visible=!FX.on.shadow;
+ const sh=add(root,new T.PlaneGeometry(2.6,5.6),FAKE,0,.04,.2);sh.rotation.x=-Math.PI/2;sh.userData.fake=true;root.fake=sh;sh.visible=false;sh.scale.setScalar(.0001);
  const ct=add(root,new T.PlaneGeometry(3,6.6),CONTACT(),0,.035,.15);ct.rotation.x=-Math.PI/2;ct.userData.fake=true;ct.renderOrder=7;
 }
 function simpleCar(o,drv){
@@ -192,7 +192,7 @@ function simpleCar(o,drv){
  }
  root.flame=new T.Group();root.add(root.flame);root.flame.visible=false;
  for(const s of[-.14,.14]){const f=add(root.flame,new T.ConeGeometry(.11,1.1,10),FLAME,s,.42,-2.75);f.rotation.x=-Math.PI/2}
- const sh=add(root,new T.PlaneGeometry(2.6,5.6),FAKE,0,.04,.2);sh.rotation.x=-Math.PI/2;sh.userData.fake=true;root.fake=sh;sh.visible=!FX.on.shadow;
+ const sh=add(root,new T.PlaneGeometry(2.6,5.6),FAKE,0,.04,.2);sh.rotation.x=-Math.PI/2;sh.userData.fake=true;root.fake=sh;sh.visible=false;sh.scale.setScalar(.0001);
  const ct=add(root,new T.PlaneGeometry(3,6.6),CONTACT(),0,.035,.15);ct.rotation.x=-Math.PI/2;ct.userData.fake=true;ct.renderOrder=7;
  bake(g);FX.car(root,[body,trim],rubber);return root;
 }
@@ -501,7 +501,7 @@ function update(dt){
  if(!race.lastLap&&lap===race.laps-1&&race.laps>1){race.lastLap=true;radio('¡Última vuelta! ¡Todo lo que tengas!',true)}
  if(!demo&&p.d>=L*race.laps)finish();
 }
-function enterPit(){document.body.classList.add('inpit');$('big').textContent='';pit={time:0,green:2.8+Math.random()*.8,done:false,out:0};p.v=0;p.boost=false;$('pitbox').style.display='flex';$('pitgo').textContent='ESPERA…';$('pitgo').className='';$('pitmsg').textContent=(p.dmg&&p.dmg.bits?'🔧 Llantas y alerón nuevos.':'🔧 Llantas nuevas.')+' Toca cuando se ponga VERDE.';PIT.enter()}
+function enterPit(){document.body.classList.add('inpit');$('radio').style.display='none';radioT=0;$('big').textContent='';pit={time:0,green:2.8+Math.random()*.8,done:false,out:0};p.v=0;p.boost=false;$('pitbox').style.display='flex';$('pitgo').textContent='ESPERA…';$('pitgo').className='';$('pitmsg').textContent=(p.dmg&&p.dmg.bits?'🔧 Llantas y alerón nuevos.':'🔧 Llantas nuevas.')+' Toca cuando se ponga VERDE.';PIT.enter()}
 function updatePit(dt){if(!pit)return;
  pit.time+=dt;const lit=pit.time>pit.green;if(lit&&!pit.lit){pit.lit=true;$('pitgo').textContent='¡YA!';$('pitgo').className='green';if(!sfxOk('go'))beep(81,.2)}
  if(!pit.out&&(pit.done||pit.time>pit.green+2.5)){pit.out=pit.time;pit.secs=Math.max(1.8,pit.time-pit.green+1.9-cfg.up.boxes*.25);$('pitbox').style.display='none';radio('Parada de '+pit.secs.toFixed(1)+' segundos. ¡Sal ya!',true);sfx('whoosh')}

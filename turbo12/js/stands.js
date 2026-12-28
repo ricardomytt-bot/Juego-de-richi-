@@ -47,10 +47,10 @@ vec3 transformed=vec3(dc.y*position.x,position.y-seat*.36+up_*abs(sin(uT*(5.+inf
 {vec3 c=diffuseColor.rgb;float mx_=max(c.r,max(c.g,c.b)),mn_=min(c.r,min(c.g,c.b)),sa=(mx_-mn_)/max(mx_,1e-3),blu=smoothstep(.72,.86,sa)*step(c.r,c.b)*step(c.g,c.b);diffuseColor.rgb=mix(c,vTin*(c.b*2.4),blu);float wh=smoothstep(.5,.75,mn_)*(1.-smoothstep(.05,.2,sa));diffuseColor.rgb=mix(diffuseColor.rgb,vTin*mx_*1.1,wh*.65);diffuseColor.rgb*=vSh;}`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uLit;');
     }; m.customProgramCacheKey = () => 'publico'; return m;
   })());
-  const SH = ['#d11414', '#f5c400', '#0d53c9', '#f4f4f4', '#0a8f4c', '#ff7a00', '#7a1fc2', '#17181d', '#e0408f', '#19a7b8'].map(lin);
+  const SH = ['#a01c1c', '#b89a3a', '#2a4a86', '#d9d7d0', '#3d6b4c', '#b4632c', '#4e3f66', '#22242a', '#8d8f94', '#6d86a0', '#c9b79a', '#33373f'].map(lin);
   function crowd(list, center) { // list: [{p, sh}]
     const g = new T.PlaneGeometry(1.2, 2.4); g.translate(0, 1.16, 0); const m = new T.InstancedMesh(g, people(), list.length), o = new T.Object3D(), inf = new Float32Array(list.length * 4), tin = new Float32Array(list.length * 3);
-    list.forEach((e, i) => { o.position.copy(e.p); o.updateMatrix(); m.setMatrixAt(i, o.matrix); inf.set([Math.random() * 16 | 0, Math.random(), Math.random(), e.sh], i * 4); const c = SH[Math.random() < .45 ? 0 : Math.random() * SH.length | 0]; tin.set([c.r, c.g, c.b], i * 3); });
+    list.forEach((e, i) => { o.position.copy(e.p); o.updateMatrix(); m.setMatrixAt(i, o.matrix); inf.set([Math.random() * 16 | 0, Math.random(), Math.random(), e.sh], i * 4); const c = SH[Math.random() < .28 ? 0 : Math.random() * SH.length | 0]; tin.set([c.r, c.g, c.b], i * 3); });
     g.setAttribute('inf', new T.InstancedBufferAttribute(inf, 4)); g.setAttribute('tin', new T.InstancedBufferAttribute(tin, 3)); m.frustumCulled = !!center; if (center) g.boundingSphere = new T.Sphere(center.clone().setY(5), 17); m.onBeforeRender = (r, s, c) => U.uCam.value.setFromMatrixPosition(c.matrixWorld); return m;
   }
   // cada tribuna es un bloque: comparte la malla con las demás y solo se dibuja si está a la vista

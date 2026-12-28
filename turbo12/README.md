@@ -1,14 +1,18 @@
 # Gran Premio Turbo Realista
 
-Copia de Gran Premio Turbo con 26 técnicas de gráficos y sonido, cada una con su interruptor en Ajustes > Gráficos y técnicas. El juego original no se modifica.
+Copia de Gran Premio Turbo con 32 técnicas de gráficos y sonido, cada una con su interruptor en Ajustes > Gráficos y técnicas. El juego original no se modifica.
 
 - `index.html`: página, menú y controles
 - `js/game.js`: el juego (carreras, historia, menús, en línea)
 - `js/fx.js`: técnicas gráficas (ruido procedural, normal maps, oclusión ambiental, cielo, sombras, reflejos, partículas, luz volumétrica, motion blur, color...)
+- `js/world.js`: mundo con relieve, pasto, árboles, muros, malla y edificios con ventanas profundas
+- `js/extra.js`: pantalla de carga, clima, daños, cámaras, repetición y boxes
+- `js/hair.js`: pelo por mechones
 - `js/car.js` y `people/auto.json`: auto esculpido
 - `js/people.js` y `people/`: pilotos y personajes con esqueleto y expresiones
 - `js/stands.js` y `people/publico.webp`: gradas y público
 - `js/sound.js` y `audio/`: motor por capas, rivales en 3D con Doppler, ambiente, golpes y música
+- `img/`: fondos de la pantalla de carga (capturas del propio juego)
 - `vendor/`: three.js r128 (licencia MIT)
 
 ## Créditos

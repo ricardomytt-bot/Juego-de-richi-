@@ -49,7 +49,7 @@ const DMG = {
   },
   repair(c) { c.dmg = this.fresh(); const m = c.m || me; m.look && m.look(m.ck ? 8 : 0); },
   // golpe: cuánto, dónde (f = frente, r = atrás) y de qué lado
-  hit(c, w, sev, side) { const d = c.dmg || (c.dmg = this.fresh()); d[w] += sev; if (w === 'f') { if (d.f > .55) this.lose(c, side < 0 ? 1 : 2); if (d.f > 1.15) { this.lose(c, 1); this.lose(c, 2); } } else if (d.r > .8) this.lose(c, 4); },
+  hit(c, w, sev, side) { const d = c.dmg || (c.dmg = this.fresh()); d[w] += sev; if (w === 'f') { if (d.f > .95) this.lose(c, side < 0 ? 1 : 2); if (d.f > 1.9) { this.lose(c, 1); this.lose(c, 2); } } else if (d.r > 1.35) this.lose(c, 4); },
   grip(c) { const b = FX.on.dmg && c.dmg ? c.dmg.bits : 0; return ((b & 1) + (b >> 1 & 1) + (b >> 2 & 1)) * (cfg.easy === 1 ? .5 : 1); },
   sync() { for (const c of [p, ...cars]) { const m = c && (c === p ? me : c.m); if (m && m.look) m.look((FX.on.dmg && c.dmg ? c.dmg.bits : 0) | (m.ck ? 8 : 0)); } },
   step(dt) {
@@ -89,7 +89,7 @@ const CAMS = ['🎥 Persecución', '🪖 Cabina', '📹 Sobre el casco', '🏁 N
 /* ---------- repetición ---------- */
 const REP = {
   on: false, F: [], t: 0, shot: 4, spots: [],
-  reset() { this.F = []; this.acc = 0; this.on = false; this.spots = []; const n = 16; for (let i = 0; i < n; i++) { const d = (i + .5) * L / n, s = i % 2 ? 1 : -1, v = new T.Object3D(); place(v, d, s * (i % 3 === 0 ? 10.2 : 12.7), i % 3 === 0 ? .9 : 2.6 + i % 4 * 1.1); this.spots.push({ d, p: v.position.clone() }); } },
+  reset() { this.F = []; this.acc = 0; this.on = false; this.spots = []; const n = 16; for (let i = 0; i < n; i++) { const d = (i + .5) * L / n, s = i % 2 ? 1 : -1, v = new T.Object3D(); place(v, d, s * 10.3, i % 3 === 0 ? .9 : 1.8 + i % 4 * .6); this.spots.push({ d, p: v.position.clone() }); } },
   rec(dt) { if (this.on || demo || count > .6 && this.F.length > 20) return; if ((this.acc += dt) < .066) return; this.acc = 0; const f = [t, WX.rk, FX.world.tod, WX.wet, +(keys.g || 0), +(keys.b || 0), +p.boost, count]; for (const c of [p, ...cars]) f.push(c.d, c.x, c.v, c.steer || 0, c.dmg ? c.dmg.bits : 0); this.F.push(f); if (this.F.length > 9000) this.F.shift(); },
   get ok() { return this.F.length > 40 && !!world && !!me && this.F[0].length === 8 + 5 * (cars.length + 1); },
   play(from, done, label) {
