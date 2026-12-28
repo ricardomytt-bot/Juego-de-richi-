@@ -57,11 +57,11 @@ def cara(P,y,z,e=.23,dx=.23,iris='5A3414',piel='C',pest=False,ceja='3A2010',boca
     R={'ojos':[],'parp':[],'cejas':[]}
     for s in(-1,1):
         E=emp('ojo',(s*dx,y,z),P); G=emp('mira',(0,0,0),E); R['ojos'].append(G)
-        sph((0,0,0),(e,e*.72,e*1.12),W,E)
-        sph((0,-e*.40,0),(e*.60,e*.37,e*.66),I,G); sph((0,-e*.60,0),(e*.36,e*.22,e*.42),K,G); sph((-e*.2,-e*.80,e*.24),e*.12,H,G); sph((e*.17,-e*.80,-e*.17),e*.05,H,G)
+        sph((0,0,0),(e,e*.72,e*1.12),W,E,seg=96)
+        sph((0,-e*.40,0),(e*.60,e*.37,e*.66),I,G,seg=96); sph((0,-e*.60,0),(e*.36,e*.22,e*.42),K,G,seg=64); sph((-e*.2,-e*.80,e*.24),e*.12,H,G); sph((e*.17,-e*.80,-e*.17),e*.05,H,G)
         L=emp('parpado',(0,0,0),E); R['parp'].append(L)
         def cap(v): return Vector((v.x,v.y,max(v.z,0)))
-        sph((0,.01,0),(e*1.09,e*.86,e*1.2),piel,L,f=cap); L.rotation_euler.x=math.radians(-38)
+        sph((0,.01,0),(e*1.13,e*1.11,e*1.27),piel,L,f=cap,seg=128); L.rotation_euler.x=math.radians(-38)
         if pest:
             for i in(0,1,2): a=.45+i*.38; tube([(s*e*1.0*math.sin(a),-e*.62*math.cos(a)-.02,.02),(s*e*1.28*math.sin(a),-e*.95*math.cos(a)-.04,.07+.02*i),(s*e*1.45*math.sin(a),-e*1.05*math.cos(a)-.04,.15+.02*i)],.013,mat('pest','1A0E08'),L,[1.2,1,.2])
         J=emp('ceja',(s*dx,y-e*.55,z+e*1.52),P); R['cejas'].append(J)
@@ -138,6 +138,24 @@ def bebe(nm='Bebe'):
     r['br']=[brazo(B,s,-.05,.38,sk,.075,[(0,0,0),(s*.09,-.06,-.02),(s*.14,-.14,.06)]) for s in(-1,1)]
     for s in(-1,1): sph((s*.17,-.3,-.40),(.09,.13,.09),sk,B)
     r.update(raiz=P,cuerpo=B); return r
+def bebe2(nm='Bebe2'):
+    # el bebé verdadero: fresita con copete de plátano
+    P=emp(nm); B=emp('cuerpo',(0,0,.5),P); m=mat('fresaB','FF4A55','FF7A70',sss=.35,coat=.5,rough=.3,esc=2.5)
+    F=lambda v:Vector((v.x*(.40+.10*v.z-.03*v.z*v.z),v.y*(.37+.09*v.z),v.z*.44)); sph((0,0,0),1,m,B,f=F,seg=64)
+    sm=mat('semilla','FFD35A',rough=.35,coat=.5)
+    for d in dirs(70):
+        p=F(d)
+        if d.y<0 and abs(p.x)<.33 and -.2<p.z<.3 or d.z>.86: continue
+        sph(p,(.015,.015,.025),sm,B,seg=10).rotation_euler=d.to_track_quat('Y','Z').to_euler()
+    g=mat('hoja','3E9B35','7CCB4A',sss=.25,rough=.45,esc=3,bump=.2)
+    for i in range(7): a=i*math.tau/7; leaf((.03*math.cos(a),.03*math.sin(a),.44),.26,.09,g,B,(math.radians(80),0,a+math.pi/2),.14)
+    y=mat('platano','FFD21F','F7B500',sss=.3,coat=.35,rough=.36,esc=1.6,bump=.05); br=mat('punta','5B3A16',rough=.7)
+    for q in [((0,0,.42),(-.02,-.02,.6),(.06,-.06,.78)),((.05,0,.42),(.12,-.01,.55),(.24,-.05,.64)),((-.05,0,.42),(-.12,-.01,.55),(-.22,-.05,.62))]: tube(q,.055,y,B,[1.1,1.1,.55]); sph(q[-1],.036,br,B)
+    r=cara(B,-.37,.08,.16,.165,'6B3E12',m,True,'8A1A22',.065,-.41,-.22,.02)
+    ch=mat('rubor','FF9C9C',sss=.3)
+    for s in(-1,1): sph((s*.27,-.33,-.08),(.055,.02,.04),ch,B,(0,0,s*.6))
+    r['br']=[brazo(B,s,-.05,.36,m,.07,[(0,0,0),(s*.09,-.06,-.02),(s*.14,-.14,.06)]) for s in(-1,1)]
+    r.update(raiz=P,cuerpo=B); return r
 def pina(nm='DonPina'):
     P=emp(nm); B=emp('cuerpo',(0,0,1.3),P); F,g=pina_cuerpo(.62,.86,14); m=mat('pinaD','9A5A0C','F2AC26',attr=True,sss=.2,coat=.4,rough=.4); sk=mat('pinaDp','F2AC26',sss=.25,coat=.3)
     sph((0,0,0),1,m,B,f=F,seg=160,g=lambda v:max(g(v),1 if v.y<0 and abs(v.x)<.55 and abs(v.z-.12)<.65 else 0))
@@ -178,4 +196,4 @@ def abuela(nm='AbuelaPasa'):
     def Cs(v): q=F(Vector((v.x,v.y,min(max(v.z,-.9),-.42)))); return Vector((q.x*1.13,q.y*1.13,q.z))
     sph((0,0,0),1,c,B,f=Cs,seg=64); sph((0,-.50,-.28),(.05,.03,.05),a,B)
     r['br']=[brazo(B,s,-.18,.5,sk) for s in(-1,1)]; piernas(P,.4,.16,sk,mat('zapA','5B3A7A',rough=.5)); r.update(raiz=P,cuerpo=B); return r
-TODOS=dict(platano=platano,fresa=fresa,limon=limon,abuela=abuela,bebe=bebe,pina=pina)
+TODOS=dict(platano=platano,fresa=fresa,limon=limon,abuela=abuela,bebe=bebe,bebe2=bebe2,pina=pina)
