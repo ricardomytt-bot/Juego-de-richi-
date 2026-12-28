@@ -5,7 +5,7 @@ window.PEOPLE = (() => {
   let base = null, ready = null; const who = {}, geos = {}, mats = {}, tex = {}, loader = new T.TextureLoader();
   const u8 = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; };
   const get = n => fetch('people/' + n + '.json').then(r => { if (!r.ok) throw Error(n); return r.json(); }).then(j => { j.buf = u8(j.b); delete j.b; return j; });
-  const img = (n, lin) => tex[n] || (tex[n] = new Promise(ok => { const t = loader.load('people/' + n, () => ok(t), undefined, () => ok(null)); if (!lin) t.encoding = T.sRGBEncoding; t.anisotropy = 4; }));
+  const img = (n, lin) => tex[n] || (tex[n] = new Promise(ok => { const t = loader.load('people/' + n, () => ok(t), undefined, () => ok(null)); if (!lin) t.encoding = T.sRGBEncoding; t.anisotropy = 8; }));
   const HAIR = ['short02', 'ponytail01', 'short04', null, 'long01', 'afro01'], FACES = ['m1', 'm2', 'f1', 'f2'];
   const CAST = ['diego', 'camila', 'haruto', 'giulia', 'oliver', 'max', 'lucia', 'marcus'];
 
@@ -19,10 +19,10 @@ varying vec3 vRp;`, RPV = { vh: 'attribute vec3 rp;varying vec3 vRp;', vb: 'vRp=
   const SSS = `
 #if NUM_DIR_LIGHTS > 0
 {vec3 L_=directionalLights[0].direction;float d_=dot(normal,L_),w_=max(0.,(d_+.42)/1.42)-max(0.,d_);vec3 V_=normalize(vViewPosition);float b_=pow(max(0.,dot(V_,-normalize(L_+normal*.35))),3.)*thin_;
-outgoingLight+=uSkin*directionalLights[0].color*diffuseColor.rgb*(w_*vec3(.62,.16,.09)+b_*vec3(1.1,.22,.12)+pow(1.-max(0.,dot(normal,V_)),3.)*vec3(.10,.07,.06));}
+outgoingLight+=uSkin*directionalLights[0].color*diffuseColor.rgb*(w_*vec3(.34,.10,.06)+b_*vec3(.7,.16,.09)+pow(1.-max(0.,dot(normal,V_)),3.)*vec3(.10,.07,.06));}
 #endif
 `;
-  const mk = (o, p) => FX.patch(new T.MeshStandardMaterial(Object.assign({ skinning: true, envMapIntensity: .55 }, o)), {}, p);
+  const mk = (o, p) => FX.patch(new T.MeshStandardMaterial(Object.assign({ skinning: true, envMapIntensity: .95 }, o)), {}, p);
   function skinMat(map, tint, beard, hair, old, head) {
     const u = { uBeard: { value: beard }, uHc: { value: new T.Color(hair).convertSRGBToLinear() }, uOld: { value: old } };
     return mk({ map, color: new T.Color(...tint), roughness: .52, morphTargets: head }, Object.assign({}, RPV, { key: 'piel' + head, uni: u, fh: 'uniform float uBeard,uOld;uniform vec3 uHc;' + N3,
@@ -31,7 +31,7 @@ vec3 r_=vRp;thin_=sr(.72,.86,abs(r_.x))*step(6.6,r_.y)*(1.-step(7.6,r_.y))+sr(.1
 float lip=sr(.35,.27,length((r_-vec3(0.,6.65,1.5))*vec3(1.15,3.,.25)));
 float jaw=sr(6.86,6.58,r_.y+abs(r_.x)*-.32+n3(r_*9.)*.12)*sr(6.0,6.2,r_.y-abs(r_.x)*.35)*sr(.1,.5,r_.z)*(1.-sr(.36,.3,length((r_-vec3(0.,6.65,1.5))*vec3(1.1,2.7,.25))));
 float mus=sr(.1,.03,abs(r_.y-6.815+abs(r_.x)*.36))*sr(.4,.24,abs(r_.x))*.9*step(1.,r_.z);
-float str_=n3(vec3(r_.x*70.,r_.y*17.,r_.z*70.)),bd_=uBeard*clamp(max(jaw,mus),0.,1.);
+float str_=mix(n3(vec3(r_.x*70.,r_.y*17.,r_.z*70.)),.62,sr(.004,.014,length(fwidth(r_)))),bd_=uBeard*clamp(max(jaw,mus),0.,1.);
 float bs_=uBeard>.9?1.:.45;vec3 q0=diffuseColor.rgb;float fl=fb(r_*2.3)-.5;diffuseColor.rgb*=1.+uSkin*vec3(.05,-.12,-.12)*fl;
 diffuseColor.rgb=mix(diffuseColor.rgb,q0*vec3(1.16,.86,.84),uSkin*(.55*sr(.42,.1,length((abs(r_.x)-.55)*vec2(1.,0.)+vec2(0.,r_.y-6.95)))*step(.6,r_.z)+.5*sr(.2,.05,length(r_.xy-vec2(0.,6.95)))*step(1.4,r_.z)));
 diffuseColor.rgb=mix(diffuseColor.rgb,uHc*(.35+.9*str_),bs_*bd_*sr(.12,.55,str_*1.1+bd_*.25-.1));` : `diffuseColor.rgb*=1.+uSkin*vec3(.06,-.1,-.1)*(fb(vRp*3.)-.5);`),
@@ -40,7 +40,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uHc*(.35+.9*str_),bs_*bd_*sr(.12,.55,str_*
       out: SSS }));
   }
   const suitMat = (a, b, old) => mk({ color: new T.Color(a).convertSRGBToLinear(), roughness: .78 }, Object.assign({}, RPV, { key: 'mono', uni: { uB: { value: new T.Color(b).convertSRGBToLinear() } }, fh: 'uniform vec3 uB;' + N3 + `
-float seam(float d){return sr(.035,.012,abs(d));}`,
+float seam(float d){float w=fwidth(d);return sr(.035+w,.012,abs(d))*min(1.,.03/max(w,.03));}
+float fold(vec3 q,vec4 m){float al=(abs(q.x)-1.9)*.72+(5.2-q.y)*.69;vec3 a=vec3(q.x*.8,q.y*2.6+q.z*.9,q.z*.8)+n3(q*.7)*1.2,b=vec3(al*3.4,q.z*.9,q.y*.4)+3.;float w1=n3(a)*.66+n3(a*2.1)*.34,w2=n3(b)*.7+n3(b*2.1)*.3;return ((1.-abs(w1*2.-1.))*m.x+(1.-abs(w2*2.-1.))*m.y+n3(q*vec3(2.2,.7,2.2)+7.)*m.z)*.75;}
+vec3 bumpD(vec3 P,vec3 n,float hx,float hy){vec3 a=dFdx(P),b=dFdy(P),x=cross(b,n),y=cross(n,a);float d=dot(a,x);return normalize(abs(d)*n-sign(d)*(hx*x+hy*y));}`,
     color: `vec3 r_=vRp;float ax=abs(r_.x),arm=sr(1.55,1.7,ax)*step(1.5,r_.y),leg=1.-sr(-.35,-.2,r_.y),tor=(1.-arm)*(1.-leg),fr=step(0.,r_.z-.05);
 float wv=sr(.0,.02,ax*.0+1.);vec3 dk=vec3(.012,.013,.017);
 float along=(ax-1.9)*.72+(5.2-r_.y)*.69;
@@ -54,16 +56,15 @@ float pt=0.;vec3 pc=vec3(.86);
 vec2 p1=vec2(r_.x-.62,r_.y-5.35)/vec2(.34,.15),p2=vec2(r_.x+.62,r_.y-5.35)/vec2(.34,.15),p3=vec2(r_.x,r_.y-1.06)/vec2(.62,.1);
 vec2 pp=r_.x>0.?p1:p2;float in1=fr*tor*step(max(abs(pp.x),abs(pp.y)),1.);float bars=step(.25,fract(pp.x*2.6+pp.y*.35))*step(abs(pp.y),.55)*step(abs(pp.x),.82);
 cc=mix(cc,mix(vec3(.82),dk,bars),in1);float in3=fr*step(abs(p3.x),1.)*step(abs(p3.y),.7)*step(.3,fract(p3.x*4.+.1));cc=mix(cc,vec3(.75),in3*(1.-arm));
-float sm=max(max(seam(ax-1.62+(r_.y-5.4)*.12)*step(2.8,r_.y)*(1.-cuf),fr*tor*seam(ax-.07)),max(seam(r_.y-1.25)*(1.-arm),seam(r_.y-.88)*(1.-arm)));sm=max(sm,seam(r_.y-4.12-ax*.18)*tor);
+float sm=max(max(seam(ax-1.62+(r_.y-5.4)*.12)*step(2.8,r_.y)*(1.-arm),fr*tor*seam(ax-.07)),max(seam(r_.y-1.25)*(1.-arm),seam(r_.y-.88)*(1.-arm)));sm=max(sm,seam(r_.y-4.12-ax*.18)*tor);
 diffuseColor.rgb=cc*mix(1.,(.82+.3*fb(r_*1.7))*(1.-.45*sm),uCloth);`,
     rough: `roughnessFactor=mix(.65,.72+.16*n3(vRp*9.),uCloth);`,
     normal: `if(uCloth>.5){vec3 q=vRp;float ds=length(vViewPosition);
 /* pliegues: estirados alrededor de codos, rodillas y cintura */
 float el=sr(1.1,.0,abs(along-1.75))*arm,kn=sr(1.5,.1,abs(q.y+3.1))*leg,wa=sr(1.,.1,abs(q.y-1.45))*(1.-arm)*(1.-leg),cr=sr(1.1,.1,abs(q.y+.2)),an=sr(1.5,.2,abs(q.y+6.6)),sh=sr(.9,.1,abs(ax-1.75))*step(4.,q.y);
-float w1=fb(vec3(q.x*.8,q.y*2.6+q.z*.9,q.z*.8)+n3(q*.7)*1.2),w2=fb(vec3(along*3.4,q.z*.9,q.y*.4)+3.),w3=fb(q*vec3(2.2,.7,2.2)+7.);
-float ridge=1.-abs(w1*2.-1.),r2=1.-abs(w2*2.-1.),h=ridge*(kn*.030+wa*.024+cr*.022+an*.036)+r2*(el*.03+sh*.018)+w3*.012;
-float wv2=(sin(q.x*150.+q.z*150.)*sin(q.y*150.))*.00022*sr(2.2,.6,ds);
-h=h*.75+wv2-sm*.0035;normal=bumpH(-vViewPosition,normal,h);}`,
+vec4 mk_=vec4(kn*.030+wa*.024+cr*.022+an*.036,el*.03+sh*.018,.012,0.);vec3 qx=dFdx(q),qy=dFdy(q);float px_=max(length(qx),length(qy));mk_*=sr(.16,.03,px_);
+float h0=fold(q,mk_),hx=fold(q+qx,mk_)-h0,hy=fold(q+qy,mk_)-h0;
+normal=bumpD(-vViewPosition,normal,hx,hy);}`,
     out: `outgoingLight+=uCloth*diffuseColor.rgb*pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.5)*.22;` }));
   const hairMat = (map, c) => { const m = mk({ map, color: new T.Color(c).convertSRGBToLinear(), roughness: .55, side: T.DoubleSide, alphaTest: .42 }, { key: 'pelo', color: `float hl=dot(texture2D(map,vUv).rgb,vec3(.33));diffuseColor.rgb*=.75+.5*hl;`, rough: `roughnessFactor=.62;`,
     out: `if(uHair>.5){vec3 V_=normalize(vViewPosition),t_=normalize(cross(cross(vec3(0.,1.,.15),normal),normal)+1e-4);float sh_=(hl-.5)*.5;

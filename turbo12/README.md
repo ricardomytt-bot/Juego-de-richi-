@@ -1,6 +1,6 @@
 # Gran Premio Turbo Realista
 
-Copia de Gran Premio Turbo con 24 técnicas de gráficos y sonido, cada una con su interruptor en Ajustes > Gráficos y técnicas. El juego original no se modifica.
+Copia de Gran Premio Turbo con 26 técnicas de gráficos y sonido, cada una con su interruptor en Ajustes > Gráficos y técnicas. El juego original no se modifica.
 
 - `index.html`: página, menú y controles
 - `js/game.js`: el juego (carreras, historia, menús, en línea)

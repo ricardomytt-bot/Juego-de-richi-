@@ -2,7 +2,7 @@
 window.STANDS = (() => {
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), lin = h => new T.Color(h).convertSRGBToLinear();
   const ROWS = 11, D = .82, UP = .52, X0 = -4.1, Y0 = 1.75, LEN = 23, U = { uEx: { value: 0 }, uT: { value: 0 }, uLit: { value: 1 }, uCam: { value: V(0, 0, 0) } };
-  let map = null; const tex = () => map || (map = new T.TextureLoader().load('people/publico.webp'), map.encoding = T.sRGBEncoding, map.anisotropy = 4, map);
+  let map = null; const tex = () => map || (map = new T.TextureLoader().load('people/publico.webp'), map.encoding = T.sRGBEncoding, map.anisotropy = 8, map);
   const M = {}, mat = (k, o) => M[k] || (M[k] = new T.MeshStandardMaterial(o));
   const conc = () => M.conc || (M.conc = FX.patch(new T.MeshStandardMaterial({ color: lin('#9a9da3'), roughness: .9 }), {}, { key: 'concreto', color: `{vec3 a_=abs(normalize(cross(dFdx(vWP),dFdy(vWP))));vec2 c_=a_.y>.6?vWP.xz:vec2(vWP.x+vWP.z,vWP.y);float n_=texture2D(uNoise,c_*.09).r,f_=texture2D(uNoise,c_*.9).g,dr=texture2D(uNoise,vec2(c_.x*.7,c_.y*.04)).a;diffuseColor.rgb*=mix(1.,(.6+.55*n_)*(.82+.3*f_)*(1.-.35*sr(.55,.8,dr)*step(a_.y,.6)),uN);}`, normal: `if(uM>.5){vec2 c_=vWP.xz+vWP.y;normal=bumpH(-vViewPosition,normal,texture2D(uNoise,c_*1.3).g*.02*sr(60.,8.,length(vViewPosition)));}` }));
   const sheet = c => FX.patch(new T.MeshStandardMaterial({ color: lin(c), roughness: .42, metalness: .55, side: T.DoubleSide, envMapIntensity: .7 }), {}, { key: 'lamina', vh: '', color: `{float n_=texture2D(uNoise,vWP.xz*.05).r;diffuseColor.rgb*=mix(1.,.72+.45*n_,uN);}`, normal: `if(uM>.5){vec3 w_=(vec4(1.,0.,0.,0.)*viewMatrix).xyz;normal=normalize(normal+0.*w_);}` });
@@ -48,20 +48,25 @@ vec3 transformed=vec3(dc.y*position.x,position.y-seat*.36+up_*abs(sin(uT*(5.+inf
     }; m.customProgramCacheKey = () => 'publico'; return m;
   })());
   const SH = ['#d11414', '#f5c400', '#0d53c9', '#f4f4f4', '#0a8f4c', '#ff7a00', '#7a1fc2', '#17181d', '#e0408f', '#19a7b8'].map(lin);
-  function crowd(list, world) { // list: [{p, sh}]
+  function crowd(list, center) { // list: [{p, sh}]
     const g = new T.PlaneGeometry(1.2, 2.4); g.translate(0, 1.16, 0); const m = new T.InstancedMesh(g, people(), list.length), o = new T.Object3D(), inf = new Float32Array(list.length * 4), tin = new Float32Array(list.length * 3);
     list.forEach((e, i) => { o.position.copy(e.p); o.updateMatrix(); m.setMatrixAt(i, o.matrix); inf.set([Math.random() * 16 | 0, Math.random(), Math.random(), e.sh], i * 4); const c = SH[Math.random() < .45 ? 0 : Math.random() * SH.length | 0]; tin.set([c.r, c.g, c.b], i * 3); });
-    g.setAttribute('inf', new T.InstancedBufferAttribute(inf, 4)); g.setAttribute('tin', new T.InstancedBufferAttribute(tin, 3)); m.frustumCulled = false; m.onBeforeRender = (r, s, c) => U.uCam.value.setFromMatrixPosition(c.matrixWorld); return m;
+    g.setAttribute('inf', new T.InstancedBufferAttribute(inf, 4)); g.setAttribute('tin', new T.InstancedBufferAttribute(tin, 3)); m.frustumCulled = !!center; if (center) g.boundingSphere = new T.Sphere(center.clone().setY(5), 17); m.onBeforeRender = (r, s, c) => U.uCam.value.setFromMatrixPosition(c.matrixWorld); return m;
   }
-  // list: [{p, ry}] posiciones; devuelve grupo con todo unido por material
+  // cada tribuna es un bloque: comparte la malla con las demás y solo se dibuja si está a la vista
+  let blocks = [], geos = null;
   function build(list, K, fill) {
-    mdl = mdl || model(); const G = new T.Group(), all = { c: [], s: [], w: [], y: [], l: [], b: [] }, ppl = [], seats = [], q = V(0, 0, 0);
-    for (const st of list) { const m = new T.Matrix4().makeRotationY(st.ry).setPosition(st.p.x, 0, st.p.z); for (const k in all) for (const [g, x] of mdl[k]) all[k].push([g, m.clone().multiply(x || new T.Matrix4())]);
-      for (let i = 0; i < ROWS; i++) { const [x, h] = slope(i); for (let z = -LEN / 2 + .55; z < LEN / 2 - .3; z += .56) { if (aisle(z)) continue; q.set(x + .14, h + .12, z).applyMatrix4(m); seats.push([q.clone(), st.ry]); if (Math.random() < fill) ppl.push({ p: V(x - .06 + Math.random() * .1, h + .12, z + (Math.random() - .5) * .14).applyMatrix4(m), sh: .62 + .38 * (1 - i / ROWS) }); } } }
-    const steel = mat('steel', { color: lin('#c9ced6'), roughness: .38, metalness: .8, envMapIntensity: .9 }), yel = mat('yel', { color: lin('#f2c400'), roughness: .7 }), roof = sheet(K.night ? '#5a4fa0' : '#dfe4ec'), lite = new T.MeshBasicMaterial({ color: new T.Color(0xfff3d0).multiplyScalar(K.night ? 3 : 1) }), ban = mat('ban' + K.night, K.night ? { color: 0x000000, emissive: lin('#ff2fa8'), emissiveIntensity: 1.6 } : { color: lin('#c00000'), roughness: .45 });
-    G.add(merge(all.c, conc()), merge(all.s, steel), merge(all.w, roof), merge(all.y, yel), merge(all.l, lite), merge(all.b, ban));
-    const sg = merge([[new T.PlaneGeometry(.4, .46).rotateX(-Math.PI / 2), mx(0, .44, 0)], [new T.PlaneGeometry(.46, .44).rotateY(-Math.PI / 2), mx(.2, .64, 0, 0, 0, -.14)]], null).geometry, sm = new T.InstancedMesh(sg, mat('seat' + K.sea, { color: 0xffffff, roughness: .45, side: T.DoubleSide }), seats.length), o = new T.Object3D(), c1 = lin(K.sea), c2 = lin('#e9edf2'); seats.forEach(([p, r], i) => { o.position.copy(p); o.rotation.y = r; o.updateMatrix(); sm.setMatrixAt(i, o.matrix); sm.setColorAt(i, (i * 7 % 41 < 3) ? c2 : c1); }); sm.frustumCulled = false; sm.receiveShadow = true; G.add(sm);
-    return { group: G, ppl };
+    mdl = mdl || model(); const G = new T.Group(), CG = new T.Group(), ppl = [], q = V(0, 0, 0), seat = [], c1 = lin(K.sea), c2 = lin('#e9edf2');
+    if (!geos) { geos = {}; for (const k of ['c', 's', 'w', 'y', 'l', 'b']) { geos[k] = merge(mdl[k].map(([g, x]) => [g, x]), null).geometry; } const sp = [[new T.PlaneGeometry(.4, .46).rotateX(-Math.PI / 2), mx(0, .44, 0)], [new T.PlaneGeometry(.46, .44).rotateY(-Math.PI / 2), mx(.2, .64, 0, 0, 0, -.14)]]; for (let i = 0; i < ROWS; i++) { const [x, h] = slope(i); for (let z = -LEN / 2 + .55; z < LEN / 2 - .3; z += .56) if (!aisle(z)) for (const [g, m] of sp) seat.push([g, mx(x + .14, h + .12, z).multiply(m)]); } geos.seat = merge(seat, null).geometry; for (const k in geos) { geos[k].userData.keep = true; geos[k].boundingSphere = new T.Sphere(V(0, 5, 0), 17); } }
+    { const n = geos.seat.attributes.position.count, C = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const c = ((i / 12 | 0) * 7 % 41 < 3) ? c2 : c1; C.set([c.r, c.g, c.b], i * 3); } geos.seat.setAttribute('color', new T.BufferAttribute(C, 3)); }
+    const steel = mat('steel', { color: lin('#c9ced6'), roughness: .38, metalness: .8, envMapIntensity: .9 }), yel = mat('yel', { color: lin('#f2c400'), roughness: .7 }), roof = sheet(K.night ? '#5a4fa0' : '#dfe4ec'), lite = new T.MeshBasicMaterial({ color: new T.Color(0xfff3d0).multiplyScalar(K.night ? 3 : 1) }), ban = mat('ban' + K.night, K.night ? { color: 0x000000, emissive: lin('#ff2fa8'), emissiveIntensity: 1.6 } : { color: lin('#c00000'), roughness: .45 }), sm = mat('seats', { color: 0xffffff, vertexColors: true, roughness: .45, side: T.DoubleSide }), own = [];
+    for (const st of list) {
+      const B = new T.Group(); B.position.set(st.p.x, 0, st.p.z); B.rotation.y = st.ry; B.updateMatrixWorld(); const far = [];
+      for (const [k, m, fr] of [['c', conc(), 0], ['w', roof, 0], ['b', ban, 0], ['s', steel, 1], ['seat', sm, 1], ['y', yel, 2], ['l', lite, 2]]) { const o = new T.Mesh(geos[k], m); o.castShadow = 'cws'.includes(k); o.receiveShadow = true; B.add(o); if (fr) far.push([o, fr === 1 ? 300 : 110]); } G.add(B);
+      const mine = []; for (let i = 0; i < ROWS; i++) { const [x, h] = slope(i); for (let z = -LEN / 2 + .55; z < LEN / 2 - .3; z += .56) { if (aisle(z) || Math.random() >= fill) continue; mine.push({ p: V(x - .06 + Math.random() * .1, h + .12, z + (Math.random() - .5) * .14).applyMatrix4(B.matrixWorld), sh: .62 + .38 * (1 - i / ROWS) }); } }
+      mine.sort(() => Math.random() - .5); ppl.push(...mine); const cr = crowd(mine, B.position); CG.add(cr); own.push({ p: B.position, far, cr, n: mine.length });
+    } if (!K.solo) blocks = own; return { group: G, people: CG, ppl };
   }
-  return { build, crowd, U, get tex() { return map; } };
+  function lod(v) { for (const b of blocks) { const d = b.p.distanceTo(v); for (const [o, r] of b.far) o.visible = d < r; b.cr.count = d < 160 ? b.n : d < 420 ? b.n * .6 | 0 : b.n * .3 | 0; } }
+  return { build, crowd, lod, preload: tex, U, get tex() { return map; } };
 })();
