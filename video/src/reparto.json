@@ -1,0 +1,55 @@
+{
+ "narrador": {
+  "lineas": [
+   "n1",
+   "n2",
+   "n3"
+  ],
+  "voz": "Narrador mexicano de videos virales de comedia, hombre joven de 25 años, acento de la Ciudad de México. Voz clara, brillante y con mucha energía, tono cómplice y pícaro, como quien cuenta un chisme increíble. Ritmo rápido, entonación muy expresiva, enfatiza las palabras absurdas."
+ },
+ "mama": {
+  "lineas": [
+   "m1",
+   "m2",
+   "j1",
+   "m3"
+  ],
+  "voz": "Mamá mexicana de 45 años, enojada y regañona, acento mexicano muy marcado. Voz femenina fuerte, firme y teatral de caricatura, como sargento de policía regañando a su hijo. Grita las órdenes con autoridad cómica, sube el tono en las preguntas. En la última frase se asusta y le tiembla la voz."
+ },
+ "richi": {
+  "lineas": [
+   "r1",
+   "r2",
+   "r3",
+   "r4"
+  ],
+  "voz": "Niño mexicano travieso de 9 años, personaje de caricatura. Voz infantil aguda, clara y simpática, acento mexicano. Habla con exageración cómica: se queja, duda con miedo y luego se pone muy tierno y pícaro al llamar a su abuelita."
+ },
+ "abuela": {
+  "lineas": [
+   "a1",
+   "a2",
+   "a3",
+   "a4"
+  ],
+  "voz": "Abuelita mexicana de 78 años, personaje de caricatura. Voz de anciana, rasposa, temblorosa y nasal pero con muchísimo carácter, acento mexicano de pueblo. Empieza furiosa y amenazante, luego muy dulce y cariñosa al ofrecer comida, y termina con un tono indignado y peligroso."
+ },
+ "vecino": {
+  "lineas": [
+   "v1"
+  ],
+  "actuado": {
+   "v1": "Ay, sí, sí... ahorita lo ha..."
+  },
+  "voz": "Señor mexicano de 50 años, flojo y panzón, acostado en su sillón. Voz grave, perezosa y arrastrada, medio dormido, bosteza y habla lento, tono cómico y despreocupado."
+ },
+ "todas": {
+  "lineas": [
+   "t1"
+  ],
+  "voz": "Jueza mexicana de 45 años, voz femenina fuerte y firme, sentencia con autoridad teatral y dicción perfectamente clara, exclamación enérgica de caricatura.",
+  "actuado": {
+   "t1": "¡Culpable!"
+  }
+ }
+}

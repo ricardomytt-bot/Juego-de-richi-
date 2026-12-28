@@ -8,11 +8,11 @@ def bp(x,lo=None,hi=None,o=2):
     if lo: x=sosfilt(butter(o,lo,'high',fs=SR,output='sos'),x)
     if hi: x=sosfilt(butter(o,min(hi,SR*.49),'low',fs=SR,output='sos'),x)
     return x
-def voz(l):
-    f=f"{sys.argv[1]}/{l['id']}_{tk.get(l['id'],1)}.wav"
-    # tono/velocidad finales por personaje (tono, tempo)
-    p,v=dict(narrador=(1.0,1.12),mama=(1.0,1.08),todas=(1,1),richi=(1.10,1.0),vecino=(1.0,1.0),abuela=(.98,1.02))[l['who']]
-    o=subprocess.run(['ffmpeg','-v','error','-i',f,'-af',f'aresample={SR},asetrate={SR}*{p},aresample={SR},atempo={v/p:.4f}','-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout
+def voz(l,solo=0):
+    f=f"{sys.argv[1]}/{l['id']}_{solo or tk.get(l['id'],1)}.wav"
+    # cadena limpia: sin cambiar el tono; ecualización y compresión suaves
+    v=dict(narrador=1.06,vecino=1.15,todas=.84).get(l['who'],1.0)
+    o=subprocess.run(['ffmpeg','-v','error','-i',f,'-af',f'aresample={SR}:resampler=soxr,atempo={v},highpass=f=85,equalizer=f=280:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.1:g=2.5,treble=g=2:f=8500,acompressor=threshold=-20dB:ratio=2.6:attack=6:release=120:makeup=2','-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout
     x=np.frombuffer(o,'f4').astype(float)
     e=np.convolve(np.abs(x),np.ones(882)/882,'same'); q=np.where(e>.035*e.max())[0]; x=x[max(0,q[0]-600):q[-1]+1800]
     e=np.convolve(np.abs(x),np.ones(1764)/1764,'same')>.03*np.abs(x).max()*.6; k=np.ones(len(x),bool); i=0 # recorta pausas internas > .22 s
@@ -20,17 +20,17 @@ def voz(l):
         if not e[i]:
             j=i
             while j<len(x) and not e[j]: j+=1
-            if j-i>.22*SR: k[i+int(.11*SR):j-int(.11*SR)]=False
+            if j-i>.34*SR: k[i+int(.17*SR):j-int(.17*SR)]=False
             i=j
         else: i+=1
     x=x[k].copy()
-    x[-900:]*=np.linspace(1,0,900); x=bp(x,90); 
-    if l['who']=='todas': # coro
-        y=np.zeros(len(x)+4000)
-        for r,d in((1,0),(.94,700),(1.07,1300),(.88,500),(1.13,1800)):
-            i=np.arange(0,len(x)-1,r); z=np.interp(i,np.arange(len(x)),x)[:len(x)]; y[d:d+len(z)]+=z*.45
+    x[-900:]*=np.linspace(1,0,900); 
+    if l['who']=='todas' and not solo: # coro: varias tomas distintas, no una voz deformada
+        cs=[voz(l,k) for k in tk["coro"] if os.path.exists(f"{sys.argv[1]}/{l['id']}_{k}.wav")]
+        y=np.zeros(max(map(len,cs))+2600)
+        for c,d,g in zip(cs,(0,350,800),(1,.0,.0)): y[d:d+len(c)]+=c*g
         x=y
-    x=np.tanh(x/np.abs(x).max()*1.7); return x/np.sqrt(np.mean(x[np.abs(x)>.05]**2))*.21
+    x=x/np.abs(x).max(); a=np.abs(x)>.05; return x/np.sqrt(np.mean(x[a]**2))*.17
 # separación antes de cada línea; '#': nueva escena, valor=(cola de la escena anterior, entrada)
 gap=dict(n1=('#',0,.25),m1=('#',.4,1.0),r1=.12,m2=.12,n2=('#',.95,.15),v1=.15,n3=('#',.8,.1),j1=('#',1.15,.35),r2=.4,t1=.4,r3=('#',.65,.5),a1=('#',.6,1.75),m3=.3,a2=.02,a3=('#',.85,.45),r4=.3,a4=.75)
 t=0;E=[];L=[];V={}
@@ -77,8 +77,8 @@ H=en('n3')+.12;q=E[3]
 while q<H-.02: put(fx,campana(1760,.09),q,1.1);q+=max(.07,.36*(H-q)/(H-E[3]))
 j=sw(140,320,H-E[3],2)*.09+bp(no(H-E[3]),300,2600)*.06;put(fx,j*np.linspace(.4,1,len(j)),E[3])
 put(fx,paf(),H,1.3);put(fx,golpe(70),H,1);put(fx,sw(1500,350,.85)*np.linspace(.2,0,len(T(.85))),H+.12,.8)
-for i in range(3): put(fx,paf(),st('t1')+.0+i*.285,.55)
-put(fx,golpe(60,.7),st('t1'),1.1)
+for i in range(3): put(fx,paf(),en('t1')+.05+i*.2,.6)
+put(fx,golpe(60,.7),st('t1')-.16,.6)
 for i in range(3): put(fx,campana(440+i*0,.5),E[5]+.03+i*.14,.5)
 B=E[6]+.22;put(fx,bp(boom(),None,300),en('r3')+.12,.8);put(fx,boom(),B,1.25)
 for i in range(16): put(fx,golpe(150+rng.random()*160,.12),B+.55+rng.random()*1.0,.22)
@@ -128,7 +128,7 @@ for l in L: put(vo,V[l['id']],l['s'])
 ir=no(.5)*np.exp(-T(.5)*9)*.018
 for a,z in((E[4],E[5]),(E[5],E[6])): i,j=int(a*SR),int(z*SR);w=fftconvolve(vo[i:j],ir);vo[i:i+len(w)][:len(vo)-i]+=w[:len(vo)-i]
 e=np.convolve((np.abs(vo)>.02).astype(float),np.ones(6000)/6000,'same');duck=1-.55*np.clip(e*1.6,0,1)
-m=np.stack([vo*1.15+fx*.62*(1-.35*np.clip(e*1.6,0,1))]*2,1)+mu*(duck*.72)[:,None];m=np.tanh(m[:N]*1.15)*.95;m[-400:]*=np.linspace(1,0,400)[:,None]
+m=np.stack([vo*1.25+fx*.5*(1-.35*np.clip(e*1.6,0,1))]*2,1)+mu*(duck*.58)[:,None];m=m[:N]/max(1,np.abs(m[:N]).max()/.98);m[-400:]*=np.linspace(1,0,400)[:,None]
 os.makedirs(A+'/../audio',exist_ok=True);sf.write(A+'/../audio/crudo.wav',m,SR)
 subprocess.run(['ffmpeg','-v','error','-y','-i',A+'/../audio/crudo.wav','-af','loudnorm=I=-14:TP=-1.2:LRA=9,aresample=44100',A+'/../audio/mezcla.wav'],check=True);os.remove(A+'/../audio/crudo.wav')
 print('dur',round(N/SR,2),'escenas',E);[print(l['id'],l['s'],l['d']) for l in L]
