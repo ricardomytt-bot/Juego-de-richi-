@@ -1,0 +1,22 @@
+{"voces":{
+"narrador":["Charon","Narrador mexicano de telenovela, voz profunda, misteriosa y dramática"],
+"platano":["Puck","Hombre mexicano joven, galán de telenovela, exagerado, nervioso y dolido"],
+"fresa":["Leda","Mujer mexicana joven, protagonista de telenovela, llorosa, apasionada y sincera"],
+"abuela":["Gacrux","Abuela mexicana, chismosa, sarcástica, habla despacio y con malicia"],
+"doctor":["Iapetus","Doctor mexicano, serio, tenso, hace pausas dramáticas"],
+"pina":["Algenib","Villano mexicano de telenovela, voz grave y rasposa, susurra con ternura siniestra"]},
+"lineas":[
+["01","platano","asustado, sin aliento","¡Fresa... ese bebé tiene corona!"],
+["02","narrador","con suspenso","Ella es fresa. Él es plátano. Y el bebé... salió piña."],
+["03","fresa","llorando, desesperada","¡Te lo juro por mis semillas, es tuyo!"],
+["04","platano","gritando, indignado","¡¿Y la corona, Fresa?! ¡¿De dónde sacó la corona?!"],
+["05","abuela","entre dientes, disfrutándolo","Mmm... igualito al jardinero."],
+["06","fresa","escandalizada","¡Mamá!"],
+["07","doctor","solemne, con pausa antes de la última palabra","Tengo los resultados. Esto va a estar... ácido."],
+["08","doctor","muy serio","Plátano... tú no eres el padre."],
+["09","platano","grito largo y dramático","¡Noooo!"],
+["10","platano","con la voz quebrada","Me pelaste el corazón."],
+["11","fresa","gritándole mientras se va, llorando","¡Plátano, espera! ¡Yo no conozco a ninguna piña!"],
+["12","doctor","susurrando, aterrado","No puede ser... este no es su bebé."],
+["13","pina","arrullando, siniestro","Tranquilo, mi platanito... nunca te van a encontrar."],
+["14","narrador","intrigante, retando al público","¿Quién cambió a los bebés? Parte dos... si te atreves."]]}
