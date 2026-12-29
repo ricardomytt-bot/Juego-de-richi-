@@ -1,5 +1,11 @@
 # Juego de Richi: guía para Claude
 
+## REGLA PRINCIPAL: no programar sin la palabra clave
+- La palabra clave es **hopper** (antes era "Canek", ya no vale). Hasta que Richi la diga para dar inicio a la
+  Etapa 2, NO programar nada: ni juego, ni demos, ni muestras, ni prototipos, ni páginas interactivas.
+- El mensaje donde Richi definió la palabra no cuenta como activación.
+- Mientras tanto, solo Etapa 1: conversar, planear y escribir documentos de texto, un paso a la vez.
+
 ## Cómo responder
 - En español, simple, con emojis, tablas, dibujos, imágenes y audio cuando ayuden.
 - Terminar siempre con entre 3 y 10 preguntas.
@@ -8,7 +14,7 @@
 
 ## Etapas
 1. **Idea y planificación** (ACTUAL): idea → mecánicas, historia, controles, personajes, música, arte → orden de trabajo.
-2. **Programación y desarrollo.** No empezar hasta que Richi apruebe el plan.
+2. **Programación y desarrollo.** Empieza solo cuando Richi diga **hopper**.
 3. **Pulido, prueba con alguien de confianza, publicación y marketing.**
 
 ## Estado
