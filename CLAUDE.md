@@ -12,7 +12,8 @@
 3. **Pulido, prueba con alguien de confianza, publicación y marketing.**
 
 ## Estado
-- `index.html` + `game.js`: prototipo 3D "Richi World" (Three.js, sin build).
-- El prototipo se parece demasiado a Mario (personaje, Gumbis, Power Moons, gorra que captura). Hay que
-  cambiar eso por diseño original antes de publicar.
-- `docs/etapa-1/ideas.html`: tres ideas con demo. Recomendada: "Richi y el Faro Perdido". Falta que Richi elija.
+- Richi quiere un juego **NUEVO DESDE CERO**. No continuar, reciclar ni proponer versiones de "Richi World"
+  (`index.html`, `game.js`, `style.css`, `vendor/`). No borrar esos archivos sin que Richi lo confirme.
+- `docs/etapa-1/ideas.html`: primeras tres ideas, descartadas como punto de partida salvo que Richi rescate alguna.
+- Paso actual: descubrir qué juego quiere hacer Richi (gustos, género, sensación) antes de proponer ideas.
+- El juego debe tener personajes y mundo originales, sin copiar marcas conocidas.
