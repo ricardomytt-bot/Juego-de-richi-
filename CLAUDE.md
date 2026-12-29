@@ -15,5 +15,6 @@
 - Richi quiere un juego **NUEVO DESDE CERO**. No continuar, reciclar ni proponer versiones de "Richi World"
   (`index.html`, `game.js`, `style.css`, `vendor/`). No borrar esos archivos sin que Richi lo confirme.
 - `docs/etapa-1/ideas.html`: primeras tres ideas, descartadas como punto de partida salvo que Richi rescate alguna.
-- Paso actual: descubrir qué juego quiere hacer Richi (gustos, género, sensación) antes de proponer ideas.
+- Idea elegida: científico que cuida criaturas abisales. Ver `docs/etapa-1/concepto.md`.
+- Paso actual: que Richi apruebe o cambie el concepto; después, planear mecánicas en detalle.
 - El juego debe tener personajes y mundo originales, sin copiar marcas conocidas.

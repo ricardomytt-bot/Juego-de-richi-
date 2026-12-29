@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio del abismo</title>
+<meta name="claude:search" content="Muestra 3D jugable en español de un laboratorio secreto en el fondo del mar. Observas el color con que brilla una criatura abisal en su tanque y le das la comida correcta; al estudiarla ocurre algo inquietante. Escena oscura y realista con sonido. Prototipo de videojuego de misterio, cuidado de criaturas, terror suave submarino.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#010810;color:#e6fbff;color-scheme:dark;font:500 17px/1.45 Oxanium,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:18px 16px 22px;pointer-events:none;text-align:center}
+#msg{margin:0;max-width:34em;padding:10px 18px;border-radius:12px;background:#010810c4;min-height:46px}
+#bar{width:min(300px,70vw);height:10px;margin:10px auto 0;border-radius:5px;background:#ffffff2b;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#6ff5e0;transition:width .5s}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{pointer-events:auto;min-height:52px;padding:0 20px;font:700 17px Oxanium,system-ui,sans-serif;border-radius:12px;border:2px solid var(--c,#6ff5e0);background:#04202cdd;color:#fff;cursor:pointer}
+button:hover{background:#0c3a4a}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button b{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--c);margin-right:9px}
+#intro{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(#01081066,#010810ee)}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0}#intro p{margin:0;max-width:30em}[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c" aria-label="Laboratorio submarino con una criatura en un tanque"></canvas>
+<div id="ui" hidden><div><p id="msg" aria-live="polite"></p><div id="bar"><i id="fill"></i></div></div><div class="row" id="food"></div></div>
+<div id="intro"><h1>Laboratorio del abismo</h1><p id="load">Bajando a 10 900 metros…</p><button id="go" disabled>Entrar con sonido</button></div>
+<script src="lib/three.min.js"></script>
+<script src="lib/EffectComposer.js"></script>
+<script src="lib/RenderPass.js"></script>
+<script src="lib/ShaderPass.js"></script>
+<script src="lib/CopyShader.js"></script>
+<script src="lib/LuminosityHighPassShader.js"></script>
+<script src="lib/UnrealBloomPass.js"></script>
+<script>{
+const $=i=>document.getElementById(i),T=THREE,R=Math.random,TAU=Math.PI*2;
+const GLOW=[[1,.05,.02],[.08,1,.05],[.02,.24,1]];
+const FOOD=[['Camarón','#ff5a4a'],['Alga','#7dff6a'],['Plancton','#4ab8ff']];
+$('food').innerHTML=FOOD.map((f,i)=>`<button id="f${i}" style="--c:${f[1]}"><b></b>${f[0]}</button>`).join('')+'<button id="again" hidden>Repetir</button>';
+const ren=new T.WebGLRenderer({canvas:$('c'),antialias:true});ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+const sc=new T.Scene();sc.background=new T.Color('#010a14');sc.fog=new T.FogExp2('#02131f',.05);
+const cam=new T.PerspectiveCamera(48,1,.1,80);
+// reflejos
+{const e=new T.Scene();e.background=new T.Color('#02080d');const b=(x,y,z,w,h,d,c,k)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k)}));m.position.set(x,y,z);e.add(m)};
+b(0,6,2,7,.2,1,'#bfeaff',7);b(-7,1,0,.2,4,2,'#1a8fa0',3);b(7,2,3,.2,3,1,'#ff9a4a',2);b(0,1,-7,5,4,.2,'#0a4f78',1.5);
+sc.environment=new T.PMREMGenerator(ren).fromScene(e,.03).texture}
+const tex=(w,h,f,rx,ry)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(rx)t.repeat.set(rx,ry);return t};
+const grime=(rx,ry)=>tex(512,512,(g,w)=>{g.fillStyle='#8a8a8a';g.fillRect(0,0,w,w);for(let i=0;i<2600;i++){const v=R()*255|0;g.fillStyle=`rgba(${v},${v},${v},.07)`;g.beginPath();g.ellipse(R()*w,R()*w,R()*26,R()*7,R()*3,0,7);g.fill()}
+ g.strokeStyle='#222';g.lineWidth=6;g.strokeRect(0,0,w,w);g.fillStyle='#ddd';for(const a of[26,256,486])for(const b of[26,486]){g.beginPath();g.arc(a,b,7,0,7);g.fill()}},rx,ry);
+const metal=(c,ro,rx=1,ry=1)=>{const t=grime(rx,ry);return new T.MeshStandardMaterial({color:c,metalness:.75,roughness:ro,roughnessMap:t,bumpMap:t,bumpScale:.025})};
+const add=(p,geo,m,x=0,y=0,z=0,s=1)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=!!s;p.add(o);return o};
+// laboratorio
+const dark=metal('#52636c',.7),pipe=metal('#8a5a35',.6),floor=add(sc,new T.PlaneGeometry(26,16),metal('#3a4950',.5,9,6),0,0,2);floor.rotation.x=-Math.PI/2;
+const wall=new T.Group();sc.add(wall);
+{const s=new T.Shape();s.moveTo(-13,-7);s.lineTo(13,-7);s.lineTo(13,10);s.lineTo(-13,10);s.closePath();const h=new T.Path();h.absarc(0,2.5,1.95,0,TAU,true);s.holes.push(h);
+ add(wall,new T.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false,curveSegments:48}),metal('#4b5f68',.75,.28,.28),0,0,-3.6);
+ add(wall,new T.TorusGeometry(2.05,.2,16,64),metal('#a77a45',.5,8,1),0,2.5,-3.05);
+ for(let i=0;i<14;i++){const a=i/14*TAU,b=add(wall,new T.CylinderGeometry(.08,.08,.12,6),pipe,Math.cos(a)*2.05,2.5+Math.sin(a)*2.05,-2.82);b.rotation.x=Math.PI/2}
+ const g=add(wall,new T.CircleGeometry(1.95,48),new T.MeshPhysicalMaterial({color:'#0b3a50',transparent:true,opacity:.13,roughness:.05}),0,2.5,-3.1,0);
+ for(const[x,r]of[[-3.2,.13],[-3.55,.08],[3.1,.16],[3.5,.08]])add(wall,new T.CylinderGeometry(r,r,17,14),pipe,x,1.5,-2.85)}
+const screens=[];for(const x of[-4.6,4.7]){const d=new T.Group();d.position.set(x,0,-1.2);d.rotation.y=-x*.12;sc.add(d);add(d,new T.BoxGeometry(2.1,1,.9),dark,0,.5);
+ const st=tex(256,160,(g,w,h)=>{g.fillStyle='#02222a';g.fillRect(0,0,w,h);g.strokeStyle='#58e8d5';g.lineWidth=3;g.beginPath();for(let i=0;i<w;i+=3)g.lineTo(i,85+Math.sin(i*.09)*20*Math.sin(i*.021));g.stroke();g.fillStyle='#58e8d5';g.font='19px monospace';g.fillText('PROF. 10 900 m',12,28);g.fillText('SUJETO 01',12,144)});
+ const m=new T.MeshBasicMaterial({map:st});screens.push(m);add(d,new T.BoxGeometry(1.5,1,.1),dark,0,1.6,-.05);add(d,new T.PlaneGeometry(1.35,.85),m,0,1.6,.02,0)}
+// luces
+const spot=new T.SpotLight('#cfefff',42,18,.62,.6,1.6);spot.position.set(-1,7.5,3.5);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.002;sc.add(spot,spot.target);
+const warm=new T.PointLight('#ff9a55',9,10,2);warm.position.set(4.5,3.5,1);const cool=new T.PointLight('#38b8d8',9,11,2);cool.position.set(-4.5,3.2,1.5);sc.add(warm,cool);
+ren.physicallyCorrectLights=false;
+// abismo
+const sea=new T.Group();wall.add(sea);const rockM=new T.MeshStandardMaterial({color:'#17323c',roughness:1});
+for(let i=0;i<16;i++){const g=new T.SphereGeometry(1,28,20),p=g.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),n=1+.22*Math.sin(x*4+i)*Math.cos(y*5)+.1*Math.sin(z*11+x*7);p.setXYZ(k,x*n,y*n*1.7,z*n)}g.computeVertexNormals();add(sea,g,rockM,(R()-.5)*13,-.4,-6-R()*8,0).scale.setScalar(.6+R()*.8)}
+const seaL=new T.PointLight('#2492c4',10,16,1.4);seaL.position.set(-2,5,-6);sea.add(seaL);
+const pts=(n,f,size,col,op)=>{const a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set(f(),i*3);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));
+ const t=tex(32,32,g=>{const q=g.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'#fff');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,32,32)});return new T.Points(g,new T.PointsMaterial({size,color:col,map:t,transparent:true,opacity:op,depthWrite:false,blending:T.AdditiveBlending}))};
+const snow=pts(260,()=>[(R()-.5)*9,R()*7-1,-4-R()*7],.06,'#9fdcf0',.7);sea.add(snow);
+// gigante
+const big=new T.Group();big.position.set(0,2.5,-7.2);sea.add(big);big.visible=false;
+const skinT=tex(512,512,(g,w)=>{g.fillStyle='#777';g.fillRect(0,0,w,w);for(let i=0;i<900;i++){const x=R()*w,y=R()*w,r=4+R()*15,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#ccc');q.addColorStop(.8,'#5558');q.addColorStop(1,'#0000');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()}},4,4);
+const skin=new T.MeshStandardMaterial({color:'#28404a',roughness:.5,bumpMap:skinT,bumpScale:.12,side:2});add(big,new T.SphereGeometry(5,48,48),skin,0,0,-4.6,0);
+const iris=tex(512,512,(g,w)=>{g.fillStyle='#120b04';g.fillRect(0,0,w,w);g.translate(256,256);for(let i=0;i<700;i++){const a=R()*TAU;g.strokeStyle=`hsla(${26+R()*26},95%,${30+R()*32}%,.5)`;g.lineWidth=1+R()*3;g.beginPath();g.moveTo(Math.cos(a)*50,Math.sin(a)*50);g.lineTo(Math.cos(a)*(150+R()*85),Math.sin(a)*(150+R()*85));g.stroke()}g.fillStyle='#000';g.beginPath();g.ellipse(0,0,40,170,0,0,7);g.fill()});
+const eyeB=new T.Group();big.add(eyeB);
+{const g=new T.SphereGeometry(1.5,48,32,0,TAU,0,1.15),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,.5+p.getX(i)/2.8,.5-p.getZ(i)/2.8);const m=add(eyeB,g,new T.MeshStandardMaterial({map:iris,emissive:'#fff',emissiveMap:iris,emissiveIntensity:.75,roughness:.08}),0,0,0,0);m.rotation.x=Math.PI/2}
+const lids=[1,-1].map(()=>{const m=add(big,new T.SphereGeometry(1.62,40,20,0,TAU,0,Math.PI/2),skin,0,0,0,0);return m});
+// tanque
+const tank=new T.Group();sc.add(tank);
+add(tank,new T.CylinderGeometry(1.55,1.75,.7,48),dark,0,.35);add(tank,new T.CylinderGeometry(1.5,1.5,.45,48),dark,0,4.35);
+for(const y of[.75,4.1])add(tank,new T.TorusGeometry(1.42,.09,12,64),pipe,0,y).rotation.x=Math.PI/2;
+add(tank,new T.CylinderGeometry(1.36,1.36,3.4,64,1,true),new T.MeshPhysicalMaterial({color:'#1d5a68',transparent:true,opacity:.07,roughness:.03,metalness:.1,clearcoat:1,side:2,depthWrite:false}),0,2.42,0,0);
+const water=add(tank,new T.CylinderGeometry(1.3,1.3,3.3,48),new T.MeshBasicMaterial({color:'#0a7f96',transparent:true,opacity:.12,depthWrite:false,side:1}),0,2.42,0,0);
+const tl=new T.PointLight('#5fe8f0',4,5,2);tl.position.set(0,3.8,.3);tank.add(tl);
+const bub=pts(60,()=>{const a=R()*TAU,r=R()*1.1;return[Math.cos(a)*r,.9+R()*3,Math.sin(a)*r]},.07,'#c9fbff',.8);tank.add(bub);
+// criatura
+const cr=new T.Group();tank.add(cr);
+const spots=tex(512,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let i=0;i<130;i++){const x=R()*w,y=R()*h*.95,r=1.5+R()*5,q=g.createRadialGradient(x,y,0,x,y,r*1.8);q.addColorStop(0,'#fff');q.addColorStop(.4,'#aaa');q.addColorStop(1,'#0000');g.fillStyle=q;g.beginPath();g.arc(x,y,r*1.8,0,7);g.fill()}});
+const bodyM=new T.MeshPhysicalMaterial({color:'#10283a',roughness:.32,clearcoat:1,clearcoatRoughness:.15,emissive:'#4ab8ff',emissiveMap:spots,emissiveIntensity:1,bumpMap:skinT,bumpScale:.012});
+const tipM=new T.MeshBasicMaterial({color:'#4ab8ff'});
+{const g=new T.SphereGeometry(.62,64,48),p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const k=y<0?1-.35*(y*y)/.38:1;x*=1.12*k;z*=.95*k;y*=y>0?.9:1.15;const b=Math.exp(-((Math.abs(x)-.3)**2+(y-.02)**2)*18)*(z>0?.1:0);p.setXYZ(i,x,y,z+b)}g.computeVertexNormals();add(cr,g,bodyM)}
+const eyes=[-1,1].map(s=>{const g=new T.Group();g.position.set(s*.3,.03,.56);cr.add(g);add(g,new T.SphereGeometry(.17,32,32),new T.MeshPhysicalMaterial({color:'#020407',roughness:.03,clearcoat:1}),0,0,0,0);const r=add(g,new T.TorusGeometry(.105,.012,10,40),tipM,0,0,.135,0);add(g,new T.SphereGeometry(.026,12,12),new T.MeshBasicMaterial({color:'#fff'}),.05,.06,.155,0);return g});
+const mouth=add(cr,new T.TorusGeometry(.09,.014,8,24,Math.PI),new T.MeshStandardMaterial({color:'#0a1a24'}),0,-.2,.585,0);mouth.rotation.z=Math.PI;
+const gills=[];for(const s of[-1,1])for(let k=0;k<3;k++){const g=new T.Group();g.position.set(s*.56,.24-k*.18,-.02);g.rotation.z=s*(-1.05-k*.34);cr.add(g);
+ add(g,new T.CylinderGeometry(.012,.045,.62,8),bodyM,0,.3);for(let j=0;j<6;j++)for(const q of[-1,1]){const f=add(g,new T.ConeGeometry(.016,.2,5),bodyM,q*.07,.16+j*.085,0,0);f.rotation.z=-q*1.05}
+ add(g,new T.SphereGeometry(.032,12,12),tipM,0,.63,0,0);gills.push([g,g.rotation.z,s,k])}
+const ten=[];for(let i=0;i<9;i++){const S=22,Q=8,g=new T.BufferGeometry(),n=(S+1)*(Q+1),pa=new Float32Array(n*3),na=new Float32Array(n*3),uv=new Float32Array(n*2),ix=[];
+ for(let a=0;a<=S;a++)for(let b=0;b<=Q;b++){const o=a*(Q+1)+b,th=b/Q*TAU;na.set([Math.cos(th),0,Math.sin(th)],o*3);uv.set([b/Q*.25+i*.1,a/S],o*2);if(a<S&&b<Q)ix.push(o,o+1,o+Q+1,o+1,o+Q+2,o+Q+1)}
+ g.setAttribute('position',new T.BufferAttribute(pa,3));g.setAttribute('normal',new T.BufferAttribute(na,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(ix);const m=add(cr,g,bodyM,0,0,0,0);m.frustumCulled=false;const tip=add(cr,new T.SphereGeometry(.026,10,10),tipM,0,0,0,0);ten.push({pa,g,tip,S,Q,a:i/9*TAU,l:.8+R()*.45})}
+const glow=new T.PointLight('#4ab8ff',2,6,2);cr.add(glow);
+const pel=add(tank,new T.IcosahedronGeometry(.09,1),new T.MeshBasicMaterial({color:'#fff'}),0,9,0,0);pel.visible=false;
+// posproceso
+let comp,bloom;try{const s=new T.Vector2(256,256),rt=new T.WebGLRenderTarget(256,256,{type:T.HalfFloatType,samples:4});comp=new T.EffectComposer(ren,rt);comp.addPass(new T.RenderPass(sc,cam));bloom=new T.UnrealBloomPass(s,.55,.6,.72);comp.addPass(bloom)}catch(e){comp=null}
+let base=7.4,port=false;
+const size=()=>{const w=innerWidth,h=innerHeight,p=Math.min(devicePixelRatio,1.5);ren.setPixelRatio(p);ren.setSize(w,h,false);if(comp){comp.setPixelRatio(p);comp.setSize(w,h)}cam.aspect=w/h;port=w/h<1;base=port?Math.max(8.6,5/(w/h)):7.4;
+ tank.position.x=port?0:-1.75;wall.position.set(port?0:1.9,port?3.9:0,0);spot.target.position.set(tank.position.x,1,0);cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+// sonido
+let ac,out;const osc=(f,f2,d,v,ty='sine',w=0)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+w;o.type=ty;o.frequency.setValueAtTime(f,a);o.frequency.exponentialRampToValueAtTime(f2,a+d);g.gain.setValueAtTime(.0001,a);g.gain.linearRampToValueAtTime(v,a+.015);g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(g).connect(out);o.start(a);o.stop(a+d)};
+const sound=()=>{try{ac=new AudioContext();out=ac.createGain();out.gain.value=.8;const dl=ac.createDelay(1),fb=ac.createGain();dl.delayTime.value=.34;fb.gain.value=.42;out.connect(ac.destination);out.connect(dl);dl.connect(fb).connect(dl);fb.connect(ac.destination);
+ const n=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),d=n.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=(v+.02*(R()*2-1))/1.02;d[i]=v*3}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=n;s.loop=true;f.type='lowpass';f.frequency.value=260;g.gain.value=.3;s.connect(f).connect(g).connect(ac.destination);s.start();
+ for(const[h,w]of[[55,.09],[82.6,.05],[110.4,.03]]){const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=h;q.gain.value=w;o.connect(q).connect(ac.destination);o.start()}
+ setInterval(()=>{if(!document.hidden)osc(980,940,1.6,.05)},7000)}catch(e){ac=null}};
+document.addEventListener('visibilitychange',()=>ac&&(document.hidden?ac.suspend():ac.resume()));
+// juego
+const G={on:false,want:2,n:0,phase:'idle',pt:0,food:-1,mood:0,shake:0,dim:1,open:0,lastGood:0};const say=t=>$('msg').textContent=t,btn=v=>FOOD.forEach((_,i)=>$('f'+i).disabled=!v);
+const ask=()=>{const o=G.want;while(G.want===o)G.want=R()*3|0;G.phase='idle';btn(true)};
+const reset=()=>{Object.assign(G,{n:0,mood:0,phase:'idle',open:0});big.visible=false;$('fill').style.width=0;$('again').hidden=true;FOOD.forEach((_,i)=>$('f'+i).hidden=false);say('No hay manual. Mira de qué color brilla y dale su comida.');ask()};
+FOOD.forEach((f,i)=>$('f'+i).onclick=()=>{if(G.phase!=='idle')return;G.food=i;G.phase='drop';G.pt=0;btn(false);pel.material.color.set(f[1]);pel.visible=true;osc(500,180,.3,.12)});
+$('again').onclick=reset;
+const eat=()=>{pel.visible=false;G.pt=0;if(G.food===G.want){G.n++;G.mood=1;G.phase='good';$('fill').style.width=G.n/3*100+'%';[520,700,930].forEach((f,i)=>osc(f,f*1.25,.35,.12,'sine',i*.13));say(['','¡Le gustó! Pide algo más.','Casi la entiendes. Falta una comida.','Estudio completo. Espera… ¿qué fue ese ruido?'][G.n])}
+ else{G.mood=-1;G.shake=1;G.phase='bad';osc(190,55,.6,.35,'sawtooth');say('No quería eso. Fíjate en el color de su brillo.')}};
+$('go').onclick=()=>{$('intro').hidden=true;$('ui').hidden=false;G.on=true;sound();reset()};
+let mx=0,my=0,sx=0,sy=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
+const col=new T.Color(),gray=new T.Color('#31454d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0,t=0;
+const step=dt=>{t+=dt;G.pt+=dt;sx+=(mx-sx)*dt*2.5;sy+=(my-sy)*dt*2.5;G.shake=Math.max(0,G.shake-dt*1.6);G.mood*=1-dt*.5;
+ const Y=2.75+Math.sin(t*.9)*.12+(G.mood<-.2?-.35:0);
+ if(G.phase==='drop'){const k=Math.min(1,G.pt/1.1);pel.position.set(Math.sin(k*5)*.12,4.1-(4.1-Y+.12)*k,.68);if(k===1)eat()}
+ if((G.phase==='good'&&G.pt>1.6)||(G.phase==='bad'&&G.pt>1.8)){if(G.n<3)ask();else{G.phase='knock';G.pt=0;for(let i=0;i<3;i++){osc(95,38,.5,.9,'sine',.3+i*.75);osc(60,30,.5,.5,'triangle',.3+i*.75)}say('Tres golpes. Vienen de afuera.')}}
+ if(G.phase==='knock'&&G.pt>3){G.phase='dark';G.pt=0;big.visible=true;say('Se fue la luz.');osc(240,30,1.6,.3,'sawtooth')}
+ if(G.phase==='dark'){if(G.pt>2.2&&!G.open){G.open=.01;osc(48,31,5,.7,'sawtooth');osc(71,40,5,.4)}if(G.open)G.open=Math.min(1,G.open+dt*.5);if(G.pt>4.8){G.phase='end';say('Creías que tú la estudiabas a ella.');FOOD.forEach((_,i)=>$('f'+i).hidden=true);$('again').hidden=false}}
+ const off=G.phase==='dark'||G.phase==='end';G.dim+=((off?.035:1)-G.dim)*Math.min(1,dt*(off?9:3));const D=G.dim*(off&&G.pt<.8&&!calm?.5+R()*.5:1);
+ spot.intensity=2.3*D;warm.intensity=1.5*D;cool.intensity=1.1*D;tl.intensity=.5*Math.max(.12,D);sc.traverse&&screens.forEach(m=>m.color.setScalar(D));if(envM)envM.forEach(m=>m.envMapIntensity=.1+.42*D);seaL.intensity=off?3.4:2.2;water.material.opacity=.05+.05*D;
+ // brillo con pista de color
+ const pulse=.5+.5*Math.sin(t*3.2);col.setRGB(...GLOW[G.want]);let I=.7+pulse*1.5;if(G.phase==='good')I=2.7;if(G.phase==='bad'){col.lerp(gray,.9);I=.25}bodyM.emissive.lerp(col,Math.min(1,dt*6));bodyM.emissiveIntensity+=(I-bodyM.emissiveIntensity)*Math.min(1,dt*9);tipM.color.copy(bodyM.emissive).multiplyScalar(.4+bodyM.emissiveIntensity*.3);glow.color.copy(bodyM.emissive);glow.intensity=.8+bodyM.emissiveIntensity*1.3;
+ const sp=G.mood>.3?G.pt*4:0;cr.position.set(Math.sin(t*.5)*.1+G.shake*Math.sin(t*45)*.07,Y,0);const look=port?0:.24;cr.rotation.set(sy*.18+(off?-.1:0),look+sx*.4+(G.phase==='good'?Math.sin(sp)*.35:0),Math.sin(t*.7)*.06);
+ const bl=(t%4.3)<.13?.08:1;eyes.forEach(e=>e.scale.y=bl);gills.forEach(([g,z,s,k])=>g.rotation.z=z+Math.sin(t*1.7+k*.8)*.13*s);
+ for(const q of ten){const ca=Math.cos(q.a),sa=Math.sin(q.a);let x,y,z;for(let a=0;a<=q.S;a++){const u=a/q.S,w=Math.sin(t*1.9-u*4.2+q.a*2)*.16*u,rr=.3+.26*Math.sin(u*2.4)+w,r=.075*(1-u*.86);x=ca*rr+Math.sin(t*1.1+u*3+q.a)*.09*u;y=-.42-u*q.l;z=sa*rr*.85;for(let b=0;b<=q.Q;b++){const th=b/q.Q*TAU,o=(a*(q.Q+1)+b)*3;q.pa[o]=x+Math.cos(th)*r;q.pa[o+1]=y;q.pa[o+2]=z+Math.sin(th)*r}}q.g.attributes.position.needsUpdate=true;q.tip.position.set(x,y,z)}
+ {const p=bub.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+dt*(.3+i%5*.09);p.setY(i,y>3.95?.85:y)}p.needsUpdate=true}snow.position.y=-((t*.08)%1);snow.position.x=Math.sin(t*.2)*.3;
+ const o=G.open,blink=(t%6)<.18?.1:1;lids[0].rotation.x=-1.25*o*blink;lids[1].rotation.x=Math.PI+1.25*o*blink;eyeB.rotation.set(sy*.18,sx*.28,0);
+ const zoom=off?-.7*Math.min(1,G.pt/5):0;cam.position.set(sx*.45+G.shake*Math.sin(t*50)*.03,(port?3.8:2.6)-sy*.2,base+zoom);cam.lookAt(0,port?3.65:2.35,0)};
+const envM=[];sc.traverse(o=>{if(o.material?.isMeshStandardMaterial&&!envM.includes(o.material))envM.push(o.material)});
+const draw=()=>comp?comp.render():ren.render(sc,cam);
+if(comp){const p=new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec3 c=texture2D(tDiffuse,v).rgb*1.25;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));c*=1.-.55*dot(v-.5,v-.5)*1.6;gl_FragColor=vec4(c,1.);}'});comp.addPass(p)}else ren.outputEncoding=T.sRGBEncoding;
+const loop=ms=>{const n=ms/1000,dt=Math.min(.05,n-last||.016);last=n;step(dt);draw();if(!window.demoPause)requestAnimationFrame(loop)};
+window.demo={G,step,draw};requestAnimationFrame(loop);$('go').disabled=false;$('load').textContent='Tu nueva criatura tiene hambre. Averigua qué come.';
+}</script></body></html>
