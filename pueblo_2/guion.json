@@ -1,0 +1,18 @@
+{"titulo":"EL CHISME SE COME",
+"voces":{"narrador":["Charon","Narrador mexicano de cuentos, cálido, pícaro y misterioso, ritmo ágil"],
+"chayo":["Gacrux","Señora mexicana de mercado, 60 años, chismosa, gritona y encantadora, ritmo ágil"],
+"richi":["Leda","Niño mexicano de 13 años, travieso y curioso, ritmo ágil"],
+"alcalde":["Algenib","Alcalde mexicano, ridículo y solemne, voz grave"]},
+"lineas":[
+["01","narrador","revelando un secreto","En este pueblo, nadie come comida. Comen chisme."],
+["02","chayo","pregonando en el mercado, a gritos","¡Llévele, llévele! ¡Chisme calientito, recién salido de la vecina!"],
+["03","narrador","divertido, con pausa antes del remate","Un rumor chiquito es botana. Pero una infidelidad... alcanza para toda la familia."],
+["04","narrador","grave, dramático","Hasta que un día, todos se portaron bien. Y el pueblo se quedó sin comer."],
+["05","chayo","desesperada, al borde del llanto","¿Nadie se peleó? ¿Nadie se divorció? ¡Nos vamos a morir de hambre!"],
+["06","richi","en voz baja, inventándolo","Pues... dicen que el alcalde usa peluca."],
+["07","narrador","triunfal","Y con esa mentira, comieron todos."],
+["08","alcalde","aterrado, incrédulo","¡Mi cabello! ¡Ayer era de verdad!"],
+["09","richi","asustado, dándose cuenta","No puede ser... todo lo que invento se cumple."],
+["10","chayo","dulce pero amenazante","Otro, mijo. Pero ahora... uno de ti."],
+["11","richi","nervioso, casi susurrando","Dicen que... yo nunca existí."],
+["12","narrador","helado, muy despacio","Desde entonces, nadie recuerda a ese niño. Entonces... ¿quién te está contando esta historia?"]]}
