@@ -7,5 +7,6 @@ Láseres propios, sin traje ni visor de personajes conocidos. La canción la agr
 3. **Tiendita.** "¿Quiere bolsa?" Señor: "No. Yo ya aprendí a cargar solo con todo." LÁSER: se lleva la tienda entera y le dan cambio.
 4. **El rey.** Richi: "Pero yo soy el rey de las proyectadas." Entra al Gran Concurso; premio: un millón de dólares.
 5. **Concurso.** Abuela: "Mi gato sí llega a dormir." LÁSER mediano. Jueza a Richi: "Dime tu nombre." Richi: "¿Para qué? Si igual lo vas a olvidar." MEGALÁSER: se abre el techo. ¡Gana!
-6. **Ups.** "¿Cómo te sientes?" Richi abraza el dinero: "Feliz. Por fin algo que sí se queda conmigo." LÁSER: el millón se vuelve ceniza. Silencio. "Ups."
+6. **Ups.** Jueza, entregando el millón: "Cuídalo mucho." Richi: "Eso mismo le dije yo... al que se quedó con ella." LÁSER: el millón se vuelve ceniza. Silencio. "Ups." (elección provisional)
+   Alternativas: B "¿Te lo envuelvo para regalo?" / "No. El último regalo... me lo devolvió." C "¿Con quién lo vas a compartir?" / "Pedí mesa para dos... y me sobró una silla."
 Bucle: el amigo asoma con el balón quemado: "¿Y mi balón?" y vuelve a empezar.
