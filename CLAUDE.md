@@ -22,5 +22,5 @@
   (`index.html`, `game.js`, `style.css`, `vendor/`). No borrar esos archivos sin que Richi lo confirme.
 - `docs/etapa-1/ideas.html`: primeras tres ideas, descartadas como punto de partida salvo que Richi rescate alguna.
 - Idea elegida: **Point Nemo**, juego para **Roblox** (Luau, Roblox Studio): científico que revive criaturas abisales. Ver `docs/etapa-1/concepto.md`.
-- Paso actual: cerrar mecánicas (`docs/etapa-1/mecanicas.md`). Después, de una en una: historia, controles, personajes, música, arte.
+- Paso actual: mecánicas casi cerradas (`docs/etapa-1/mecanicas.md`, falta decidir la duración) y borrador de historia (`docs/etapa-1/historia.md`). Después, de una en una: controles, personajes, música, arte.
 - El juego debe tener personajes y mundo originales, sin copiar marcas conocidas.

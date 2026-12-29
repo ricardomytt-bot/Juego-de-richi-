@@ -3,29 +3,51 @@
 Marcas: **[R]** lo decidió Richi. **[C]** lo propone Claude, falta confirmar.
 
 ## Partida
-- [R] De 1 a 4 jugadores; se puede terminar solo.
-- [R] Va por días, como un diario. Cada día: 10 minutos y 3 misiones al azar de una lista de unas 30.
-- [R] Si no terminan a tiempo, el ente los consume y se pierde la partida.
-- [R] Cada día hay además una anomalía con notificación, para que el cuarto jugador tenga algo que hacer.
-- [R] Las misiones se hacen más difíciles al avanzar en la historia y desbloquear pisos.
-- [R] Entre días hay una noche: se abre la tienda y se descansa en las habitaciones de cada piso.
-- [C] La noche dura unos 2 minutos. Una partida son 7 días: 6 pisos más el final, unos 84 minutos.
-- [C] Las cantidades de cada misión cambian según haya 1, 2, 3 o 4 jugadores.
-- [C] En el último minuto suena una alarma.
+- [R] Multijugador de 1 a 4; el chiste es jugar acompañado, pero se puede solo.
+- [R] Cada día: 10 minutos, 3 misiones al azar y 1 anomalía. Si no terminan a tiempo, el ente los consume.
+- [R] La partida puede ser eterna, pero cada día es más difícil hasta volverse imposible.
+- [R] Meta: llegar al ente en la **menor cantidad de días**. [C] Tabla de récords.
+- [R] Entre días hay noche: tienda y dormir.
 
-## Morir y perder
-- [R] Si una criatura te atrapa, mueres. Si mueren todos, se pierde la partida.
-- [R] Al perder: "Las criaturas abisales te capturaron" y cinemática donde pasas a ser parte del ente.
-- [C] Al caer, un compañero tiene 30 segundos para levantarte. Si juegas solo, tienes 1 segunda oportunidad por partida.
-- [C] Al perder conservas puntos abisales, clases, mascotas y fichas de la tableta.
+## Pasar de piso [R]
+- 3 criaturas por zona, las 3 al 100 % para bajar. Son 6 pisos, 18 criaturas.
+- De cada criatura hay que descubrir: **qué come**, **nombre científico** y **de dónde es originaria**.
+- [C] Qué come: probando comidas. Nombre: foto y ADN en la tableta. Origen: muestras y notas de la hermana.
+- [C] Comida y origen cambian en cada partida, para que nadie se los aprenda de memoria.
+
+## Energía, muerte y revivir
+- [R] Dormir recupera 50 % de energía y el cansancio quita 10 % cada día. [C] Ejemplo: 30 + 50 - 10 = 70.
+- [R] Si te atrapan, mueres. El kit de primeros auxilios revive. Se compra en la tienda o lo trae la clase médica.
+- [R] Solo se puede llevar un objeto a la vez. [C] Linterna, cámara y tableta no cuentan.
+- [R] Sin kit en el equipo, puedes revivir pagando Robux. [C] Máximo 1 vez por jugador y partida.
+- [R] Si mueren todos se pierde: "Las criaturas abisales te capturaron" y cinemática donde eres parte del ente.
+
+## Dos monedas
+- [R] **Puntos abisales:** se usan dentro de la partida. 100 por especie completa, 50 más al informarla.
+- [R] **Puntos de oscuridad:** 50 por día superado. Se gastan en clases, mascotas, etc.
+- [R] No se guarda nada de la partida, salvo los puntos de oscuridad y lo comprado con ellos.
+- [R] Casi todas las clases y mascotas se consiguen sin pagar. Las mejores cuestan muchísimo y se puede comprar moneda con Robux.
+- [C] Lo mejor también se puede alcanzar jugando.
+
+## Tienda del agente
+- [R] Cada noche aparecen 2 de 15 objetos. Probabilidad de ver el kit: 2/15 = 13,3 % por noche.
+- [C] Los 15: kit, batería extra, bengala, lámpara trampa, foco grande, linterna potente, café (energía), comida lista,
+  ingredientes, imán de muestras, radar, silbato para calmar, botas silenciosas, traductor de sonidos, llave de emergencia.
 
 ## Luz contra oscuridad
-- [R] No hay armas ofensivas. Los seres abisales son oscuridad y se derrotan con luz.
-- [C] Herramientas: linterna, flash de la cámara, bengala, lámpara trampa y foco grande. Todas gastan batería.
+- [R] Sin armas ofensivas. Los seres abisales se derrotan con linterna y otras herramientas de luz.
 
-## Puntos abisales
-- [R] Investigar una especie al 100 % da 100 puntos. Informar en la llamada una criatura curada da 50 más.
-- [R] Un agente de la organización es el vendedor y abre la tienda cada noche.
+## Dificultad (notoria) [C]
+| Piso | Luz | Misiones | Enemigos |
+|---|---|---|---|
+| 1 | 100 % | Cortas, con ayuda | Ninguno |
+| 2 | 80 % | Cortas | 1 lento |
+| 3 | 60 % | Dos pasos | 2 |
+| 4 | 40 % | Tres pasos, la tableta falla | 3 rápidos |
+| 5 | 20 % | Combinadas | 4, apagan luces |
+| 6 | 0 % | Todas a la vez | Mega oleada y el ente |
+
+Además, +10 % de dificultad cada día (x2,6 a los 10 días; x6,7 a los 20).
 
 ## Las 30 misiones (6 tipos con 5 variantes) [C]
 **Investigar:** 1 fotografiar una especie nueva · 2 completar su ADN · 3 grabar su sonido · 4 seguir sus huellas · 5 descubrir qué come
@@ -39,20 +61,26 @@ Marcas: **[R]** lo decidió Richi. **[C]** lo propone Claude, falta confirmar.
 - [R] Líquido negro que hay que limpiar. [R] Entran monstruos abisales agresivos.
 - [C] Apagón de un pasillo · criatura que escapa · voz falsa en la radio · puerta que cambia de lugar.
 
-## Clases
-- [R] Cada jugador tiene una clase. Se desbloquean con Robux, anuncios u otras formas.
-- [C] Todas se pueden ganar también jugando, con puntos abisales. Robux solo es un atajo.
-- [C] Bióloga (gratis, escanea más rápido) · Cocinero (menos ingredientes) · Electricista (más batería) ·
-  Médica (levanta más rápido) · Explorador (corre más y ve huellas)
+## Clases (15) [C, a partir del pedido de Richi de tener más]
+Costo en puntos de oscuridad.
+- **Gratis:** Bióloga (escanea más rápido).
+- **Comunes, 150 (3 días):** Cocinero, Electricista, Explorador, Limpiador, Fotógrafo.
+- **Raras, 500 (10 días):** Médica (empieza con un kit), Mecánica, Cuidadora, Traductor, Comerciante (tienda más barata).
+- **Épicas, 1 200 (24 días):** Buzo (entra a zonas inundadas), Domador (2 mascotas).
+- **Legendarias, 2 500 (50 días):** Guardián de la Luz (linterna doble), Hija del Abismo (los seres tardan en verte).
 
 ## Mascotas de criaturas curadas [R]
 Más puntos abisales · curación mayor · menos materiales · dan materiales cada cierto tiempo · tienda más barata.
-- [C] Solo una mascota activa por jugador.
+- [C] Una mascota activa por jugador.
 
 ## Final [R]
-1. Todas las misiones en poco tiempo. 2. Mega oleada con linterna. 3. Jefe final: el ente.
+1. Todas las misiones en poco tiempo. 2. El agente los traiciona. 3. Mega oleada con linterna. 4. El ente.
 
 ## Orden de tamaño [C]
-- Prototipo: 1 piso, 1 especie, 3 misiones, 1 anomalía, linterna y cámara, para 1 jugador.
-- Primera versión pública: 2 pisos, 4 especies, 10 misiones, 2 clases, 3 mascotas, de 1 a 4 jugadores.
+- Prototipo: 1 piso, 1 criatura, 3 misiones, 1 anomalía, 1 jugador.
+- Primera versión pública: 2 pisos, 6 criaturas, 10 misiones, 4 clases, 3 mascotas, 1 a 4 jugadores.
 - Después: el resto, piso por piso.
+
+## Problema abierto: duración
+Con 10 min de día y 2 de noche: 1 día por piso son 7 días (84 min); 2 días por piso son 13 días (156 min);
+3 días por piso son 19 días (228 min). Falta decidir.

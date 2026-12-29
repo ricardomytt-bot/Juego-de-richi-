@@ -27,7 +27,7 @@ Plataforma: **Roblox** (PC y celular). Nombre: **Point Nemo** (así se dice en i
 ## Propuesto por Claude (por confirmar)
 - ADN por partes: foto, muestra de una misión y nota de la hermana.
 - Cada criatura sana ayuda a abrir el siguiente piso.
-- 6 pisos y 12 criaturas, publicados por capítulos: primero los pisos 1 y 2.
+- 6 pisos y 18 criaturas (3 por piso), publicados por capítulos: primero los pisos 1 y 2.
 - Cooperativo opcional de 1 a 4 jugadores.
 - Miedo de atmósfera, sin sangre.
 
