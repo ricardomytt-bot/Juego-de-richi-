@@ -30,3 +30,7 @@ Plataforma: **Roblox** (PC y celular). Nombre: **Point Nemo** (así se dice en i
 - 6 pisos y 12 criaturas, publicados por capítulos: primero los pisos 1 y 2.
 - Cooperativo opcional de 1 a 4 jugadores.
 - Miedo de atmósfera, sin sangre.
+
+## Referencias de Richi
+Mezcla de Subnautica, Hospital de animales y 99 noches. Inspirarse sin copiar.
+La organización será inventada, no la CIA real (nombre pendiente).
