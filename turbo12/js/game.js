@@ -913,11 +913,14 @@ function panel(){
  P_.scrollTop=y;
 }
 
-function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;if(state==='menu'){cam.fov=45;cam.setViewOffset(w,h,0,h*.2,w,h)}else cam.clearViewOffset();cam.updateProjectionMatrix()}
+let GIRA=false;
+function size(){const b_=document.body,W_=innerWidth,H_=innerHeight,up=H_>W_;GIRA=!!cfg.hz&&up;const w=GIRA?H_:W_,h=GIRA?W_:H_;b_.style.setProperty('--gw',w+'px');b_.style.setProperty('--gh',h+'px');b_.classList.toggle('gira',GIRA);b_.classList.toggle('ls',w>h&&h<=560);b_.classList.toggle('pt',w<=h);b_.classList.toggle('ancho',!up);$('giro').textContent=GIRA?'📱 Vertical':'📱 Horizontal';ren.setSize(w,h,false);cam.aspect=w/h;if(state==='menu'){cam.fov=45;cam.setViewOffset(w,h,0,h*.2,w,h)}else cam.clearViewOffset();cam.updateProjectionMatrix()}
 addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));new ResizeObserver(size).observe(document.documentElement);
 /* pantalla completa: Android y iPad la permiten; en iPhone el juego ya llega a los bordes */
-const FULL={ok:!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),is:()=>document.fullscreenElement||document.webkitFullscreenElement,on(){if(!this.ok||this.is())return;const d=document.documentElement;try{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}catch(e){}},off(){try{const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);r&&r.catch&&r.catch(()=>{})}catch(e){}}};
-$('full').hidden=!FULL.ok;$('full').onclick=()=>{if(FULL.is()){FULL.no=true;FULL.off()}else{FULL.no=false;FULL.on()}};
+/* con el modo horizontal el juego ya viene girado: se fija la pantalla para que el teléfono no la gire otra vez */
+const lockO=()=>{try{const o=screen.orientation;if(GIRA&&FULL.is())o.lock('portrait').catch(()=>{});else o.unlock()}catch(e){}};
+const FULL={ok:!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),is:()=>document.fullscreenElement||document.webkitFullscreenElement,on(){if(!this.ok||this.is())return;const d=document.documentElement;try{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});r&&r.then&&r.then(lockO).catch(()=>{})}catch(e){}},off(){try{const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);r&&r.catch&&r.catch(()=>{})}catch(e){}}};
+$('giro').onclick=()=>{cfg.hz=!cfg.hz;save();size();lockO()};$('full').hidden=!FULL.ok;$('full').onclick=()=>{if(FULL.is()){FULL.no=true;FULL.off()}else{FULL.no=false;FULL.on()}};
 $('gear').onclick=()=>{audio();go('set')};
 $('cam').onclick=()=>{CV.set((cfg.cam|0)+1);toast(CAMS[cfg.cam])};
 $('repSkip').onclick=()=>REP.stop();
@@ -928,14 +931,15 @@ $('mute').textContent=cfg.snd?'🔊':'🔇';
 $('mute').onclick=()=>{cfg.snd=cfg.snd?0:1;save();audio();if(master)master.gain.value=cfg.snd?.8:0;$('mute').textContent=cfg.snd?'🔊':'🔇'};
 document.addEventListener('pointerup',audio,{once:true});
 const cv=$('c');
-cv.addEventListener('pointerdown',e=>{if(state==='menu'){drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)}});
-cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.012;pitch=Math.max(.06,Math.min(1.2,pitch+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY]});
+const dragAt=e=>GIRA?[e.clientY,-e.clientX]:[e.clientX,e.clientY];
+cv.addEventListener('pointerdown',e=>{if(state==='menu'){drag=dragAt(e);cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const q_=dragAt(e);yaw+=(q_[0]-drag[0])*.012;pitch=Math.max(.06,Math.min(1.2,pitch+(q_[1]-drag[1])*.005));drag=q_});
 for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,()=>drag=null);
 function hold(id,k){const b=$(id),set=v=>e=>{e.preventDefault();if(v)b.setPointerCapture(e.pointerId);keys[k]=v;b.classList.toggle('on',!!v)};
  b.addEventListener('pointerdown',set(1));for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,set(0))}
 hold('gas','g');hold('brk','b');hold('turbo','t');
 const st=$('steer');let sid=null;
-function steerAt(e){const r=st.getBoundingClientRect(),left=e.clientX<r.left+r.width/2;keys.l=+left;keys.r=+!left;$('izq').classList.toggle('on',left);$('der').classList.toggle('on',!left)}
+function steerAt(e){const r=st.getBoundingClientRect(),left=GIRA?e.clientY<r.top+r.height/2:e.clientX<r.left+r.width/2;keys.l=+left;keys.r=+!left;$('izq').classList.toggle('on',left);$('der').classList.toggle('on',!left)}
 st.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;st.setPointerCapture(sid);steerAt(e)});
 st.addEventListener('pointermove',e=>{if(e.pointerId===sid)steerAt(e)});
 for(const n of['pointerup','pointercancel','lostpointercapture'])st.addEventListener(n,e=>{if(e.pointerId!==sid)return;sid=null;keys.l=keys.r=0;$('izq').classList.remove('on');$('der').classList.remove('on')});
