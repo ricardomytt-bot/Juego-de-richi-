@@ -806,7 +806,7 @@ const PIC=['Costa Azul, junto al mar','Dunas del Sol, en el desierto','Neón Noc
 // arma el circuito detrás de la pantalla de carga; devuelve false si se canceló
 async function start(...a){try{return await start_(...a)}catch(e){console.error(e);LOAD.hide(0);menu('No se pudo cargar la carrera. Inténtalo otra vez.');return false}}
 async function start_(mode,track,laps,extra){
- if(state==='load')return false;const id=++loadN;audio();race={mode,track,laps,...extra};state='load';setSong('r'+track);const ok=()=>id===loadN;
+ if(state==='load')return false;if(matchMedia('(pointer:coarse)').matches&&!FULL.no)FULL.on();const id=++loadN;audio();race={mode,track,laps,...extra};state='load';setSong('r'+track);const ok=()=>id===loadN;
  await LOAD.show(TRACKS[track].name,mode==='quali'?'Clasificación · 1 vuelta':mode==='demo'?'Demostración':laps+' vueltas','t'+track);if(!ok())return false;
  const box_=mode!=='quali'&&mode!=='demo';
  await LOAD.most([CAR.ready,STANDS.preload(),SND.wait&&SND.wait(),box_&&PIT.need()],12000,.05,.45);if(!ok())return false;
@@ -914,7 +914,10 @@ function panel(){
 }
 
 function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;if(state==='menu'){cam.fov=45;cam.setViewOffset(w,h,0,h*.2,w,h)}else cam.clearViewOffset();cam.updateProjectionMatrix()}
-addEventListener('resize',size);
+addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));new ResizeObserver(size).observe(document.documentElement);
+/* pantalla completa: Android y iPad la permiten; en iPhone el juego ya llega a los bordes */
+const FULL={ok:!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),is:()=>document.fullscreenElement||document.webkitFullscreenElement,on(){if(!this.ok||this.is())return;const d=document.documentElement;try{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}catch(e){}},off(){try{const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);r&&r.catch&&r.catch(()=>{})}catch(e){}}};
+$('full').hidden=!FULL.ok;$('full').onclick=()=>{if(FULL.is()){FULL.no=true;FULL.off()}else{FULL.no=false;FULL.on()}};
 $('gear').onclick=()=>{audio();go('set')};
 $('cam').onclick=()=>{CV.set((cfg.cam|0)+1);toast(CAMS[cfg.cam])};
 $('repSkip').onclick=()=>REP.stop();
