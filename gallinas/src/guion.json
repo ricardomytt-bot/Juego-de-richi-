@@ -1,0 +1,18 @@
+[
+{"id":"n1","who":"narrador","v":"animado, contando un chisme","text":"En este pueblo, si te enojas... te conviertes en gallina."},
+{"id":"v1","who":"vecino","v":"furioso, gritando desde su coche","text":"¡Avánzale, que ya está en verde!"},
+{"id":"n2","who":"narrador","v":"divertido, exagerado","text":"Un pleito de tránsito dejó doscientas gallinas manejando."},
+{"id":"m1","who":"mama","v":"muy enojada, regañando, subiendo de tono","text":"¡Te he dicho mil veces que recojas tu cuarto!"},
+{"id":"r1","who":"richi","v":"aliviado, pícaro, contento","text":"¿Entonces ya no hay regaño?"},
+{"id":"n3","who":"narrador","v":"misterioso, con suspenso","text":"La única cura... es reírse."},
+{"id":"r2","who":"richi","v":"animado, contando un chiste ante el público","text":"¿Qué hace una abeja en el gimnasio?"},
+{"id":"r3","who":"richi","v":"rematando un chiste, orgulloso","text":"¡Zumba!"},
+{"id":"t1","who":"risas","v":"","text":"¡Ja, ja, ja, ja!"},
+{"id":"n4","who":"narrador","v":"divertido, con suspenso","text":"Todos volvieron... menos el que no entendió."},
+{"id":"v2","who":"vecino","v":"confundido, con flojera","text":"No entendí."},
+{"id":"r4","who":"richi","v":"paciente, explicando despacio","text":"La abeja zumba. ¡Zumba!"},
+{"id":"v3","who":"vecino","v":"confundido, muy tranquilo","text":"¿Pero cuál abeja?"},
+{"id":"r5","who":"richi","v":"furioso, desesperado, gritando","text":"¡La abeja que zumba!"},
+{"id":"a1","who":"abuela","v":"dulce, cariñosa, contenta","text":"¡Ay, qué gallinita tan gordita!"},
+{"id":"a2","who":"abuela","v":"feliz, saboreándose, pícara","text":"Hoy hay caldo."}
+]

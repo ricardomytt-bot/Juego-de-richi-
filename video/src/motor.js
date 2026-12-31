@@ -14,7 +14,7 @@ export const inq=(a,b,x)=>Math.pow(cl((x-a)/(b-a)),2);
 export const rnd=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 export let R,scene,cam,sun,hemi,out,cx;
 const lib={};
-export async function init(){
+export async function init(extra=[]){
   const c=document.createElement('canvas');
   R=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});
   R.setPixelRatio(1);R.setSize(W,H,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -25,8 +25,7 @@ export async function init(){
   sun=new THREE.DirectionalLight(0xfff0d8,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
   const s=sun.shadow.camera;s.left=-20;s.right=20;s.top=20;s.bottom=-20;s.far=90;sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
   out=document.createElement('canvas');out.width=W;out.height=H;cx=out.getContext('2d');document.body.appendChild(out);
-  const g=await new GLTFLoader().loadAsync('/assets/modelos.glb');
-  for(const o of [...g.scene.children]){o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});lib[o.name]=o}
+  for(const u of['modelos',...extra])for(const o of [...(await new GLTFLoader().loadAsync(`/assets/${u}.glb`)).scene.children]){o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});lib[o.name]=o}
   await document.fonts.load('900 80px Poppins');await document.fonts.load('800 80px Poppins');
 }
 const tint={};
