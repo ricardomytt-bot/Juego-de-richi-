@@ -1,4 +1,4 @@
-# POINT NEMO: controles (borrador de Claude, por confirmar)
+# POINT NEMO: controles (aprobados por Richi)
 
 | Acción | PC | Celular |
 |---|---|---|
@@ -19,3 +19,8 @@
 - En celular, máximo 6 botones a la vez.
 - La tableta no pausa el juego: el tiempo sigue corriendo.
 - [R] Cada jugador elige primera o tercera persona. Al levantar la cámara de fotos siempre se ve en primera.
+
+## Celular en detalle
+- Mitad izquierda: palanca. Mitad derecha: deslizar para mirar.
+- 6 botones fijos a la derecha: saltar, agacharse, linterna, cámara, tableta y objeto.
+- El botón "Usar" solo aparece cerca de algo. Al levantar la cámara, los botones se cambian por uno grande de foto.

@@ -23,5 +23,6 @@
 - `docs/etapa-1/ideas.html`: primeras tres ideas, descartadas como punto de partida salvo que Richi rescate alguna.
 - Idea elegida: **Point Nemo**, juego para **Roblox** (Luau, Roblox Studio): científico que revive criaturas abisales. Ver `docs/etapa-1/concepto.md`.
 - Mecánicas e historia aprobadas en lo general (`docs/etapa-1/mecanicas.md`, `historia.md`).
-- Paso actual: controles (`docs/etapa-1/controles.md`). Después, de una en una: personajes, música, arte y orden de trabajo.
+- Controles aprobados (`docs/etapa-1/controles.md`).
+- Paso actual: personajes y monstruos (`docs/etapa-1/personajes.md`). Después, de una en una: música, arte y orden de trabajo.
 - El juego debe tener personajes y mundo originales, sin copiar marcas conocidas.
