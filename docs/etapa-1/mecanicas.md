@@ -5,9 +5,9 @@ Marcas: **[R]** lo decidió Richi. **[C]** lo propone Claude, falta confirmar.
 ## Partida
 - [R] Multijugador de 1 a 4; el chiste es jugar acompañado, pero se puede solo.
 - [R] Cada día: 3 misiones al azar y 1 anomalía. El día **termina cuando acabas las misiones**; el límite es de 10 minutos. Si no terminan a tiempo, el ente los consume.
-- [R] La partida es infinita. Bajas hasta el abismo y ahí sobrevives lo más que puedas.
-- [R] Día 100: cinemática de victoria. Puedes seguir en la misma partida, cada vez más difícil.
-- [C] Dos récords: menos días en llegar al abismo y más días sobrevividos.
+- [R] Meta: reclutar a los monstruos de todas las zonas (18) y bajar hasta el abismo. Los días son el sistema, no la meta.
+- [R] Al vencer al ente hay cinemática y puedes seguir en modo sin fin, cada vez más difícil.
+- [C] Dos récords: menos días **jugados** para ganar y más días en modo sin fin.
 - [R] Entre días hay noche: tienda y dormir.
 
 ## Pasar de piso [R]
@@ -48,7 +48,7 @@ Marcas: **[R]** lo decidió Richi. **[C]** lo propone Claude, falta confirmar.
 | 5 | 20 % | Combinadas | 4, apagan luces |
 | 6 | 0 % | Todas a la vez | Mega oleada y el ente |
 
-Además, +3 % por día hasta el 100 (llega a casi x4). Después, +10 % acumulado cada día (día 120: unas x27).
+Además, +3 % por cada día que pasa, también los saltados. En modo sin fin, +10 % acumulado por día.
 
 ## Las 30 misiones (6 tipos con 5 variantes) [C]
 **Investigar:** 1 fotografiar una especie nueva · 2 completar su ADN · 3 grabar su sonido · 4 seguir sus huellas · 5 descubrir qué come
@@ -82,6 +82,20 @@ Más puntos abisales · curación mayor · menos materiales · dan materiales ca
 - Primera versión pública: 2 pisos, 6 criaturas, 10 misiones, 4 clases, 3 mascotas, 1 a 4 jugadores.
 - Después: el resto, piso por piso.
 
-## Problema abierto: 100 días es muy largo
-- 3 min de día y 30 s de noche: 350 min (5 h 50 min). 5 min y 1 min: 600 min (10 h). 10 min y 2 min: 1 200 min (20 h).
-- [C] Solución: guardar la partida solo cada 25 días. Richi había dicho que no se guarda nada; falta que decida.
+## Incubadora y distorsionadores del tiempo
+- [R] Con la tableta y materiales de misiones se fabrican objetos que aceleran el paso de los días.
+- [C] Para qué sirven: revivir una criatura tarda días en la incubadora (2 en pisos 1 y 2; 3 en 3 y 4; 4 en 5 y 6).
+- [C] Materiales: cristal abisal (explorar), engranaje (reparar), esencia oscura (limpiar anomalías).
+
+| Objeto [C] | Efecto | Costo |
+|---|---|---|
+| Reloj de arena abisal | Salta 1 día | 2 cristales |
+| Distorsionador | Salta 3 días | 4 cristales, 2 engranajes |
+| Cápsula de tiempo | Una incubadora avanza 2 días sin que pase el tiempo afuera | 4 cristales, 2 engranajes, 3 esencias |
+
+- [C] Riesgo: cada día saltado sube la dificultad y deja 1 anomalía. Los días saltados no dan puntos de oscuridad.
+- [C] Se fabrican desde el piso 3 y se usa máximo 1 por noche.
+
+## Duración y guardado [C]
+- Con 1 incubadora: 54 días. A 6 minutos por día son 5 h 24 min. Saltando 24 días quedan 30 jugados: 3 horas.
+- Guardar al completar cada piso, en vez de cada 25 días. Por confirmar.
