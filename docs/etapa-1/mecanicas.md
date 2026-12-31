@@ -85,7 +85,8 @@ Más puntos abisales · curación mayor · menos materiales · dan materiales ca
 ## Distorsionador del tiempo (multiplicador de días)
 - [R] Al terminar un día, en vez de avanzar 1, avanzas más. Funciona como un multiplicador.
 - [R] Se fabrica con la tableta y materiales que salen de las misiones.
-- [C] Es una máquina del laboratorio que se mejora y dura toda la partida. Cada noche eliges hasta qué multiplicador usar.
+- [C] Es una máquina del laboratorio que se mejora y dura toda la partida.
+- [R] El multiplicador de cada noche lo elige cualquier jugador, sin votación. [C] Vale lo último que se puso antes de dormir.
 - [C] Materiales: cristal abisal (explorar), engranaje (reparar), esencia oscura (limpiar anomalías).
 
 | Nivel [C] | Al dormir avanzas | Costo | Desde |
@@ -99,6 +100,6 @@ Más puntos abisales · curación mayor · menos materiales · dan materiales ca
 - [C] Riesgo: la dificultad sube según el número de día, así que también sube más rápido.
 - [C] Incubadora: revivir tarda 2 días en pisos 1 y 2; 3 en 3 y 4; 4 en 5 y 6. Por confirmar.
 
-## Duración y guardado [C]
+## Duración y guardado
 - Con 1 incubadora son 54 días. A 6 minutos por día jugado: x1 = 5 h 24 min; promedio x2 = 2 h 42 min; promedio x3 = 1 h 48 min.
-- Guardar al completar cada piso, en vez de cada 25 días. Por confirmar.
+- [R] La partida **no se guarda**. Solo quedan los puntos de oscuridad y lo comprado con ellos.

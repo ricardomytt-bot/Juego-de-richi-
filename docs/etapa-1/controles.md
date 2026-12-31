@@ -13,7 +13,9 @@
 | Foto con flash | Clic izquierdo | Botón grande |
 | Tableta | Q | Botón |
 | Usar tu objeto | G | Tocar el objeto |
+| Cambiar de vista | V | Botón en el menú |
 
 - Un solo botón E para casi todo, para que sea fácil.
 - En celular, máximo 6 botones a la vez.
 - La tableta no pausa el juego: el tiempo sigue corriendo.
+- [R] Cada jugador elige primera o tercera persona. Al levantar la cámara de fotos siempre se ve en primera.
