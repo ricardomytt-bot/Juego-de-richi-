@@ -48,7 +48,7 @@ Marcas: **[R]** lo decidió Richi. **[C]** lo propone Claude, falta confirmar.
 | 5 | 20 % | Combinadas | 4, apagan luces |
 | 6 | 0 % | Todas a la vez | Mega oleada y el ente |
 
-Además, +3 % por cada día que pasa, también los saltados. En modo sin fin, +10 % acumulado por día.
+Además, +3 % por cada día que pasa, también los del multiplicador. En modo sin fin, +10 % acumulado por día.
 
 ## Las 30 misiones (6 tipos con 5 variantes) [C]
 **Investigar:** 1 fotografiar una especie nueva · 2 completar su ADN · 3 grabar su sonido · 4 seguir sus huellas · 5 descubrir qué come
@@ -82,20 +82,23 @@ Más puntos abisales · curación mayor · menos materiales · dan materiales ca
 - Primera versión pública: 2 pisos, 6 criaturas, 10 misiones, 4 clases, 3 mascotas, 1 a 4 jugadores.
 - Después: el resto, piso por piso.
 
-## Incubadora y distorsionadores del tiempo
-- [R] Con la tableta y materiales de misiones se fabrican objetos que aceleran el paso de los días.
-- [C] Para qué sirven: revivir una criatura tarda días en la incubadora (2 en pisos 1 y 2; 3 en 3 y 4; 4 en 5 y 6).
+## Distorsionador del tiempo (multiplicador de días)
+- [R] Al terminar un día, en vez de avanzar 1, avanzas más. Funciona como un multiplicador.
+- [R] Se fabrica con la tableta y materiales que salen de las misiones.
+- [C] Es una máquina del laboratorio que se mejora y dura toda la partida. Cada noche eliges hasta qué multiplicador usar.
 - [C] Materiales: cristal abisal (explorar), engranaje (reparar), esencia oscura (limpiar anomalías).
 
-| Objeto [C] | Efecto | Costo |
-|---|---|---|
-| Reloj de arena abisal | Salta 1 día | 2 cristales |
-| Distorsionador | Salta 3 días | 4 cristales, 2 engranajes |
-| Cápsula de tiempo | Una incubadora avanza 2 días sin que pase el tiempo afuera | 4 cristales, 2 engranajes, 3 esencias |
+| Nivel [C] | Al dormir avanzas | Costo | Desde |
+|---|---|---|---|
+| Sin máquina | 1 día | - | Inicio |
+| x2 | 2 días | 4 cristales, 2 engranajes | Piso 2 |
+| x3 | 3 días | 8 cristales, 4 engranajes, 2 esencias | Piso 3 |
+| x5 | 5 días | 15 cristales, 8 engranajes, 5 esencias | Piso 5 |
 
-- [C] Riesgo: cada día saltado sube la dificultad y deja 1 anomalía. Los días saltados no dan puntos de oscuridad.
-- [C] Se fabrican desde el piso 3 y se usa máximo 1 por noche.
+- [C] Ventaja: cada día avanzado da sus 50 puntos de oscuridad (x3 = 150) y la incubadora avanza esos mismos días.
+- [C] Riesgo: la dificultad sube según el número de día, así que también sube más rápido.
+- [C] Incubadora: revivir tarda 2 días en pisos 1 y 2; 3 en 3 y 4; 4 en 5 y 6. Por confirmar.
 
 ## Duración y guardado [C]
-- Con 1 incubadora: 54 días. A 6 minutos por día son 5 h 24 min. Saltando 24 días quedan 30 jugados: 3 horas.
+- Con 1 incubadora son 54 días. A 6 minutos por día jugado: x1 = 5 h 24 min; promedio x2 = 2 h 42 min; promedio x3 = 1 h 48 min.
 - Guardar al completar cada piso, en vez de cada 25 días. Por confirmar.

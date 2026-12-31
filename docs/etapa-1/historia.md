@@ -15,8 +15,8 @@ Marcas: **[R]** lo decidió Richi. **[C]** lo propone Claude, falta confirmar.
 | Piso | Qué descubres | El agente |
 |---|---|---|
 | 1 | La CSA te contrata. "Tu hermana murió en un accidente". Encuentras su tableta | Amable, hace bromas |
-| 2 | Primeras manchas. Ella pidió ayuda y nadie contestó | Amable, evita preguntas |
-| 3 | Alguien borró páginas. Hallas su invento: los distorsionadores del tiempo [C] | Serio |
+| 2 | Primeras manchas. Ella pidió ayuda y nadie contestó. Hallas los planos de su invento: el distorsionador del tiempo [C] | Amable, evita preguntas |
+| 3 | Alguien borró páginas. | Serio |
 | 4 | No murió: bajó sola a frenar al ente | Cortante |
 | 5 | La CSA sabía del ente y siguió mandando gente | Frío, casi no habla |
 | 6, el abismo | Reclutas a las últimas 3 y ves recuerdos de ella | Solo dice precios |
