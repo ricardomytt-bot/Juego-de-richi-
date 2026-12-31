@@ -4,9 +4,10 @@ Marcas: **[R]** lo decidió Richi. **[C]** lo propone Claude, falta confirmar.
 
 ## Partida
 - [R] Multijugador de 1 a 4; el chiste es jugar acompañado, pero se puede solo.
-- [R] Cada día: 10 minutos, 3 misiones al azar y 1 anomalía. Si no terminan a tiempo, el ente los consume.
-- [R] La partida puede ser eterna, pero cada día es más difícil hasta volverse imposible.
-- [R] Meta: llegar al ente en la **menor cantidad de días**. [C] Tabla de récords.
+- [R] Cada día: 3 misiones al azar y 1 anomalía. El día **termina cuando acabas las misiones**; el límite es de 10 minutos. Si no terminan a tiempo, el ente los consume.
+- [R] La partida es infinita. Bajas hasta el abismo y ahí sobrevives lo más que puedas.
+- [R] Día 100: cinemática de victoria. Puedes seguir en la misma partida, cada vez más difícil.
+- [C] Dos récords: menos días en llegar al abismo y más días sobrevividos.
 - [R] Entre días hay noche: tienda y dormir.
 
 ## Pasar de piso [R]
@@ -19,7 +20,7 @@ Marcas: **[R]** lo decidió Richi. **[C]** lo propone Claude, falta confirmar.
 - [R] Dormir recupera 50 % de energía y el cansancio quita 10 % cada día. [C] Ejemplo: 30 + 50 - 10 = 70.
 - [R] Si te atrapan, mueres. El kit de primeros auxilios revive. Se compra en la tienda o lo trae la clase médica.
 - [R] Solo se puede llevar un objeto a la vez. [C] Linterna, cámara y tableta no cuentan.
-- [R] Sin kit en el equipo, puedes revivir pagando Robux. [C] Máximo 1 vez por jugador y partida.
+- [R] Sin kit en el equipo, puedes revivir pagando Robux. Máximo 1 vez por partida.
 - [R] Si mueren todos se pierde: "Las criaturas abisales te capturaron" y cinemática donde eres parte del ente.
 
 ## Dos monedas
@@ -47,7 +48,7 @@ Marcas: **[R]** lo decidió Richi. **[C]** lo propone Claude, falta confirmar.
 | 5 | 20 % | Combinadas | 4, apagan luces |
 | 6 | 0 % | Todas a la vez | Mega oleada y el ente |
 
-Además, +10 % de dificultad cada día (x2,6 a los 10 días; x6,7 a los 20).
+Además, +3 % por día hasta el 100 (llega a casi x4). Después, +10 % acumulado cada día (día 120: unas x27).
 
 ## Las 30 misiones (6 tipos con 5 variantes) [C]
 **Investigar:** 1 fotografiar una especie nueva · 2 completar su ADN · 3 grabar su sonido · 4 seguir sus huellas · 5 descubrir qué come
@@ -64,23 +65,23 @@ Además, +10 % de dificultad cada día (x2,6 a los 10 días; x6,7 a los 20).
 ## Clases (15) [C, a partir del pedido de Richi de tener más]
 Costo en puntos de oscuridad.
 - **Gratis:** Bióloga (escanea más rápido).
-- **Comunes, 150 (3 días):** Cocinero, Electricista, Explorador, Limpiador, Fotógrafo.
-- **Raras, 500 (10 días):** Médica (empieza con un kit), Mecánica, Cuidadora, Traductor, Comerciante (tienda más barata).
-- **Épicas, 1 200 (24 días):** Buzo (entra a zonas inundadas), Domador (2 mascotas).
-- **Legendarias, 2 500 (50 días):** Guardián de la Luz (linterna doble), Hija del Abismo (los seres tardan en verte).
+- **Comunes, 300 (6 días):** Cocinero, Electricista, Explorador, Limpiador, Fotógrafo.
+- **Raras, 1 500 (30 días):** Médica (empieza con un kit), Mecánica, Cuidadora, Traductor, Comerciante (tienda más barata).
+- **Épicas, 4 000 (80 días):** Buzo (entra a zonas inundadas), Domador (2 mascotas).
+- **Legendarias, 10 000 (200 días):** Guardián de la Luz (linterna doble), Hija del Abismo (los seres tardan en verte).
 
 ## Mascotas de criaturas curadas [R]
 Más puntos abisales · curación mayor · menos materiales · dan materiales cada cierto tiempo · tienda más barata.
 - [C] Una mascota activa por jugador.
 
 ## Final [R]
-1. Todas las misiones en poco tiempo. 2. El agente los traiciona. 3. Mega oleada con linterna. 4. El ente.
+1. Todas las misiones en poco tiempo. 2. La noche antes, el agente los traiciona. 3. Mega oleada con linterna. 4. El ente.
 
 ## Orden de tamaño [C]
 - Prototipo: 1 piso, 1 criatura, 3 misiones, 1 anomalía, 1 jugador.
 - Primera versión pública: 2 pisos, 6 criaturas, 10 misiones, 4 clases, 3 mascotas, 1 a 4 jugadores.
 - Después: el resto, piso por piso.
 
-## Problema abierto: duración
-Con 10 min de día y 2 de noche: 1 día por piso son 7 días (84 min); 2 días por piso son 13 días (156 min);
-3 días por piso son 19 días (228 min). Falta decidir.
+## Problema abierto: 100 días es muy largo
+- 3 min de día y 30 s de noche: 350 min (5 h 50 min). 5 min y 1 min: 600 min (10 h). 10 min y 2 min: 1 200 min (20 h).
+- [C] Solución: guardar la partida solo cada 25 días. Richi había dicho que no se guarda nada; falta que decida.
