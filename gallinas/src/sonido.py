@@ -3,7 +3,7 @@
 import os
 __file__=os.path.abspath(__file__); src=open(os.path.join(os.path.dirname(__file__),'../../video/src/sonido.py')).read()
 Ia=src.index('# separación antes de cada línea'); Ib=src.index('t=0;E=[]'); Ic=src.index('# --- efectos ---'); Id=src.index('# --- música'); Ie=src.index('tema(0,E[1]-.02)'); If=src.index('for l in L: put(vo'); Ig=src.index('# reverberación corta'); Ih=src.index('e=np.convolve((np.abs(vo)>.02)')
-exec(src[:Ia])
+exec(src[:Ia].replace("get(l['who'],1.0)","get(l['who'],1.13)")) # voces 13 % más rápidas, mismo tono
 gap=dict(n1=('#',0,.2),s1=('#',.55,.15),s2=.1,b1=('#',1.25,.2),r1=.15,b2=.95,n2=.75,n3=.3,n4=('#',1.0,.35),s3=.35,d1=.2,s4=1.5,n5=('#',.35,.2),m1=.12,j1=('#',.9,.25),m2=.35,a1=.95,r2=.95,j2=('#',.75,.15),r3=.3,r4=.25,j3=('#',.75,.2),r5=.3,j4=.25,r6=.9,n6=1.15,d2=1.35)
 exec(src[Ib:Ic].replace("t+=1.25;E.append","t+=1.9;E.append"))
 def voc(f0,f1,d,fm=(950,1900,3100)): # cacareo: tren de pulsos con formantes
@@ -35,7 +35,7 @@ K1=en('r1')+.02;patada(K1);cristal(K1+.55);X2=en('b2')+.05;poof(X2);cacareo(X2+.
 # 4 Don Roco
 gallo(E[3]-.05+.1,.8,.72);R1=en('d1')+.1
 for i in range(15): pic(R1+i*.1,1)
-cacareo(R1+.25,.7,1.1,2);[pic(st('s4')+i*.16,.3) for i in range(int((E[4]-st('s4'))/.16))]
+cacareo(R1+.25,.7,1.1,2);[pic(st('s4')+i*.16,.1) for i in range(int((E[4]-st('s4'))/.16))]
 # 5 tacos
 for i in range(int((E[5]-E[4])/.11)): put(fx,bp(no(.1),4000)*np.hanning(SR//10)*.03,E[4]+i*.11)
 put(fx,golpe(60,.5),st('m1')-.06,1);put(fx,frenazo(.35),st('m1')-.3,.5)
