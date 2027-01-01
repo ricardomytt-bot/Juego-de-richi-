@@ -1,29 +1,164 @@
 [
-{"id":"n1","who":"richi","v":"animado, contando un chisme","text":"En este pueblo, si te enojas... te conviertes en gallina."},
-{"id":"s1","who":"mama","v":"peleando, indignada","text":"¡Yo vi el bolillo primero!"},
-{"id":"s2","who":"abuela","v":"peleando, furiosa","text":"¡Pues yo lo olí primero!"},
-{"id":"b1","who":"beto","v":"gritando emocionado en la cancha","text":"¡Pásala! ¡Pásala!"},
-{"id":"r1","who":"richi","v":"presumido, gritando en la cancha","text":"¡Yo la meto!"},
-{"id":"b2","who":"beto","v":"furioso, reclamando a gritos","text":"¡Que me la pasaras!"},
-{"id":"n2","who":"richi","v":"contando un chisme, divertido","text":"A mi amigo Beto no se la pasé... y se volvió gallina."},
-{"id":"n3","who":"richi","v":"pícaro, confesando","text":"Ya de gallina... tampoco se la pasé."},
-{"id":"n4","who":"richi","v":"contando un chisme, misterioso","text":"Don Roco lleva enojado desde mil novecientos ochenta y siete."},
-{"id":"s3","who":"mama","v":"amable, alegre, saludando","text":"¡Buenos días, Don Roco!"},
-{"id":"d1","who":"roco","v":"gruñón, muy enojado, ronco","text":"¿Qué tienen de buenos?"},
-{"id":"s4","who":"abuela","v":"resignada, chismosa","text":"Yo ya hasta vendí mi despertador."},
-{"id":"n5","who":"richi","v":"orgulloso, tranquilo","text":"Yo nunca me he enojado. Ni cuando mi mamá dice:"},
-{"id":"m1","who":"mama","v":"seca, cortante, regañona","text":"En la casa hay comida."},
-{"id":"j1","who":"juez","v":"presentador de concurso, emocionado, gritando","text":"¡El que no se enoje, gana un millón de dólares!"},
-{"id":"m2","who":"mama","v":"despreocupada, como si nada","text":"Te desconecté el juego para cargar mi celular."},
-{"id":"a1","who":"abuela","v":"metiche, pícara, cariñosa","text":"¿Y la novia, mijo?"},
-{"id":"r2","who":"richi","v":"aguantándose el coraje, tenso, entre dientes","text":"Todo... bien."},
-{"id":"j2","who":"juez","v":"presentador eufórico, gritando","text":"¡Ganaste!"},
-{"id":"r3","who":"richi","v":"eufórico, feliz, gritando","text":"¡Le voy a comprar una casa a mi mamá!"},
-{"id":"r4","who":"richi","v":"pícaro, en voz baja","text":"Y otra para mí... bien lejos."},
-{"id":"j3","who":"juez","v":"burlón, riéndose","text":"Es broma. ¡Saluda a la cámara!"},
-{"id":"r5","who":"richi","v":"confundido, triste","text":"¿Y mi millón?"},
-{"id":"j4","who":"juez","v":"burlón, con suspenso","text":"Te ganaste... un aplauso."},
-{"id":"r6","who":"richi","v":"temblando de coraje, aguantándose, cada vez más fuerte","text":"No estoy enojado... ¡No estoy enojado!"},
-{"id":"n6","who":"richi","v":"apenado, divertido","text":"Y empecé a picotear a todos."},
-{"id":"d2","who":"roco","v":"satisfecho, orgulloso, ronco","text":"Bienvenido, mijo. Mañana empezamos a las seis."}
+{
+"id": "n1",
+"who": "richi",
+"v": "animado, contando un chisme",
+"text": "En este pueblo, si te enojas... te conviertes en gallina."
+},
+{
+"id": "s1",
+"who": "mama",
+"v": "peleando, indignada",
+"text": "¡Yo vi el bolillo primero!"
+},
+{
+"id": "s2",
+"who": "abuela",
+"v": "peleando, furiosa",
+"text": "¡Pero yo olí el bolillo primero!"
+},
+{
+"id": "b1",
+"who": "beto",
+"v": "gritando emocionado en la cancha",
+"text": "¡Pásala! ¡Pásala!"
+},
+{
+"id": "r1",
+"who": "richi",
+"v": "presumido, gritando en la cancha",
+"text": "¡Yo la meto!"
+},
+{
+"id": "b2",
+"who": "beto",
+"v": "enojado, reclamando claro",
+"text": "¡Te dije que me la pasaras!"
+},
+{
+"id": "n2",
+"who": "richi",
+"v": "contando un chisme, divertido",
+"text": "A mi amigo Beto no se la pasé... y se volvió gallina."
+},
+{
+"id": "n3",
+"who": "richi",
+"v": "pícaro, hablando claro",
+"text": "Ya de gallina... tampoco se la pasé."
+},
+{
+"id": "n4",
+"who": "richi",
+"v": "contando un chisme, misterioso",
+"text": "Don Roco lleva enojado desde mil novecientos ochenta y siete."
+},
+{
+"id": "s3",
+"who": "mama",
+"v": "amable, alegre, saludando",
+"text": "¡Buenos días, Don Roco!"
+},
+{
+"id": "d1",
+"who": "roco",
+"v": "voz grave y ronca, seco, de mal humor, sin gritar",
+"text": "¿Y qué tienen de buenos?"
+},
+{
+"id": "s4",
+"who": "abuela",
+"v": "resignada, chismosa",
+"text": "Yo ya hasta vendí mi despertador."
+},
+{
+"id": "n5",
+"who": "richi",
+"v": "orgulloso, tranquilo",
+"text": "Yo nunca me he enojado. Ni cuando mi mamá dice:"
+},
+{
+"id": "m1",
+"who": "mama",
+"v": "seca, cortante, regañona",
+"text": "En la casa hay comida."
+},
+{
+"id": "j1",
+"who": "juez",
+"v": "presentador de concurso, emocionado, gritando",
+"text": "¡El que no se enoje, gana un millón de dólares!"
+},
+{
+"id": "m2",
+"who": "mama",
+"v": "despreocupada, como si nada",
+"text": "Te desconecté el juego para cargar mi celular."
+},
+{
+"id": "a1",
+"who": "abuela",
+"v": "metiche, pícara, cariñosa",
+"text": "¿Y la novia, mijo?"
+},
+{
+"id": "r2",
+"who": "richi",
+"v": "aguantándose el coraje, tenso, entre dientes",
+"text": "Todo... bien."
+},
+{
+"id": "j2",
+"who": "juez",
+"v": "presentador eufórico, gritando",
+"text": "¡Ganaste!"
+},
+{
+"id": "r3",
+"who": "richi",
+"v": "eufórico, feliz, gritando",
+"text": "¡Le voy a comprar una casa a mi mamá!"
+},
+{
+"id": "r4",
+"who": "richi",
+"v": "pícaro, en voz baja",
+"text": "Y otra para mí... bien lejos."
+},
+{
+"id": "j3",
+"who": "juez",
+"v": "burlón, riéndose",
+"text": "Es broma. ¡Saluda a la cámara!"
+},
+{
+"id": "r5",
+"who": "richi",
+"v": "triste, confundido, despacio",
+"text": "¿Y mi millón de dólares?"
+},
+{
+"id": "j4",
+"who": "juez",
+"v": "burlón, con suspenso",
+"text": "Te ganaste... un aplauso."
+},
+{
+"id": "r6",
+"who": "richi",
+"v": "temblando de coraje, aguantándose, cada vez más fuerte",
+"text": "No estoy enojado... ¡No estoy enojado!"
+},
+{
+"id": "n6",
+"who": "richi",
+"v": "apenado, divertido",
+"text": "Y empecé a picotear a todos."
+},
+{
+"id": "d2",
+"who": "roco",
+"v": "voz grave y ronca, tranquilo, satisfecho, sin gritar",
+"text": "Bienvenido, mijo. Mañana empezamos a las seis."
+}
 ]
