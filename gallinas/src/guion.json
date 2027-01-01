@@ -2,7 +2,7 @@
 {
 "id": "n1",
 "who": "richi",
-"v": "animado, contando un chisme",
+"v": "voz grave, relajado, contando un chisme",
 "text": "En este pueblo, si te enojas... te conviertes en gallina."
 },
 {
@@ -26,7 +26,7 @@
 {
 "id": "r1",
 "who": "richi",
-"v": "presumido, gritando en la cancha",
+"v": "voz grave, presumido, seguro de sí mismo",
 "text": "¡Yo la meto!"
 },
 {
@@ -38,19 +38,19 @@
 {
 "id": "n2",
 "who": "richi",
-"v": "contando un chisme, divertido",
+"v": "voz grave, divertido, contando un chisme",
 "text": "A mi amigo Beto no se la pasé... y se volvió gallina."
 },
 {
 "id": "n3",
 "who": "richi",
-"v": "pícaro, hablando claro",
+"v": "voz grave, pícaro, confesando",
 "text": "Ya de gallina... tampoco se la pasé."
 },
 {
 "id": "n4",
 "who": "richi",
-"v": "contando un chisme, misterioso",
+"v": "voz grave, misterioso, contando un chisme",
 "text": "Don Roco lleva enojado desde mil novecientos ochenta y siete."
 },
 {
@@ -74,7 +74,7 @@
 {
 "id": "n5",
 "who": "richi",
-"v": "orgulloso, tranquilo",
+"v": "voz grave, tranquilo, orgulloso",
 "text": "Yo nunca me he enojado. Ni cuando mi mamá dice:"
 },
 {
@@ -104,7 +104,7 @@
 {
 "id": "r2",
 "who": "richi",
-"v": "aguantándose el coraje, tenso, entre dientes",
+"v": "voz grave, tenso, entre dientes, aguantándose",
 "text": "Todo... bien."
 },
 {
@@ -116,13 +116,13 @@
 {
 "id": "r3",
 "who": "richi",
-"v": "eufórico, feliz, gritando",
+"v": "voz grave, muy contento, emocionado",
 "text": "¡Le voy a comprar una casa a mi mamá!"
 },
 {
 "id": "r4",
 "who": "richi",
-"v": "pícaro, en voz baja",
+"v": "voz grave, pícaro, en voz baja",
 "text": "Y otra para mí... bien lejos."
 },
 {
@@ -134,7 +134,7 @@
 {
 "id": "r5",
 "who": "richi",
-"v": "triste, confundido, despacio",
+"v": "voz grave, confundido, desilusionado",
 "text": "¿Y mi millón de dólares?"
 },
 {
@@ -146,13 +146,13 @@
 {
 "id": "r6",
 "who": "richi",
-"v": "temblando de coraje, aguantándose, cada vez más fuerte",
+"v": "voz grave, entre dientes, aguantándose el coraje",
 "text": "No estoy enojado... ¡No estoy enojado!"
 },
 {
 "id": "n6",
 "who": "richi",
-"v": "apenado, divertido",
+"v": "voz grave, apenado, divertido",
 "text": "Y empecé a picotear a todos."
 },
 {
