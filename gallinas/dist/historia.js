@@ -729,8 +729,8 @@ function clamp(value, min, max) {
 function euclideanModulo(n, m) {
   return (n % m + m) % m;
 }
-function mapLinear(x, a1, a2, b1, b2) {
-  return b1 + (x - a1) * (b2 - b1) / (a2 - a1);
+function mapLinear(x, a1, a22, b1, b22) {
+  return b1 + (x - a1) * (b22 - b1) / (a22 - a1);
 }
 function inverseLerp(x, y, value) {
   if (x !== y) {
@@ -1634,9 +1634,9 @@ var Vector2 = class _Vector2 {
    * @param {number} alpha - The interpolation factor, typically in the closed interval `[0, 1]`.
    * @return {Vector2} A reference to this vector.
    */
-  lerpVectors(v1, v22, alpha) {
-    this.x = v1.x + (v22.x - v1.x) * alpha;
-    this.y = v1.y + (v22.y - v1.y) * alpha;
+  lerpVectors(v1, v2, alpha) {
+    this.x = v1.x + (v2.x - v1.x) * alpha;
+    this.y = v1.y + (v2.y - v1.y) * alpha;
     return this;
   }
   /**
@@ -2945,10 +2945,10 @@ var Vector3 = class _Vector3 {
    * @param {number} alpha - The interpolation factor, typically in the closed interval `[0, 1]`.
    * @return {Vector3} A reference to this vector.
    */
-  lerpVectors(v1, v22, alpha) {
-    this.x = v1.x + (v22.x - v1.x) * alpha;
-    this.y = v1.y + (v22.y - v1.y) * alpha;
-    this.z = v1.z + (v22.z - v1.z) * alpha;
+  lerpVectors(v1, v2, alpha) {
+    this.x = v1.x + (v2.x - v1.x) * alpha;
+    this.y = v1.y + (v2.y - v1.y) * alpha;
+    this.z = v1.z + (v2.z - v1.z) * alpha;
     return this;
   }
   /**
@@ -5064,11 +5064,11 @@ var Vector4 = class _Vector4 {
    * @param {number} alpha - The interpolation factor, typically in the closed interval `[0, 1]`.
    * @return {Vector4} A reference to this vector.
    */
-  lerpVectors(v1, v22, alpha) {
-    this.x = v1.x + (v22.x - v1.x) * alpha;
-    this.y = v1.y + (v22.y - v1.y) * alpha;
-    this.z = v1.z + (v22.z - v1.z) * alpha;
-    this.w = v1.w + (v22.w - v1.w) * alpha;
+  lerpVectors(v1, v2, alpha) {
+    this.x = v1.x + (v2.x - v1.x) * alpha;
+    this.y = v1.y + (v2.y - v1.y) * alpha;
+    this.z = v1.z + (v2.z - v1.z) * alpha;
+    this.w = v1.w + (v2.w - v1.w) * alpha;
     return this;
   }
   /**
@@ -5979,13 +5979,13 @@ var _center = /* @__PURE__ */ new Vector3();
 var _extents = /* @__PURE__ */ new Vector3();
 var _triangleNormal = /* @__PURE__ */ new Vector3();
 var _testAxis = /* @__PURE__ */ new Vector3();
-function satForAxes(axes, v0, v1, v22, extents) {
+function satForAxes(axes, v0, v1, v2, extents) {
   for (let i = 0, j = axes.length - 3; i <= j; i += 3) {
     _testAxis.fromArray(axes, i);
     const r = extents.x * Math.abs(_testAxis.x) + extents.y * Math.abs(_testAxis.y) + extents.z * Math.abs(_testAxis.z);
     const p0 = v0.dot(_testAxis);
     const p1 = v1.dot(_testAxis);
-    const p2 = v22.dot(_testAxis);
+    const p2 = v2.dot(_testAxis);
     if (Math.max(-Math.max(p0, p1, p2), Math.min(p0, p1, p2)) > r) {
       return false;
     }
@@ -9130,7 +9130,7 @@ var Triangle = class _Triangle {
    * @param {Vector3} target - The target vector that is used to store the method's result.
    * @return {?Vector3} The interpolated value.
    */
-  static getInterpolation(point, p1, p2, p3, v1, v22, v3, target) {
+  static getInterpolation(point, p1, p2, p3, v1, v2, v3, target) {
     if (this.getBarycoord(point, p1, p2, p3, _v3$2) === null) {
       target.x = 0;
       target.y = 0;
@@ -9140,7 +9140,7 @@ var Triangle = class _Triangle {
     }
     target.setScalar(0);
     target.addScaledVector(v1, _v3$2.x);
-    target.addScaledVector(v22, _v3$2.y);
+    target.addScaledVector(v2, _v3$2.y);
     target.addScaledVector(v3, _v3$2.z);
     return target;
   }
@@ -9305,8 +9305,8 @@ var Triangle = class _Triangle {
    * @param {Vector3} target - The target vector that is used to store the method's result.
    * @return {?Vector3} The interpolated value.
    */
-  getInterpolation(point, v1, v22, v3, target) {
-    return _Triangle.getInterpolation(point, this.a, this.b, this.c, v1, v22, v3, target);
+  getInterpolation(point, v1, v2, v3, target) {
+    return _Triangle.getInterpolation(point, this.a, this.b, this.c, v1, v2, v3, target);
   }
   /**
    * Returns `true` if the given point, when projected onto the plane of the
@@ -11858,7 +11858,7 @@ var BufferGeometry = class _BufferGeometry extends EventDispatcher {
       }
       const pA = new Vector3(), pB = new Vector3(), pC = new Vector3();
       const nA = new Vector3(), nB = new Vector3(), nC = new Vector3();
-      const cb = new Vector3(), ab2 = new Vector3();
+      const cb = new Vector3(), ab = new Vector3();
       if (index) {
         for (let i = 0, il = index.count; i < il; i += 3) {
           const vA = index.getX(i + 0);
@@ -11868,8 +11868,8 @@ var BufferGeometry = class _BufferGeometry extends EventDispatcher {
           pB.fromBufferAttribute(positionAttribute, vB);
           pC.fromBufferAttribute(positionAttribute, vC);
           cb.subVectors(pC, pB);
-          ab2.subVectors(pA, pB);
-          cb.cross(ab2);
+          ab.subVectors(pA, pB);
+          cb.cross(ab);
           nA.fromBufferAttribute(normalAttribute, vA);
           nB.fromBufferAttribute(normalAttribute, vB);
           nC.fromBufferAttribute(normalAttribute, vC);
@@ -11886,8 +11886,8 @@ var BufferGeometry = class _BufferGeometry extends EventDispatcher {
           pB.fromBufferAttribute(positionAttribute, i + 1);
           pC.fromBufferAttribute(positionAttribute, i + 2);
           cb.subVectors(pC, pB);
-          ab2.subVectors(pA, pB);
-          cb.cross(ab2);
+          ab.subVectors(pA, pB);
+          cb.cross(ab);
           normalAttribute.setXYZ(i + 0, cb.x, cb.y, cb.z);
           normalAttribute.setXYZ(i + 1, cb.x, cb.y, cb.z);
           normalAttribute.setXYZ(i + 2, cb.x, cb.y, cb.z);
@@ -18641,13 +18641,13 @@ var CubicBezierCurve = class extends Curve {
    * @param {Vector2} [v2] - The second control point.
    * @param {Vector2} [v3] - The end point.
    */
-  constructor(v0 = new Vector2(), v1 = new Vector2(), v22 = new Vector2(), v3 = new Vector2()) {
+  constructor(v0 = new Vector2(), v1 = new Vector2(), v2 = new Vector2(), v3 = new Vector2()) {
     super();
     this.isCubicBezierCurve = true;
     this.type = "CubicBezierCurve";
     this.v0 = v0;
     this.v1 = v1;
-    this.v2 = v22;
+    this.v2 = v2;
     this.v3 = v3;
   }
   /**
@@ -18659,10 +18659,10 @@ var CubicBezierCurve = class extends Curve {
    */
   getPoint(t, optionalTarget = new Vector2()) {
     const point = optionalTarget;
-    const v0 = this.v0, v1 = this.v1, v22 = this.v2, v3 = this.v3;
+    const v0 = this.v0, v1 = this.v1, v2 = this.v2, v3 = this.v3;
     point.set(
-      CubicBezier(t, v0.x, v1.x, v22.x, v3.x),
-      CubicBezier(t, v0.y, v1.y, v22.y, v3.y)
+      CubicBezier(t, v0.x, v1.x, v2.x, v3.x),
+      CubicBezier(t, v0.y, v1.y, v2.y, v3.y)
     );
     return point;
   }
@@ -18700,13 +18700,13 @@ var CubicBezierCurve3 = class extends Curve {
    * @param {Vector3} [v2] - The second control point.
    * @param {Vector3} [v3] - The end point.
    */
-  constructor(v0 = new Vector3(), v1 = new Vector3(), v22 = new Vector3(), v3 = new Vector3()) {
+  constructor(v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3(), v3 = new Vector3()) {
     super();
     this.isCubicBezierCurve3 = true;
     this.type = "CubicBezierCurve3";
     this.v0 = v0;
     this.v1 = v1;
-    this.v2 = v22;
+    this.v2 = v2;
     this.v3 = v3;
   }
   /**
@@ -18718,11 +18718,11 @@ var CubicBezierCurve3 = class extends Curve {
    */
   getPoint(t, optionalTarget = new Vector3()) {
     const point = optionalTarget;
-    const v0 = this.v0, v1 = this.v1, v22 = this.v2, v3 = this.v3;
+    const v0 = this.v0, v1 = this.v1, v2 = this.v2, v3 = this.v3;
     point.set(
-      CubicBezier(t, v0.x, v1.x, v22.x, v3.x),
-      CubicBezier(t, v0.y, v1.y, v22.y, v3.y),
-      CubicBezier(t, v0.z, v1.z, v22.z, v3.z)
+      CubicBezier(t, v0.x, v1.x, v2.x, v3.x),
+      CubicBezier(t, v0.y, v1.y, v2.y, v3.y),
+      CubicBezier(t, v0.z, v1.z, v2.z, v3.z)
     );
     return point;
   }
@@ -18758,12 +18758,12 @@ var LineCurve = class extends Curve {
    * @param {Vector2} [v1] - The start point.
    * @param {Vector2} [v2] - The end point.
    */
-  constructor(v1 = new Vector2(), v22 = new Vector2()) {
+  constructor(v1 = new Vector2(), v2 = new Vector2()) {
     super();
     this.isLineCurve = true;
     this.type = "LineCurve";
     this.v1 = v1;
-    this.v2 = v22;
+    this.v2 = v2;
   }
   /**
    * Returns a point on the line.
@@ -18818,12 +18818,12 @@ var LineCurve3 = class extends Curve {
    * @param {Vector3} [v1] - The start point.
    * @param {Vector3} [v2] - The end point.
    */
-  constructor(v1 = new Vector3(), v22 = new Vector3()) {
+  constructor(v1 = new Vector3(), v2 = new Vector3()) {
     super();
     this.isLineCurve3 = true;
     this.type = "LineCurve3";
     this.v1 = v1;
-    this.v2 = v22;
+    this.v2 = v2;
   }
   /**
    * Returns a point on the line.
@@ -18879,13 +18879,13 @@ var QuadraticBezierCurve = class extends Curve {
    * @param {Vector2} [v1] - The control point.
    * @param {Vector2} [v2] - The end point.
    */
-  constructor(v0 = new Vector2(), v1 = new Vector2(), v22 = new Vector2()) {
+  constructor(v0 = new Vector2(), v1 = new Vector2(), v2 = new Vector2()) {
     super();
     this.isQuadraticBezierCurve = true;
     this.type = "QuadraticBezierCurve";
     this.v0 = v0;
     this.v1 = v1;
-    this.v2 = v22;
+    this.v2 = v2;
   }
   /**
    * Returns a point on the curve.
@@ -18896,10 +18896,10 @@ var QuadraticBezierCurve = class extends Curve {
    */
   getPoint(t, optionalTarget = new Vector2()) {
     const point = optionalTarget;
-    const v0 = this.v0, v1 = this.v1, v22 = this.v2;
+    const v0 = this.v0, v1 = this.v1, v2 = this.v2;
     point.set(
-      QuadraticBezier(t, v0.x, v1.x, v22.x),
-      QuadraticBezier(t, v0.y, v1.y, v22.y)
+      QuadraticBezier(t, v0.x, v1.x, v2.x),
+      QuadraticBezier(t, v0.y, v1.y, v2.y)
     );
     return point;
   }
@@ -18933,13 +18933,13 @@ var QuadraticBezierCurve3 = class extends Curve {
    * @param {Vector3} [v1] - The control point.
    * @param {Vector3} [v2] - The end point.
    */
-  constructor(v0 = new Vector3(), v1 = new Vector3(), v22 = new Vector3()) {
+  constructor(v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3()) {
     super();
     this.isQuadraticBezierCurve3 = true;
     this.type = "QuadraticBezierCurve3";
     this.v0 = v0;
     this.v1 = v1;
-    this.v2 = v22;
+    this.v2 = v2;
   }
   /**
    * Returns a point on the curve.
@@ -18950,11 +18950,11 @@ var QuadraticBezierCurve3 = class extends Curve {
    */
   getPoint(t, optionalTarget = new Vector3()) {
     const point = optionalTarget;
-    const v0 = this.v0, v1 = this.v1, v22 = this.v2;
+    const v0 = this.v0, v1 = this.v1, v2 = this.v2;
     point.set(
-      QuadraticBezier(t, v0.x, v1.x, v22.x),
-      QuadraticBezier(t, v0.y, v1.y, v22.y),
-      QuadraticBezier(t, v0.z, v1.z, v22.z)
+      QuadraticBezier(t, v0.x, v1.x, v2.x),
+      QuadraticBezier(t, v0.y, v1.y, v2.y),
+      QuadraticBezier(t, v0.z, v1.z, v2.z)
     );
     return point;
   }
@@ -19843,16 +19843,16 @@ function middleInside(a, b) {
   return inside;
 }
 function splitPolygon(a, b) {
-  const a2 = createNode(a.i, a.x, a.y), b2 = createNode(b.i, b.x, b.y), an = a.next, bp = b.prev;
+  const a22 = createNode(a.i, a.x, a.y), b22 = createNode(b.i, b.x, b.y), an = a.next, bp = b.prev;
   a.next = b;
   b.prev = a;
-  a2.next = an;
-  an.prev = a2;
-  b2.next = a2;
-  a2.prev = b2;
-  bp.next = b2;
-  b2.prev = bp;
-  return b2;
+  a22.next = an;
+  an.prev = a22;
+  b22.next = a22;
+  a22.prev = b22;
+  bp.next = b22;
+  b22.prev = bp;
+  return b22;
 }
 function insertNode(i, x, y, last) {
   const p = createNode(i, x, y);
@@ -23956,7 +23956,7 @@ var FileLoader = class extends Loader {
             const exec = re.exec(mimeType);
             const label = exec && exec[1] ? exec[1].toLowerCase() : void 0;
             const decoder = new TextDecoder(label);
-            return response.arrayBuffer().then((ab2) => decoder.decode(ab2));
+            return response.arrayBuffer().then((ab) => decoder.decode(ab));
           }
       }
     }).then((data) => {
@@ -25675,9 +25675,9 @@ var BufferGeometryLoader = class extends Loader {
       if (arrayBufferMap[uuid] !== void 0) return arrayBufferMap[uuid];
       const arrayBuffers = json2.arrayBuffers;
       const arrayBuffer = arrayBuffers[uuid];
-      const ab2 = new Uint32Array(arrayBuffer).buffer;
-      arrayBufferMap[uuid] = ab2;
-      return ab2;
+      const ab = new Uint32Array(arrayBuffer).buffer;
+      arrayBufferMap[uuid] = ab;
+      return ab;
     }
     const geometry = json.isInstancedBufferGeometry ? new InstancedBufferGeometry() : new BufferGeometry();
     const index = json.data.index;
@@ -45057,17 +45057,17 @@ var P = class {
     this.fm = new Mesh(fg, new MeshStandardMaterial({ transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
     this.fm.receiveShadow = true;
     this.hi.add(this.fm);
-    const arm = (s4) => {
+    const arm = (s6) => {
       const a = G(M("brazo", pc), M("mano", pc));
-      a.position.set(1.5 * s4, 0.6, 0);
+      a.position.set(1.5 * s6, 0.6, 0);
       this.t.add(a);
       return a;
     };
     this.ai = arm(1);
     this.ad = arm(-1);
-    const leg = (s4) => {
+    const leg = (s6) => {
       const a = G(M("pierna", { ...pc, ropa_base: pant }), M("zapato", pc));
-      a.position.set(0.5 * s4, 2, 0);
+      a.position.set(0.5 * s6, 2, 0);
       this.b.add(a);
       return a;
     };
@@ -45344,18 +45344,18 @@ var Gal = class {
       this.hi.add(o);
     }
     for (const n of torso) this.cu.add(M(n));
-    const al = (s4) => {
+    const al = (s6) => {
       const a = G(M("g_ala", c));
-      if (s4 < 0) a.children[0].scale.x = -1;
-      a.position.set(s4 * 1.02, 1.45, 0.1);
+      if (s6 < 0) a.children[0].scale.x = -1;
+      a.position.set(s6 * 1.02, 1.45, 0.1);
       this.cu.add(a);
       return a;
     };
     this.ai = al(1);
     this.ad = al(-1);
-    const pt = (s4) => {
+    const pt = (s6) => {
       const a = M("g_pata");
-      a.position.set(s4 * 0.45, 0.8, 0);
+      a.position.set(s6 * 0.45, 0.8, 0);
       this.b.add(a);
       return a;
     };
@@ -45437,7 +45437,7 @@ var Gal = class {
 };
 
 // src/tiempos.json
-var tiempos_default = { lineas: [{ id: "n1", who: "narrador", s: 0.2, d: 3.754, env: [0.82, 0.97, 0.91, 0.65, 0.35, 0.24, 0.44, 0.82, 1, 0.92, 0.65, 0.34, 0.22, 0.45, 0.79, 0.97, 0.91, 0.54, 0.29, 0.27, 0.54, 0.86, 0.96, 0.88, 0.6, 0.27, 0.35, 0.7, 0.92, 0.97, 0.79, 0.48, 0.26, 0.32, 0.66, 0.97, 0.99, 0.65, 0.37, 0.24, 0.41, 0.75, 0.96, 0.94, 0.68, 0.41, 0.24, 0.39, 0.83, 0.95, 0.86, 0.62, 0.34, 0.25, 0.47, 0.8, 0.98, 0.88, 0.56, 0.28, 0.28, 0.56, 0.86, 0.93, 0.78, 0.47, 0.24, 0.32, 0.68, 0.91, 0.9, 0.72, 0.42, 0.23, 0.38, 0.73, 0.95, 0.86, 0.66, 0.32, 0.25, 0.5, 0.85, 0.98, 0.88, 0.65, 0.33, 0.31, 0.68, 0.93, 0.96, 0.8, 0.49, 0.26, 0.31, 0.66, 0.9, 0.98, 0.79, 0.52, 0.26, 0.36, 0.75, 0.96, 0.96, 0.75, 0.44, 0.24, 0.34, 0.72, 0.97, 0.94, 0.48], palabras: [{ p: "En", t: 0.2 }, { p: "este", t: 0.399 }, { p: "pueblo,", t: 0.708 }, { p: "si", t: 1.293 }, { p: "te", t: 1.492 }, { p: "enojas...", t: 1.691 }, { p: "te", t: 2.276 }, { p: "conviertes", t: 2.475 }, { p: "en", t: 3.115 }, { p: "gallina.", t: 3.314 }] }, { id: "v1", who: "vecino", s: 5.004, d: 2.334, env: [0.82, 0.94, 0.92, 0.64, 0.35, 0.25, 0.46, 0.8, 0.95, 0.93, 0.67, 0.33, 0.24, 0.43, 0.8, 0.98, 0.93, 0.7, 0.39, 0.23, 0.42, 0.75, 0.95, 0.92, 0.7, 0.39, 0.23, 0.4, 0.73, 0.95, 0.94, 0.71, 0.41, 0.23, 0.35, 0.72, 0.92, 0.9, 0.76, 0.47, 0.24, 0.35, 0.69, 0.94, 0.95, 0.76, 0.46, 0.23, 0.33, 0.68, 0.96, 0.93, 0.79, 0.47, 0.25, 0.32, 0.66, 0.91, 0.99, 0.79, 0.5, 0.26, 0.32, 0.62, 0.9, 1, 0.82, 0.5, 0.28, 0.21, 0.01], palabras: [{ p: "\xA1Av\xE1nzale,", t: 5.004 }, { p: "que", t: 5.747 }, { p: "ya", t: 6.018 }, { p: "est\xE1", t: 6.23 }, { p: "en", t: 6.56 }, { p: "verde!", t: 6.773 }] }, { id: "n2", who: "narrador", s: 8.338, d: 3.742, env: [0.83, 0.98, 0.88, 0.66, 0.32, 0.23, 0.44, 0.81, 0.95, 0.87, 0.65, 0.36, 0.24, 0.45, 0.77, 0.96, 0.87, 0.55, 0.29, 0.25, 0.52, 0.84, 0.99, 0.88, 0.57, 0.25, 0.31, 0.64, 0.89, 1, 0.81, 0.51, 0.26, 0.34, 0.68, 0.96, 0.95, 0.75, 0.44, 0.23, 0.42, 0.78, 0.94, 0.91, 0.68, 0.35, 0.23, 0.42, 0.74, 0.96, 0.88, 0.61, 0.31, 0.26, 0.52, 0.83, 0.93, 0.8, 0.49, 0.25, 0.3, 0.63, 0.95, 0.97, 0.86, 0.54, 0.26, 0.36, 0.72, 0.98, 0.97, 0.73, 0.4, 0.23, 0.36, 0.72, 0.92, 0.93, 0.69, 0.4, 0.24, 0.54, 0.85, 0.98, 0.84, 0.59, 0.31, 0.26, 0.54, 0.86, 0.95, 0.89, 0.46, 0.24, 0.33, 0.63, 0.95, 0.92, 0.77, 0.52, 0.25, 0.3, 0.71, 1, 0.92, 0.68, 0.4, 0.24, 0.4, 0.73, 0.93, 0.79, 0.19], palabras: [{ p: "Un", t: 8.338 }, { p: "pleito", t: 8.546 }, { p: "de", t: 8.985 }, { p: "tr\xE1nsito", t: 9.193 }, { p: "dej\xF3", t: 9.747 }, { p: "doscientas", t: 10.071 }, { p: "gallinas", t: 10.741 }, { p: "manejando.", t: 11.295 }] }, { id: "m1", who: "mama", s: 13.08, d: 3.14, env: [0.81, 0.99, 0.9, 0.65, 0.33, 0.24, 0.48, 0.85, 1, 0.9, 0.67, 0.38, 0.25, 0.44, 0.8, 0.96, 0.95, 0.71, 0.37, 0.24, 0.43, 0.76, 0.99, 0.94, 0.73, 0.4, 0.24, 0.43, 0.77, 0.92, 0.93, 0.72, 0.42, 0.24, 0.37, 0.72, 0.98, 0.95, 0.77, 0.45, 0.24, 0.34, 0.7, 0.98, 0.97, 0.78, 0.48, 0.25, 0.34, 0.67, 0.97, 0.98, 0.83, 0.51, 0.25, 0.32, 0.63, 0.93, 0.98, 0.83, 0.5, 0.25, 0.32, 0.65, 0.92, 0.99, 0.84, 0.52, 0.27, 0.3, 0.61, 0.9, 0.99, 0.88, 0.57, 0.27, 0.29, 0.58, 0.88, 0.97, 0.87, 0.56, 0.28, 0.26, 0.55, 0.86, 0.96, 0.91, 0.58, 0.29, 0.26, 0.53, 0.88, 0.87, 0.2], palabras: [{ p: "\xA1Te", t: 13.08 }, { p: "he", t: 13.296 }, { p: "dicho", t: 13.512 }, { p: "mil", t: 13.907 }, { p: "veces", t: 14.183 }, { p: "que", t: 14.579 }, { p: "recojas", t: 14.854 }, { p: "tu", t: 15.37 }, { p: "cuarto!", t: 15.585 }] }, { id: "r1", who: "richi", s: 17.37, d: 2.024, env: [0.8, 0.95, 0.88, 0.66, 0.33, 0.24, 0.45, 0.77, 0.99, 0.88, 0.63, 0.34, 0.24, 0.41, 0.76, 1, 0.9, 0.68, 0.37, 0.23, 0.41, 0.77, 0.94, 0.89, 0.71, 0.4, 0.22, 0.39, 0.74, 0.93, 0.93, 0.74, 0.41, 0.24, 0.36, 0.71, 0.94, 0.93, 0.76, 0.42, 0.24, 0.34, 0.69, 0.92, 0.95, 0.74, 0.46, 0.23, 0.33, 0.66, 0.95, 0.93, 0.76, 0.48, 0.25, 0.31, 0.65, 0.9, 0.89, 0.8, 0.37], palabras: [{ p: "\xBFEntonces", t: 17.37 }, { p: "ya", t: 17.978 }, { p: "no", t: 18.205 }, { p: "hay", t: 18.433 }, { p: "rega\xF1o?", t: 18.724 }] }, { id: "n3", who: "narrador", s: 20.944, d: 1.963, env: [0.84, 1, 0.88, 0.66, 0.36, 0.25, 0.46, 0.78, 0.96, 0.93, 0.63, 0.37, 0.25, 0.41, 0.79, 0.97, 0.88, 0.54, 0.32, 0.26, 0.55, 0.84, 0.98, 0.87, 0.49, 0.27, 0.27, 0.59, 0.91, 0.94, 0.79, 0.41, 0.24, 0.36, 0.68, 0.95, 0.95, 0.77, 0.47, 0.24, 0.46, 0.76, 0.95, 0.92, 0.68, 0.38, 0.25, 0.43, 0.77, 0.88, 0.9, 0.64, 0.33, 0.25, 0.46, 0.83, 0.97, 0.83, 0.46], palabras: [{ p: "La", t: 20.944 }, { p: "\xFAnica", t: 21.159 }, { p: "cura...", t: 21.551 }, { p: "es", t: 22.063 }, { p: "re\xEDrse.", t: 22.277 }] }, { id: "r2", who: "richi", s: 23.457, d: 2.52, env: [0.84, 0.93, 0.88, 0.64, 0.35, 0.23, 0.46, 0.78, 0.96, 0.89, 0.67, 0.35, 0.22, 0.43, 0.77, 1, 0.92, 0.69, 0.37, 0.23, 0.42, 0.73, 0.92, 0.91, 0.69, 0.39, 0.22, 0.39, 0.74, 0.95, 0.91, 0.72, 0.39, 0.23, 0.37, 0.72, 0.94, 0.96, 0.74, 0.44, 0.23, 0.34, 0.69, 0.93, 0.94, 0.73, 0.46, 0.24, 0.33, 0.68, 0.93, 0.95, 0.75, 0.48, 0.24, 0.32, 0.63, 0.9, 0.95, 0.77, 0.46, 0.25, 0.31, 0.62, 0.91, 0.98, 0.82, 0.51, 0.25, 0.28, 0.62, 0.89, 0.95, 0.81, 0.53, 0.18], palabras: [{ p: "\xBFQu\xE9", t: 23.457 }, { p: "hace", t: 23.739 }, { p: "una", t: 24.081 }, { p: "abeja", t: 24.363 }, { p: "en", t: 24.766 }, { p: "el", t: 24.986 }, { p: "gimnasio?", t: 25.207 }] }, { id: "r3", who: "richi", s: 26.327, d: 0.784, env: [0.77, 0.96, 0.86, 0.64, 0.32, 0.22, 0.47, 0.77, 1, 0.87, 0.66, 0.36, 0.22, 0.42, 0.73, 0.92, 0.9, 0.71, 0.37, 0.23, 0.4, 0.71, 0.88, 0.42], palabras: [{ p: "\xA1Zumba!", t: 26.327 }] }, { id: "t1", who: "risas", s: 28.611, d: 1.342, env: [0.79, 1, 0.93, 0.66, 0.36, 0.24, 0.49, 0.82, 1, 0.92, 0.69, 0.35, 0.24, 0.45, 0.8, 0.97, 0.92, 0.71, 0.39, 0.24, 0.43, 0.8, 0.99, 0.93, 0.72, 0.4, 0.23, 0.39, 0.78, 0.96, 0.97, 0.74, 0.43, 0.24, 0.39, 0.75, 0.92, 0.92, 0.75, 0.43, 0.07], palabras: [{ p: "\xA1Ja,", t: 28.611 }, { p: "ja,", t: 28.947 }, { p: "ja,", t: 29.282 }, { p: "ja!", t: 29.618 }] }, { id: "n4", who: "narrador", s: 31.853, d: 2.971, env: [0.81, 0.93, 0.92, 0.62, 0.36, 0.24, 0.46, 0.78, 0.93, 0.88, 0.64, 0.36, 0.23, 0.42, 0.75, 0.94, 0.87, 0.5, 0.27, 0.28, 0.55, 0.85, 0.99, 0.85, 0.54, 0.3, 0.26, 0.53, 0.91, 0.97, 0.84, 0.41, 0.24, 0.33, 0.69, 0.96, 0.94, 0.77, 0.46, 0.23, 0.36, 0.72, 0.95, 0.9, 0.61, 0.35, 0.23, 0.49, 0.8, 1, 0.9, 0.67, 0.3, 0.29, 0.58, 0.88, 0.97, 0.84, 0.53, 0.28, 0.27, 0.57, 0.82, 0.89, 0.77, 0.48, 0.24, 0.34, 0.67, 0.89, 0.96, 0.74, 0.37, 0.22, 0.37, 0.74, 0.93, 0.92, 0.57, 0.33, 0.23, 0.47, 0.79, 1, 0.88, 0.64, 0.33, 0.26, 0.45, 0.09], palabras: [{ p: "Todos", t: 31.853 }, { p: "volvieron...", t: 32.236 }, { p: "menos", t: 33.025 }, { p: "el", t: 33.408 }, { p: "que", t: 33.617 }, { p: "no", t: 33.884 }, { p: "entendi\xF3.", t: 34.093 }] }, { id: "v2", who: "vecino", s: 35.224, d: 1.032, env: [0.85, 0.96, 0.92, 0.65, 0.33, 0.23, 0.44, 0.8, 0.97, 0.89, 0.67, 0.34, 0.23, 0.47, 0.8, 0.98, 0.92, 0.68, 0.37, 0.23, 0.4, 0.75, 0.95, 0.95, 0.72, 0.4, 0.23, 0.4, 0.73, 1, 0.71], palabras: [{ p: "No", t: 35.224 }, { p: "entend\xED.", t: 35.468 }] }, { id: "r4", who: "richi", s: 36.556, d: 1.776, env: [0.81, 0.95, 0.94, 0.67, 0.34, 0.24, 0.44, 0.81, 0.98, 0.91, 0.66, 0.34, 0.23, 0.45, 0.77, 1, 0.92, 0.72, 0.39, 0.23, 0.39, 0.77, 0.99, 0.95, 0.7, 0.38, 0.24, 0.41, 0.74, 0.95, 0.95, 0.75, 0.42, 0.24, 0.38, 0.73, 0.99, 0.93, 0.72, 0.44, 0.24, 0.36, 0.73, 0.94, 0.99, 0.76, 0.47, 0.25, 0.32, 0.69, 0.94, 1, 0.74, 0.15], palabras: [{ p: "La", t: 36.556 }, { p: "abeja", t: 36.773 }, { p: "zumba.", t: 37.172 }, { p: "\xA1Zumba!", t: 37.752 }] }, { id: "v3", who: "vecino", s: 38.632, d: 1.404, env: [0.8, 1, 0.92, 0.63, 0.34, 0.23, 0.47, 0.8, 0.95, 0.92, 0.67, 0.37, 0.23, 0.44, 0.82, 0.95, 0.95, 0.68, 0.36, 0.23, 0.42, 0.79, 0.96, 0.94, 0.72, 0.4, 0.24, 0.39, 0.73, 0.99, 0.94, 0.74, 0.42, 0.24, 0.39, 0.73, 0.96, 0.97, 0.75, 0.43, 0.23, 0.27, 0.06], palabras: [{ p: "\xBFPero", t: 38.632 }, { p: "cu\xE1l", t: 39.01 }, { p: "abeja?", t: 39.388 }] }, { id: "r5", who: "richi", s: 40.336, d: 1.59, env: [0.82, 0.96, 0.92, 0.66, 0.34, 0.24, 0.46, 0.81, 0.98, 0.92, 0.68, 0.36, 0.24, 0.43, 0.79, 1, 0.93, 0.71, 0.38, 0.23, 0.42, 0.78, 0.98, 0.93, 0.72, 0.4, 0.23, 0.4, 0.77, 0.95, 1, 0.73, 0.44, 0.24, 0.38, 0.72, 0.94, 0.99, 0.75, 0.45, 0.24, 0.36, 0.68, 0.95, 0.97, 0.82, 0.48, 0.19], palabras: [{ p: "\xA1La", t: 40.336 }, { p: "abeja", t: 40.57 }, { p: "que", t: 41 }, { p: "zumba!", t: 41.3 }] }, { id: "a1", who: "abuela", s: 43.426, d: 2.272, env: [0.84, 1, 0.88, 0.66, 0.35, 0.25, 0.42, 0.81, 0.97, 0.9, 0.66, 0.34, 0.22, 0.45, 0.76, 0.99, 0.9, 0.71, 0.37, 0.23, 0.44, 0.77, 0.97, 0.92, 0.74, 0.41, 0.23, 0.39, 0.75, 0.95, 0.93, 0.72, 0.42, 0.23, 0.37, 0.72, 0.96, 0.97, 0.7, 0.41, 0.23, 0.37, 0.7, 0.93, 0.92, 0.78, 0.44, 0.24, 0.34, 0.66, 0.93, 0.97, 0.82, 0.46, 0.25, 0.33, 0.66, 0.94, 0.98, 0.81, 0.5, 0.26, 0.3, 0.63, 0.91, 0.98, 0.81, 0.47, 0.06], palabras: [{ p: "\xA1Ay,", t: 43.426 }, { p: "qu\xE9", t: 43.82 }, { p: "gallinita", t: 44.095 }, { p: "tan", t: 44.729 }, { p: "gordita!", t: 45.004 }] }, { id: "a2", who: "abuela", s: 46.148, d: 1.218, env: [0.82, 1, 0.87, 0.68, 0.35, 0.24, 0.48, 0.79, 0.99, 0.87, 0.64, 0.38, 0.23, 0.44, 0.8, 0.98, 0.9, 0.7, 0.38, 0.23, 0.4, 0.78, 0.98, 0.9, 0.72, 0.4, 0.23, 0.38, 0.75, 0.95, 0.93, 0.72, 0.42, 0.23, 0.37, 0.7, 0.44], palabras: [{ p: "Hoy", t: 46.148 }, { p: "hay", t: 46.446 }, { p: "caldo.", t: 46.744 }] }], escenas: [0, 4.704, 12.78, 20.744, 23.207, 31.653, 49.066], X: { X1: 2.52748, X2: 7.387999999999999, X3: 16.259999999999998, C: 20.014000000000003, X6: 41.976, H: 28.231 } };
+var tiempos_default = { lineas: [{ id: "n1", who: "richi", s: 0.2, d: 3.485, env: [0.84, 0.96, 0.92, 0.66, 0.34, 0.24, 0.46, 0.82, 0.95, 0.93, 0.66, 0.36, 0.22, 0.43, 0.76, 0.97, 0.95, 0.69, 0.4, 0.23, 0.4, 0.77, 0.97, 0.94, 0.74, 0.38, 0.23, 0.39, 0.75, 0.96, 0.93, 0.73, 0.41, 0.24, 0.4, 0.71, 0.99, 0.94, 0.76, 0.45, 0.24, 0.38, 0.73, 0.96, 0.96, 0.76, 0.46, 0.25, 0.34, 0.66, 0.94, 0.95, 0.78, 0.51, 0.24, 0.34, 0.65, 0.91, 0.99, 0.8, 0.48, 0.24, 0.32, 0.63, 0.93, 0.96, 0.84, 0.53, 0.28, 0.28, 0.61, 0.9, 0.99, 0.86, 0.55, 0.29, 0.29, 0.6, 0.91, 0.97, 0.84, 0.57, 0.29, 0.27, 0.55, 0.87, 1, 0.88, 0.6, 0.32, 0.26, 0.49, 0.87, 0.97, 0.89, 0.61, 0.32, 0.25, 0.5, 0.83, 0.98, 0.92, 0.62, 0.34, 0.12], palabras: [{ p: "En", t: 0.2 }, { p: "este", t: 0.385 }, { p: "pueblo,", t: 0.672 }, { p: "si", t: 1.215 }, { p: "te", t: 1.399 }, { p: "enojas...", t: 1.584 }, { p: "te", t: 2.127 }, { p: "conviertes", t: 2.312 }, { p: "en", t: 2.906 }, { p: "gallina.", t: 3.091 }] }, { id: "s1", who: "mama", s: 4.385, d: 1.78, env: [0.8, 0.99, 0.93, 0.66, 0.35, 0.25, 0.47, 0.84, 1, 0.89, 0.69, 0.37, 0.25, 0.44, 0.8, 0.94, 0.91, 0.71, 0.38, 0.24, 0.41, 0.8, 0.99, 0.95, 0.72, 0.39, 0.24, 0.39, 0.77, 0.96, 0.93, 0.74, 0.41, 0.23, 0.37, 0.75, 0.97, 0.95, 0.75, 0.45, 0.24, 0.39, 0.68, 0.94, 0.94, 0.77, 0.46, 0.25, 0.35, 0.64, 0.95, 0.98, 0.79, 0.23], palabras: [{ p: "\xA1Yo", t: 4.385 }, { p: "vi", t: 4.592 }, { p: "el", t: 4.798 }, { p: "bolillo", t: 5.005 }, { p: "primero!", t: 5.499 }] }, { id: "s2", who: "abuela", s: 6.265, d: 1.67, env: [0.84, 0.99, 0.89, 0.65, 0.34, 0.24, 0.47, 0.81, 1, 0.91, 0.67, 0.37, 0.22, 0.43, 0.77, 0.96, 0.92, 0.68, 0.38, 0.25, 0.44, 0.77, 0.99, 0.9, 0.7, 0.4, 0.23, 0.39, 0.78, 0.97, 0.92, 0.75, 0.45, 0.23, 0.38, 0.73, 0.94, 0.94, 0.76, 0.42, 0.25, 0.35, 0.69, 0.94, 0.97, 0.78, 0.47, 0.25, 0.34, 0.49, 0.08], palabras: [{ p: "\xA1Pues", t: 6.265 }, { p: "yo", t: 6.587 }, { p: "lo", t: 6.795 }, { p: "ol\xED", t: 7.002 }, { p: "primero!", t: 7.267 }] }, { id: "b1", who: "beto", s: 9.385, d: 1.285, env: [0.84, 0.99, 0.91, 0.65, 0.35, 0.23, 0.46, 0.82, 1, 0.95, 0.69, 0.36, 0.25, 0.43, 0.8, 0.95, 0.95, 0.71, 0.39, 0.22, 0.43, 0.75, 0.97, 0.92, 0.72, 0.39, 0.24, 0.4, 0.76, 0.98, 0.97, 0.73, 0.42, 0.23, 0.36, 0.73, 0.94, 0.96, 0.41], palabras: [{ p: "\xA1P\xE1sala!", t: 9.385 }, { p: "\xA1P\xE1sala!", t: 10.027 }] }, { id: "r1", who: "richi", s: 10.82, d: 1.01, env: [0.82, 0.98, 0.91, 0.64, 0.35, 0.24, 0.5, 0.82, 0.98, 0.94, 0.67, 0.36, 0.23, 0.49, 0.78, 0.98, 0.92, 0.71, 0.39, 0.23, 0.42, 0.77, 1, 0.94, 0.69, 0.39, 0.24, 0.41, 0.72, 0.92, 0.28], palabras: [{ p: "\xA1Yo", t: 10.82 }, { p: "la", t: 11.05 }, { p: "meto!", t: 11.28 }] }, { id: "b2", who: "beto", s: 12.78, d: 1.395, env: [0.85, 1, 0.89, 0.63, 0.37, 0.24, 0.44, 0.8, 0.95, 0.91, 0.68, 0.36, 0.24, 0.43, 0.77, 1, 0.95, 0.67, 0.39, 0.24, 0.41, 0.75, 0.95, 0.93, 0.69, 0.41, 0.24, 0.39, 0.73, 0.95, 0.96, 0.74, 0.41, 0.24, 0.37, 0.73, 0.94, 0.9, 0.78, 0.45, 0.24, 0.22], palabras: [{ p: "\xA1Que", t: 12.78 }, { p: "me", t: 13.054 }, { p: "la", t: 13.269 }, { p: "pasaras!", t: 13.483 }] }, { id: "n2", who: "richi", s: 14.925, d: 3.265, env: [0.79, 0.97, 0.89, 0.64, 0.33, 0.24, 0.44, 0.78, 1, 0.91, 0.69, 0.35, 0.23, 0.42, 0.77, 0.92, 0.9, 0.69, 0.38, 0.23, 0.39, 0.77, 0.94, 0.95, 0.69, 0.38, 0.23, 0.39, 0.72, 0.95, 0.96, 0.72, 0.4, 0.23, 0.38, 0.7, 0.95, 0.95, 0.73, 0.45, 0.24, 0.35, 0.71, 0.96, 0.97, 0.78, 0.44, 0.24, 0.33, 0.66, 0.94, 0.98, 0.77, 0.48, 0.24, 0.32, 0.66, 0.91, 0.94, 0.76, 0.49, 0.26, 0.3, 0.61, 0.88, 0.97, 0.81, 0.52, 0.27, 0.29, 0.61, 0.88, 0.99, 0.85, 0.51, 0.28, 0.26, 0.56, 0.85, 0.95, 0.84, 0.59, 0.27, 0.27, 0.57, 0.87, 0.98, 0.86, 0.58, 0.29, 0.26, 0.5, 0.84, 0.99, 0.88, 0.58, 0.32, 0.17], palabras: [{ p: "A", t: 14.925 }, { p: "mi", t: 15.059 }, { p: "amigo", t: 15.245 }, { p: "Beto", t: 15.586 }, { p: "no", t: 15.876 }, { p: "se", t: 16.061 }, { p: "la", t: 16.247 }, { p: "pas\xE9...", t: 16.433 }, { p: "y", t: 16.878 }, { p: "se", t: 17.012 }, { p: "volvi\xF3", t: 17.198 }, { p: "gallina.", t: 17.591 }] }, { id: "n3", who: "richi", s: 18.49, d: 2.33, env: [0.83, 0.95, 0.89, 0.64, 0.35, 0.25, 0.48, 0.8, 0.98, 0.92, 0.66, 0.34, 0.24, 0.44, 0.77, 0.93, 0.95, 0.68, 0.37, 0.23, 0.42, 0.77, 0.96, 0.92, 0.74, 0.39, 0.23, 0.4, 0.71, 1, 0.92, 0.72, 0.43, 0.23, 0.36, 0.72, 0.97, 0.94, 0.76, 0.46, 0.24, 0.35, 0.7, 0.94, 0.94, 0.74, 0.47, 0.25, 0.33, 0.71, 0.9, 0.95, 0.77, 0.47, 0.25, 0.34, 0.65, 0.93, 0.99, 0.76, 0.48, 0.26, 0.31, 0.64, 0.93, 0.96, 0.82, 0.55, 0.26, 0.18], palabras: [{ p: "Ya", t: 18.49 }, { p: "de", t: 18.684 }, { p: "gallina...", t: 18.878 }, { p: "tampoco", t: 19.504 }, { p: "se", t: 19.968 }, { p: "la", t: 20.162 }, { p: "pas\xE9.", t: 20.356 }] }, { id: "n4", who: "richi", s: 22.17, d: 3.705, env: [0.83, 0.95, 0.91, 0.63, 0.34, 0.24, 0.47, 0.81, 0.94, 0.92, 0.65, 0.37, 0.24, 0.43, 0.78, 0.98, 0.92, 0.7, 0.37, 0.23, 0.41, 0.76, 0.97, 0.93, 0.71, 0.4, 0.24, 0.38, 0.73, 0.96, 0.93, 0.75, 0.42, 0.24, 0.38, 0.73, 0.93, 0.96, 0.74, 0.42, 0.23, 0.35, 0.67, 0.95, 0.94, 0.76, 0.46, 0.24, 0.34, 0.69, 0.94, 0.96, 0.79, 0.48, 0.25, 0.31, 0.66, 0.91, 0.97, 0.83, 0.49, 0.25, 0.3, 0.6, 0.88, 0.97, 0.83, 0.53, 0.25, 0.3, 0.59, 0.91, 0.95, 0.81, 0.56, 0.28, 0.28, 0.58, 0.86, 0.96, 0.83, 0.58, 0.27, 0.26, 0.53, 0.86, 1, 0.85, 0.59, 0.31, 0.26, 0.53, 0.82, 0.97, 0.88, 0.6, 0.32, 0.25, 0.48, 0.83, 0.93, 0.87, 0.59, 0.33, 0.24, 0.46, 0.79, 0.95, 0.85, 0.64, 0.31, 0.03], palabras: [{ p: "Don", t: 22.17 }, { p: "Roco", t: 22.413 }, { p: "lleva", t: 22.71 }, { p: "enojado", t: 23.059 }, { p: "desde", t: 23.514 }, { p: "mil", t: 23.864 }, { p: "novecientos", t: 24.107 }, { p: "ochenta", t: 24.774 }, { p: "y", t: 25.229 }, { p: "siete.", t: 25.367 }] }, { id: "s3", who: "mama", s: 26.225, d: 1.615, env: [0.81, 0.99, 0.89, 0.65, 0.35, 0.24, 0.44, 0.83, 0.98, 0.91, 0.64, 0.37, 0.23, 0.46, 0.81, 0.97, 0.94, 0.68, 0.39, 0.23, 0.43, 0.78, 0.97, 1, 0.74, 0.37, 0.23, 0.38, 0.74, 0.94, 0.97, 0.76, 0.42, 0.24, 0.37, 0.75, 0.93, 0.96, 0.75, 0.44, 0.23, 0.37, 0.7, 0.95, 0.97, 0.77, 0.47, 0.26, 0.11], palabras: [{ p: "\xA1Buenos", t: 26.225 }, { p: "d\xEDas,", t: 26.642 }, { p: "Don", t: 27.115 }, { p: "Roco!", t: 27.368 }] }, { id: "d1", who: "roco", s: 28.04, d: 1.56, env: [0.86, 0.95, 0.91, 0.66, 0.33, 0.24, 0.48, 0.79, 1, 0.9, 0.71, 0.37, 0.25, 0.45, 0.8, 0.97, 0.96, 0.7, 0.37, 0.23, 0.39, 0.77, 0.95, 0.94, 0.71, 0.4, 0.24, 0.4, 0.76, 0.95, 0.98, 0.73, 0.43, 0.23, 0.4, 0.71, 0.95, 0.95, 0.75, 0.43, 0.25, 0.35, 0.67, 0.99, 0.95, 0.75, 0.38], palabras: [{ p: "\xBFQu\xE9", t: 28.04 }, { p: "tienen", t: 28.312 }, { p: "de", t: 28.761 }, { p: "buenos?", t: 28.974 }] }, { id: "s4", who: "abuela", s: 31.1, d: 2.165, env: [0.82, 0.97, 0.89, 0.62, 0.35, 0.24, 0.46, 0.8, 0.92, 0.91, 0.65, 0.35, 0.23, 0.44, 0.8, 1, 0.9, 0.68, 0.37, 0.23, 0.4, 0.76, 0.99, 0.92, 0.72, 0.39, 0.23, 0.39, 0.74, 0.91, 0.96, 0.73, 0.42, 0.23, 0.36, 0.7, 0.95, 0.93, 0.71, 0.43, 0.24, 0.35, 0.69, 0.93, 0.93, 0.74, 0.44, 0.24, 0.35, 0.65, 0.96, 0.94, 0.78, 0.47, 0.25, 0.32, 0.64, 0.89, 0.95, 0.79, 0.52, 0.24, 0.3, 0.59, 0.63], palabras: [{ p: "Yo", t: 31.1 }, { p: "ya", t: 31.297 }, { p: "hasta", t: 31.494 }, { p: "vend\xED", t: 31.854 }, { p: "mi", t: 32.215 }, { p: "despertador.", t: 32.412 }] }, { id: "n5", who: "richi", s: 33.815, d: 2.935, env: [0.87, 0.99, 0.9, 0.67, 0.35, 0.25, 0.49, 0.8, 1, 0.94, 0.7, 0.35, 0.23, 0.45, 0.83, 0.95, 0.96, 0.71, 0.37, 0.24, 0.43, 0.75, 1, 0.93, 0.73, 0.41, 0.24, 0.4, 0.75, 0.98, 0.97, 0.75, 0.43, 0.25, 0.37, 0.72, 0.94, 0.97, 0.76, 0.44, 0.23, 0.35, 0.69, 0.96, 0.98, 0.78, 0.49, 0.25, 0.35, 0.69, 0.95, 1, 0.8, 0.48, 0.26, 0.33, 0.65, 0.97, 0.96, 0.83, 0.53, 0.26, 0.32, 0.63, 0.91, 0.99, 0.86, 0.52, 0.27, 0.3, 0.63, 0.88, 0.99, 0.85, 0.57, 0.29, 0.3, 0.6, 0.88, 0.99, 0.84, 0.6, 0.31, 0.27, 0.59, 0.88, 0.98, 0.76, 0.04], palabras: [{ p: "Yo", t: 33.815 }, { p: "nunca", t: 34.007 }, { p: "me", t: 34.359 }, { p: "he", t: 34.551 }, { p: "enojado.", t: 34.743 }, { p: "Ni", t: 35.362 }, { p: "cuando", t: 35.555 }, { p: "mi", t: 35.96 }, { p: "mam\xE1", t: 36.152 }, { p: "dice:", t: 36.451 }] }, { id: "m1", who: "mama", s: 36.87, d: 1.56, env: [0.8, 1, 0.89, 0.65, 0.34, 0.25, 0.45, 0.79, 0.94, 0.89, 0.67, 0.36, 0.23, 0.43, 0.79, 0.99, 0.92, 0.7, 0.4, 0.23, 0.42, 0.75, 0.98, 0.98, 0.7, 0.41, 0.23, 0.41, 0.74, 0.92, 0.92, 0.74, 0.42, 0.23, 0.37, 0.7, 0.97, 0.96, 0.77, 0.44, 0.23, 0.36, 0.71, 0.94, 0.93, 0.77, 0.4], palabras: [{ p: "En", t: 36.87 }, { p: "la", t: 37.07 }, { p: "casa", t: 37.271 }, { p: "hay", t: 37.583 }, { p: "comida.", t: 37.839 }] }, { id: "j1", who: "juez", s: 39.58, d: 2.935, env: [0.82, 0.99, 0.9, 0.65, 0.35, 0.24, 0.45, 0.82, 0.99, 0.89, 0.67, 0.38, 0.24, 0.44, 0.78, 1, 0.92, 0.7, 0.39, 0.24, 0.41, 0.76, 0.97, 0.94, 0.72, 0.4, 0.24, 0.4, 0.74, 0.95, 0.97, 0.74, 0.41, 0.23, 0.37, 0.7, 0.98, 0.93, 0.75, 0.44, 0.24, 0.34, 0.7, 0.96, 0.96, 0.78, 0.47, 0.25, 0.34, 0.67, 0.91, 0.96, 0.84, 0.46, 0.26, 0.33, 0.65, 0.88, 0.99, 0.83, 0.52, 0.26, 0.32, 0.63, 0.89, 0.99, 0.82, 0.5, 0.27, 0.28, 0.61, 0.93, 0.95, 0.88, 0.55, 0.27, 0.28, 0.58, 0.9, 0.96, 0.87, 0.6, 0.29, 0.26, 0.53, 0.85, 0.99, 0.73, 0.03], palabras: [{ p: "\xA1El", t: 39.58 }, { p: "que", t: 39.765 }, { p: "no", t: 40.002 }, { p: "se", t: 40.187 }, { p: "enoje,", t: 40.373 }, { p: "gana", t: 40.867 }, { p: "un", t: 41.156 }, { p: "mill\xF3n", t: 41.341 }, { p: "de", t: 41.732 }, { p: "d\xF3lares!", t: 41.918 }] }, { id: "m2", who: "mama", s: 42.865, d: 2.88, env: [0.89, 0.99, 0.93, 0.65, 0.35, 0.25, 0.47, 0.79, 0.97, 0.95, 0.68, 0.36, 0.24, 0.44, 0.79, 0.99, 0.97, 0.69, 0.38, 0.24, 0.45, 0.79, 0.97, 0.93, 0.69, 0.4, 0.23, 0.41, 0.76, 0.97, 0.93, 0.73, 0.41, 0.24, 0.37, 0.72, 0.97, 0.97, 0.75, 0.43, 0.24, 0.37, 0.7, 0.99, 0.97, 0.79, 0.47, 0.25, 0.34, 0.67, 0.98, 0.97, 0.77, 0.47, 0.26, 0.32, 0.65, 0.9, 0.94, 0.83, 0.52, 0.25, 0.3, 0.63, 0.9, 1, 0.83, 0.54, 0.27, 0.3, 0.61, 0.92, 0.98, 0.85, 0.52, 0.28, 0.29, 0.58, 0.89, 0.97, 0.86, 0.56, 0.29, 0.27, 0.55, 0.86, 0.38], palabras: [{ p: "Te", t: 42.865 }, { p: "desconect\xE9", t: 43.058 }, { p: "el", t: 43.679 }, { p: "juego", t: 43.871 }, { p: "para", t: 44.225 }, { p: "cargar", t: 44.524 }, { p: "mi", t: 44.931 }, { p: "celular.", t: 45.124 }] }, { id: "a1", who: "abuela", s: 46.695, d: 1.34, env: [0.81, 0.97, 0.87, 0.63, 0.34, 0.23, 0.45, 0.83, 1, 0.87, 0.65, 0.36, 0.24, 0.44, 0.78, 0.95, 0.92, 0.69, 0.37, 0.23, 0.43, 0.76, 0.95, 0.94, 0.71, 0.41, 0.24, 0.38, 0.72, 0.95, 0.92, 0.75, 0.4, 0.23, 0.38, 0.71, 0.94, 0.95, 0.73, 0.43, 0.06], palabras: [{ p: "\xBFY", t: 46.695 }, { p: "la", t: 46.838 }, { p: "novia,", t: 47.035 }, { p: "mijo?", t: 47.563 }] }, { id: "r2", who: "richi", s: 48.985, d: 1.065, env: [0.83, 0.95, 0.86, 0.62, 0.35, 0.23, 0.47, 0.77, 0.96, 0.89, 0.68, 0.35, 0.23, 0.42, 0.78, 1, 0.91, 0.72, 0.38, 0.24, 0.38, 0.78, 0.94, 0.93, 0.71, 0.41, 0.23, 0.38, 0.75, 0.95, 0.91, 0.61], palabras: [{ p: "Todo...", t: 48.985 }, { p: "bien.", t: 49.517 }] }, { id: "j2", who: "juez", s: 50.95, d: 0.845, env: [0.84, 1, 0.93, 0.63, 0.34, 0.24, 0.44, 0.8, 1, 0.9, 0.68, 0.37, 0.24, 0.43, 0.81, 0.95, 0.91, 0.71, 0.38, 0.23, 0.44, 0.81, 1, 0.95, 0.7, 0.15], palabras: [{ p: "\xA1Ganaste!", t: 50.95 }] }, { id: "r3", who: "richi", s: 52.095, d: 2.385, env: [0.83, 0.98, 0.94, 0.68, 0.36, 0.25, 0.47, 0.8, 0.97, 0.95, 0.71, 0.37, 0.24, 0.47, 0.78, 0.97, 0.94, 0.69, 0.4, 0.24, 0.41, 0.8, 0.98, 0.93, 0.74, 0.39, 0.24, 0.4, 0.73, 0.97, 1, 0.73, 0.45, 0.23, 0.36, 0.73, 0.99, 0.93, 0.76, 0.45, 0.25, 0.36, 0.71, 0.96, 0.94, 0.8, 0.48, 0.26, 0.33, 0.65, 0.94, 0.96, 0.81, 0.5, 0.26, 0.34, 0.66, 0.95, 0.96, 0.82, 0.53, 0.27, 0.31, 0.65, 0.91, 1, 0.83, 0.53, 0.27, 0.3, 0.59, 0.44], palabras: [{ p: "\xA1Le", t: 52.095 }, { p: "voy", t: 52.288 }, { p: "a", t: 52.535 }, { p: "comprar", t: 52.675 }, { p: "una", t: 53.137 }, { p: "casa", t: 53.384 }, { p: "a", t: 53.685 }, { p: "mi", t: 53.824 }, { p: "mam\xE1!", t: 54.018 }] }, { id: "r4", who: "richi", s: 54.73, d: 1.945, env: [0.85, 1, 0.91, 0.65, 0.34, 0.25, 0.47, 0.85, 0.96, 0.93, 0.66, 0.37, 0.24, 0.45, 0.82, 0.99, 0.94, 0.67, 0.39, 0.25, 0.42, 0.83, 0.99, 0.94, 0.71, 0.39, 0.24, 0.42, 0.74, 0.98, 0.98, 0.74, 0.43, 0.23, 0.39, 0.76, 0.96, 0.98, 0.76, 0.45, 0.24, 0.38, 0.72, 0.97, 1, 0.78, 0.5, 0.24, 0.34, 0.68, 0.94, 0.97, 0.81, 0.49, 0.26, 0.32, 0.64, 0.89, 0.33], palabras: [{ p: "Y", t: 54.73 }, { p: "otra", t: 54.872 }, { p: "para", t: 55.178 }, { p: "m\xED...", t: 55.484 }, { p: "bien", t: 55.844 }, { p: "lejos.", t: 56.15 }] }, { id: "j3", who: "juez", s: 57.625, d: 2, env: [0.83, 1, 0.87, 0.66, 0.34, 0.25, 0.46, 0.85, 0.99, 0.93, 0.68, 0.36, 0.23, 0.45, 0.81, 0.99, 0.93, 0.73, 0.39, 0.24, 0.41, 0.77, 1, 0.95, 0.72, 0.39, 0.23, 0.4, 0.72, 0.99, 0.95, 0.73, 0.43, 0.23, 0.4, 0.74, 0.96, 0.96, 0.75, 0.46, 0.23, 0.35, 0.68, 0.97, 0.95, 0.75, 0.48, 0.24, 0.36, 0.68, 0.92, 0.97, 0.82, 0.52, 0.26, 0.33, 0.65, 0.93, 0.97, 0.68], palabras: [{ p: "Es", t: 57.625 }, { p: "broma.", t: 57.816 }, { p: "\xA1Saluda", t: 58.327 }, { p: "a", t: 58.731 }, { p: "la", t: 58.869 }, { p: "c\xE1mara!", t: 59.061 }] }, { id: "r5", who: "richi", s: 59.925, d: 1.065, env: [0.83, 0.95, 0.9, 0.66, 0.34, 0.23, 0.46, 0.81, 0.98, 0.92, 0.65, 0.36, 0.23, 0.44, 0.78, 0.93, 0.92, 0.7, 0.38, 0.23, 0.44, 0.79, 0.95, 0.92, 0.72, 0.4, 0.23, 0.38, 0.71, 1, 0.92, 0.58], palabras: [{ p: "\xBFY", t: 59.925 }, { p: "mi", t: 60.09 }, { p: "mill\xF3n?", t: 60.318 }] }, { id: "j4", who: "juez", s: 61.24, d: 1.725, env: [0.82, 0.99, 0.92, 0.65, 0.35, 0.24, 0.47, 0.81, 0.99, 0.92, 0.69, 0.35, 0.25, 0.44, 0.8, 1, 0.9, 0.69, 0.38, 0.23, 0.41, 0.77, 0.97, 0.94, 0.75, 0.41, 0.22, 0.39, 0.76, 0.98, 0.94, 0.76, 0.43, 0.23, 0.38, 0.71, 0.97, 0.96, 0.75, 0.45, 0.23, 0.35, 0.69, 0.94, 0.98, 0.79, 0.45, 0.25, 0.34, 0.7, 0.97, 0.69], palabras: [{ p: "Te", t: 61.24 }, { p: "ganaste...", t: 61.444 }, { p: "un", t: 62.102 }, { p: "aplauso.", t: 62.307 }] }, { id: "r6", who: "richi", s: 63.865, d: 2.44, env: [0.8, 0.99, 0.91, 0.66, 0.36, 0.24, 0.45, 0.81, 0.99, 0.94, 0.66, 0.35, 0.24, 0.44, 0.79, 0.95, 0.9, 0.7, 0.38, 0.24, 0.41, 0.81, 1, 0.92, 0.72, 0.4, 0.23, 0.38, 0.7, 0.97, 0.9, 0.74, 0.42, 0.24, 0.37, 0.72, 0.95, 0.95, 0.73, 0.44, 0.24, 0.37, 0.69, 0.93, 0.96, 0.74, 0.47, 0.23, 0.33, 0.67, 0.96, 0.95, 0.79, 0.47, 0.25, 0.33, 0.66, 0.91, 0.98, 0.8, 0.5, 0.27, 0.32, 0.64, 0.92, 0.97, 0.82, 0.52, 0.27, 0.31, 0.6, 0.89, 0.89, 0.17], palabras: [{ p: "No", t: 63.865 }, { p: "estoy", t: 64.066 }, { p: "enojado...", t: 64.436 }, { p: "\xA1No", t: 65.085 }, { p: "estoy", t: 65.286 }, { p: "enojado!", t: 65.656 }] }, { id: "n6", who: "richi", s: 67.455, d: 1.89, env: [0.83, 0.96, 0.92, 0.66, 0.34, 0.23, 0.47, 0.85, 1, 0.91, 0.67, 0.37, 0.25, 0.46, 0.79, 0.97, 0.93, 0.69, 0.36, 0.24, 0.42, 0.78, 0.96, 0.94, 0.77, 0.4, 0.24, 0.4, 0.74, 0.95, 0.93, 0.72, 0.41, 0.23, 0.38, 0.67, 0.96, 0.97, 0.75, 0.44, 0.24, 0.35, 0.67, 0.96, 0.98, 0.75, 0.47, 0.24, 0.35, 0.66, 0.94, 0.96, 0.81, 0.5, 0.25, 0.32, 0.32], palabras: [{ p: "Y", t: 67.455 }, { p: "empec\xE9", t: 67.597 }, { p: "a", t: 68.012 }, { p: "picotear", t: 68.154 }, { p: "a", t: 68.678 }, { p: "todos.", t: 68.82 }] }, { id: "d2", who: "roco", s: 70.695, d: 2.88, env: [0.84, 1, 0.9, 0.67, 0.35, 0.24, 0.45, 0.85, 0.99, 0.91, 0.68, 0.36, 0.25, 0.44, 0.79, 0.97, 0.92, 0.7, 0.38, 0.22, 0.43, 0.78, 0.95, 0.95, 0.73, 0.41, 0.23, 0.39, 0.76, 0.97, 0.94, 0.73, 0.42, 0.23, 0.38, 0.69, 0.96, 0.96, 0.73, 0.45, 0.24, 0.35, 0.7, 0.96, 0.96, 0.77, 0.45, 0.24, 0.35, 0.65, 0.94, 0.97, 0.78, 0.48, 0.25, 0.33, 0.65, 0.9, 0.97, 0.81, 0.5, 0.25, 0.31, 0.63, 0.91, 1, 0.82, 0.53, 0.26, 0.3, 0.58, 0.92, 0.98, 0.84, 0.53, 0.27, 0.29, 0.55, 0.9, 0.96, 0.85, 0.57, 0.29, 0.27, 0.57, 0.82, 0.35], palabras: [{ p: "Bienvenido,", t: 70.695 }, { p: "mijo.", t: 71.43 }, { p: "Ma\xF1ana", t: 71.863 }, { p: "empezamos", t: 72.246 }, { p: "a", t: 72.779 }, { p: "las", t: 72.91 }, { p: "seis.", t: 73.142 }] }], escenas: [0, 4.235, 9.185, 21.82, 33.615, 39.33, 50.8, 57.425, 75.475], X: { X0: 2.3607, X1: 7.984999999999999, K1: 11.85, X2: 14.225, K2: 20.92, R1: 29.7, X4: 46.045, X5: 48.335, X6: 66.355, P0: 67.30499999999999 } };
 
 // src/historia.js
 var init2 = () => init(["gallinas"]);
@@ -45549,7 +45549,7 @@ var nubes = (g, n = 7, z = -55) => {
     g.add(k);
   }
 };
-var { X1, X2, X3, C, X6, H: HV } = tiempos_default.X;
+var { X0, X1, K1, X2, K2, R1, X4, X5, X6, P0 } = tiempos_default.X;
 var poof = (g, s = 1.2) => {
   const p = new Puff(20, ["#fff", "#ffe3f1", "#e8f4ff"], "s", s), f = new Puff(20, ["#fff", "#ffe9c4", "#ffd1e6"], "b", 0.42);
   g.add(p.g, f.g);
@@ -45610,15 +45610,15 @@ s1.add(calle(6, 9, 2));
 nubes(s1);
 papel(s1, -3, 11.5, 17);
 papel(s1, -13, 12.5, 18);
-var m1 = [mama(), chars.vecino(), vec("Beto", "#ff5b4a", "#c98556"), mama("Do\xF1a Lucha", "#19c8c0", "#a96b42", false), mama("T\xEDa Mary", "#ffd21f", "#f6c7a0"), vec("El Chuy", "#8a3fe0", "#e3a273")];
-var k1 = [gMama(), gVec(), ...[2, 0, 3, 1].map((c, i) => new Gal({ color: CG[c][0], color2: CG[c][1], nombre: ["Beto", "Do\xF1a Lucha", "T\xEDa Mary", "El Chuy"][i] }))];
+var m1 = [vec("El Chuy", "#ff7a1a", "#e3a273"), chars.vecino(), vec("Beto", "#ff5b4a", "#c98556"), mama("Do\xF1a Lucha", "#19c8c0", "#a96b42", false), mama("T\xEDa Mary", "#ffd21f", "#f6c7a0"), vec("El G\xFCero", "#8a3fe0", "#f6c7a0")];
+var k1 = [new Gal({ nombre: "El Chuy", color: "#ffcf8a", color2: "#ff7a1a", s: 1.1 }), gVec(), ...[2, 0, 3, 1].map((c, i) => new Gal({ color: CG[c][0], color2: CG[c][1], nombre: ["Beto", "Do\xF1a Lucha", "T\xEDa Mary", "El G\xFCero"][i] }))];
 [...m1, ...k1].forEach((p) => s1.add(p.g));
 var pf1 = m1.map((_, i) => poof(s1, i < 2 ? 1.4 : 1.1));
 var w1 = [[-2.1, 1.5, 0.95], [2.1, 1.5, -0.95], [-5.2, -7, 0.9], [-1.6, -7.6, -0.9], [1.8, -8, 0.9], [5.3, -7.4, -0.9]];
 function e1(t) {
   luz({ c: ["#1f8df2", "#6fd0ff", "#fff1c9"], i: 3, p: [8, 18, 15], niebla: ["#bfe9ff", 50, 110] });
   m1.forEach((m, i) => {
-    const [x, z3, r] = w1[i], x0 = X1 + (i < 2 ? 0 : 0.08 + i * 0.06), q = t - x0;
+    const [x, z3, r] = w1[i], x0 = X0 + (i < 2 ? 0 : 0.08 + i * 0.06), q = t - x0;
     m.g.visible = q < 0;
     k1[i].g.visible = q >= 0;
     pf1[i](q, x, 0.4, z3 + 0.4, i);
@@ -45640,530 +45640,770 @@ function e1(t) {
       estira(g, q);
     }
   });
-  sk = golpe(t, X1, 1.4) + (t < X1 ? 0.06 + 0.14 * ss(0, X1, t) : 0);
-  const z = ss(0, X1, t), z2 = outc(X1, X1 + 0.6, t);
+  sk = golpe(t, X0, 1.4) + (t < X0 ? 0.06 + 0.14 * ss(0, X0, t) : 0);
+  const z = ss(0, X0, t), z2 = outc(X0, X0 + 0.6, t);
   camara([lerp2(1.6, 0, z), lerp2(3.6, 4.4, z), lerp2(17.5, 15.5, z) + z2 * 2.6], [0, lerp2(3.9, 4.1, z) - z2 * 0.1, 0], 44, t);
-  return { et: t < X1 ? m1.slice(0, 2) : k1.slice(0, 2), vida: t < X1 ? [1 - 0.8 * z, 1 - 0.8 * z] : [1, 1], hud() {
+  return { et: t < X0 ? m1.slice(0, 2) : k1.slice(0, 2), vida: t < X0 ? [1 - 0.8 * z, 1 - 0.8 * z] : [1, 1], hud() {
     const a = L.n1.s;
-    if (t < X1) {
+    if (t < X0) {
       enojo(m1[0], t);
       enojo(m1[1], t + 0.4);
     }
-    letra("SI TE ENOJAS\u2026", t, a + L.n1.d * 0.2, X1 - a - L.n1.d * 0.2 + 9, 540, 310, 116, "#fff", -0.04);
-    letra("\xA1TE CONVIERTES EN", t, X1 - 0.12, 9, 540, 440, 84, "#ffd21f", -0.04);
-    letra("GALLINA!", t, X1 + 0.18, 9, 540, 590, 190, "#ff4b5c", -0.05);
-    flash(t >= X1 ? 0.7 - (t - X1) * 5 : 0);
+    letra("SI TE ENOJAS\u2026", t, a + L.n1.d * 0.2, X0 - a - L.n1.d * 0.2 + 9, 540, 310, 116, "#fff", -0.04);
+    letra("\xA1TE CONVIERTES EN", t, X0 - 0.12, 9, 540, 440, 84, "#ffd21f", -0.04);
+    letra("GALLINA!", t, X0 + 0.18, 9, 540, 590, 190, "#ff4b5c", -0.05);
+    flash(t >= X0 ? 0.7 - (t - X0) * 5 : 0);
   }, sub: 0 };
 }
+var RT = { P: { camisa: "#e8262c", pant: "#ffffff", zap: "#22242e" } };
+var dona = () => mama("Do\xF1a Lucha", "#19c8c0", "#a96b42", false);
+var gDona = () => new Gal({ nombre: "Do\xF1a Lucha", acc: ["chongo"], cresta: false, color: "#9fe8e0", color2: "#19a8a0", s: 1.05 });
+var beto = () => new P({ piel: "#c98556", ...RT.P, cabeza: ["pelo_richi"], nombre: "Beto", s: 0.86 });
+var gBeto = () => new Gal({ nombre: "Beto", color: "#ff8a7a", color2: "#e8262c", s: 0.98 });
+var cil = (r1, r2, h, c, x = 0, y = 0, z = 0) => {
+  const m = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(r1, r2, h, 36), mt(c));
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+};
+var gRoco = () => {
+  const g = new Gal({ nombre: "Don Roco", acc: ["bigote"], color: "#b5652f", color2: "#5a2c14", s: 1.35 });
+  const so = G(cil(1.25, 1.3, 0.12, "#f2cf7a", 0, 0.6, 0), cil(0.42, 0.62, 0.6, "#f2cf7a", 0, 0.92, 0), cil(0.63, 0.64, 0.16, "#d61f3a", 0, 0.72, 0));
+  so.rotation.x = -0.06;
+  g.hi.add(so);
+  return g;
+};
+var pan = (k = 1) => {
+  const g = G();
+  const m = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.5, 24, 16), mt("#e39a3c", { roughness: 0.6 }));
+  m.scale.set(1.35, 0.62, 0.75);
+  m.castShadow = true;
+  g.add(m, B(0.9, 0.08, 0.1, "#ffd98f", 0, 0.29, 0, 0.04));
+  g.scale.setScalar(k);
+  return g;
+};
+var pica = (g, t, f = 0.105) => {
+  const s = Math.abs(Math.sin(t / f * Math.PI / 2));
+  g.cu.rotation.x = 0.25 + s * 0.6;
+  g.h.rotation.x = s * 0.5;
+  g.h.position.z = 0.62 + s * 0.35;
+  return g;
+};
 var s2 = set();
 {
-  const c = piso(160, 220, "#4cc04a", "#62d65c");
-  c.position.set(0, -0.02, -50);
-  s2.add(c);
-  const r = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(27, 220), mt("#4b4f63", { roughness: 0.85 }));
-  r.rotation.x = -Math.PI / 2;
-  r.position.set(0, 0.01, -50);
-  r.receiveShadow = true;
-  s2.add(r);
-  for (const s of [-1, 1]) {
-    s2.add(B(3, 0.3, 220, "#d6d2dc", s * 15, 0.12, -50, 0.08));
-    for (let i = 0; i < 7; i++) {
-      s2.add(at(casa(...cs[(i * 2 + (s > 0 ? 1 : 0)) % 6]), s * 21, 0, 10 - i * 9.5, -s * Math.PI / 2));
-      s2.add(at(M(i % 2 ? "arbol" : "farol"), s * 15.4, 0.2, 5 - i * 9.5, i % 2 ? 0 : -s * Math.PI / 2, i % 2 ? 0.8 : 1));
-    }
+  s2.add(piso(34, 34, "#f2d3a0", "#fbe2b8", 0.7), B(34, 20, 0.6, "#ff8fb0", 0, 10, -6, 0.05), B(34, 3.4, 0.7, "#fff", 0, 1.7, -5.8, 0.1));
+  for (let i = 0; i < 9; i++) s2.add(B(2, 1.1, 1.6, i % 2 ? "#fff" : "#e8262c", (i - 4) * 2, 11, -4.8, 0.12));
+  const l = letrero("PANADER\xCDA", 9, 1.8, "#8a3fe0", "#fff6d8", 150);
+  l.position.set(0, 13.1, -5.4);
+  s2.add(l);
+  for (const y of [5.2, 7.6]) s2.add(B(12, 0.25, 1.6, "#a9682f", 0, y, -5, 0.06));
+  for (let i = 0; i < 14; i++) {
+    const p = pan(1.1);
+    p.position.set((i % 7 - 3) * 1.6, i < 7 ? 5.75 : 8.15, -4.8);
+    p.rotation.y = rnd(i) * 0.8 - 0.4;
+    s2.add(p);
   }
-  for (const x of [-7.8, -2.6, 2.6, 7.8]) for (let i = 0; i < 16; i++) s2.add(B(0.28, 0.04, 2.6, "#fff", x, 0.03, 14 - i * 6, 0.01));
-  nubes(s2, 8, -80);
-  const sm = G(B(0.35, 9, 0.35, "#33384a", 0, 4.5, 0, 0.1), B(1.7, 4.4, 1, "#23283a", 0, 10.6, 0, 0.2));
-  ["#5a1a20", "#5a4a18", "#3cff6a"].forEach((q, i) => {
-    const l = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.52, 20, 14), mt(q, i > 1 ? { emissive: q, emissiveIntensity: 1.6 } : {}));
-    l.position.set(0, 12 - i * 1.35, 0.4);
-    sm.add(l);
-  });
-  at(sm, -5.2, 0, -3.4);
-  s2.add(sm);
-  s2.sm = sm;
+  s2.add(B(13, 2.6, 2, "#19c8c0", 0, 1.3, -3, 0.15), B(13.4, 0.3, 2.4, "#fff", 0, 2.7, -3, 0.1));
+  for (let i = 0; i < 6; i++) {
+    const d = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(0.42, 0.2, 14, 28), mt(["#ff5fa8", "#7a3b1a", "#ffd21f"][i % 3]));
+    d.rotation.x = -1.2;
+    d.position.set((i - 2.5) * 1.9, 3.05, -2.6);
+    d.castShadow = true;
+    s2.add(d);
+  }
 }
-var cc = ["#ff5fa8", "#ffd21f", "#19c8c0", "#ff7a1a", "#8a3fe0", "#3cba54", "#e8262c", "#3e7bff"];
-var autos = [];
-for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) {
-  const i = r * 5 + c, k = at(M("coche", { azul: cc[(i * 3 + r) % 8] }), (c - 2) * 5.2, 0, -r * 9.4 + c % 2 * 2.2);
-  s2.add(k);
-  const main = r === 0 && c === 2;
-  const g = main ? gVec() : new Gal({ color: CG[(i * 5 + 2) % 7][0], color2: CG[(i * 5 + 2) % 7][1], s: 1.05 });
-  g.pi.visible = g.pd.visible = false;
-  s2.add(g.g);
-  autos.push({ k, g, x: k.position.x, z: k.position.z, i, main });
-}
-var v2 = chars.vecino();
-v2.pi.visible = v2.pd.visible = false;
-s2.add(v2.g);
-var pf2 = poof(s2, 1.3);
+var a2 = mama();
+var b2 = dona();
+var ga = gMama();
+var gb = gDona();
+var bol = pan(1.5);
+s2.add(a2.g, b2.g, ga.g, gb.g, bol);
+var pa = poof(s2, 1.4);
+var pb = poof(s2, 1.4);
 function e2(t) {
-  const v = L.v1, q = t - X2, an = t > L.n2.s - 0.25;
-  luz({ c: ["#1f8df2", "#7fd6ff", "#fff1c9"], i: 3, p: [10, 20, 14], tg: [0, 0, an ? -14 : 0], niebla: ["#bfe9ff", 60, 130] });
-  s2.sm.visible = !an;
-  autos.forEach((o) => {
-    const b = an ? Math.max(0, Math.sin(t * 5 + o.i * 2.1)) * 0.55 : Math.sin(t * 30 + o.i) * 0.015, y = an ? Math.abs(Math.sin(t * 7 + o.i)) * 0.12 : 0;
-    o.k.position.set(o.x, y, o.z + b);
-    o.k.rotation.z = an ? Math.sin(t * 9 + o.i) * 0.02 : 0;
-    o.k.visible = an || o.i < 13;
-    const g = o.g;
-    g.g.visible = (!o.main || q >= 0) && o.k.visible && (an || o.main);
-    if (!g.g.visible) return;
-    g.reset().idle(t, o.i);
-    g.pos(o.x, y + 0.45, o.z + b - 1, 0);
-    g.coc(t, o.i);
-    if (o.i % 3 === 0) g.aletea(t + o.i, 0.8);
-    if (o.i % 4 === 1) g.furia();
-    if (o.main && !an) {
-      g.aletea(t, Math.max(0, 1 - q));
-      g.h.rotation.y = Math.sin(t * 3) * 0.5;
-      estira(g, q);
+  const q = t - X1, tug = Math.sin(t * 13) * 0.28, e = ss(L.s2.s, X1, t);
+  luz({ c: "#ff8fb0", i: 2.4, h: 1, p: [6, 17, 16], hc: 16771280 });
+  for (const [p, s] of [[a2, -1], [b2, 1]]) {
+    p.g.visible = q < 0;
+    p.reset().idle(t, s);
+    p.pos(s * 2.15 + tug, 0, 0.8, -s * 1.15);
+    p.ai.rotation.set(-1.4, -0.15, 0);
+    p.ad.rotation.set(-1.4, 0.15, 0);
+    p.t.rotation.x = -0.1 + Math.sin(t * 13) * 0.1 * s;
+    p.cara("n", "t", -1.2);
+    p.b.scale.x = p.b.scale.z = 1 + e * 0.16;
+    p.habla(t, s < 0 ? L.s1 : L.s2);
+    p.fin(t + s);
+  }
+  bol.position.set(tug, 3.65, 1.1);
+  bol.rotation.z = tug * 0.3;
+  if (q >= 0) bol.position.set(tug * 1.2, 2.9, 2.1);
+  for (const [g, s] of [[ga, -1], [gb, 1]]) {
+    g.g.visible = q >= 0;
+    g.reset();
+    g.pos(s * 2 + tug * 1.2, Math.abs(Math.sin(q * 9)) * 0.5 * Math.exp(-q * 3), 1.2, -s * 1.25);
+    if (q < 0.45) g.aletea(t);
+    else g.aletea(t, 0.35).furia();
+    g.h.position.z = 0.75;
+    g.cu.rotation.x = 0.12;
+    estira(g, q);
+  }
+  pa(q, -2.1, 0.5, 1.2, 1);
+  pb(q, 2.1, 0.5, 1.2, 2);
+  sk = golpe(t, X1, 1.3) + 0.05 + e * 0.1;
+  if (t < L.s2.s - 0.04) camara([1.2, 4.6, 18.4 - (t - E[1])], [-0.25, 3.9, 0], 42, t);
+  else if (q < 0) camara([-1.2, 4.6, 17.6 - (t - L.s2.s)], [0.25, 3.9, 0], 42, t);
+  else camara([0, 3.8, 16.5 - q], [0, 3, 0], 42, t);
+  return { et: q < 0 ? [a2, b2] : [ga, gb], vida: q < 0 ? [1 - 0.8 * e, 1 - 0.8 * e] : [1, 1], hud() {
+    if (q < 0) {
+      enojo(a2, t);
+      enojo(b2, t + 0.4);
     }
-  });
-  const X = autos[2].x, Z = autos[2].z;
-  v2.g.visible = q < 0;
-  v2.reset().idle(t);
-  v2.pos(X, -0.55, Z - 1, 0);
-  v2.ad.rotation.set(-1.25, 0.2, 0);
-  v2.ai.rotation.set(-2.3 + Math.sin(t * 19) * 0.35, 0, 0.35);
-  v2.cara("n", "t", -1.2);
-  v2.t.rotation.x = 0.12;
-  v2.habla(t, v);
-  v2.h.rotation.z = Math.sin(t * 24) * 0.05;
-  v2.fin(t + 0.4);
-  pf2(q, X, 2.4, Z - 0.6, 5);
-  sk = golpe(t, X2, 1.3) + (t < X2 ? 0.05 : 0);
-  const n = L.n2, z = ss(n.s - 0.25, E[2], t);
-  if (!an) camara([1.4, 5.2, lerp2(12.6, 10.6, ss(E[1], X2, t)) + outc(X2, X2 + 0.4, t) * 1.2], [0, 4, -1], 44, t);
-  else camara([lerp2(-5, 2, z), lerp2(8, 23, z), lerp2(13, 17, z)], [0, lerp2(2, -1, z), lerp2(-8, -17, z)], 50, t);
-  return { et: an ? [] : [q < 0 ? v2 : autos[2].g], vida: [q < 0 ? 0.25 : 1], hud() {
-    if (q < 0 && t > v.s) enojo(v2, t);
     flash(q >= 0 ? 0.6 - q * 5 : 0);
-    if (an) {
-      letra("200 GALLINAS", t, n.s + n.d * 0.42, 9, 540, 330, 140, "#ffd21f", -0.05);
-      letra("AL VOLANTE", t, n.s + n.d * 0.72, 9, 540, 480, 120, "#fff", -0.05);
-    } else letra("\xA1PIIIP!", t, E[1], 0.6, 790, 470, 130, "#ffd21f", 0.1);
+    letra("\xA1SUELTA!", t, X1 + 0.3, 1, 540, 330, 150, "#ffd21f");
   } };
 }
 var s3 = set();
 {
-  s3.add(piso(34, 34, "#c98a4b", "#d99a5a", 0.7), B(34, 20, 0.6, "#7fd8e8", 0, 10, -7, 0.05), B(34, 1, 0.8, "#fff", 0, 0.5, -6.8, 0.1), B(12, 0.12, 8, "#ff8fc0", 0, 0.05, 1, 0.05));
-  s3.add(B(6.4, 1.4, 4.2, "#8a4b22", 5.6, 0.8, -4, 0.15), B(6.1, 0.8, 4, "#fff", 5.6, 1.7, -4, 0.25), B(6.2, 0.5, 2.9, "#ff7a1a", 5.6, 2.1, -3.3, 0.2), B(1.6, 0.6, 2.4, "#ffe9a0", 8, 2.3, -4, 0.25), B(0.5, 3.6, 4.4, "#8a4b22", 9, 1.8, -4, 0.15));
-  const w = B(4, 4.4, 0.2, mt("#8fe0ff", { emissive: "#7fd8ff", emissiveIntensity: 0.7 }), -4.4, 9.4, -6.6, 0.06);
-  s3.add(w, B(4.4, 0.3, 0.4, "#fff", -4.4, 7.1, -6.5, 0.05), B(0.16, 4.4, 0.3, "#fff", -4.4, 9.4, -6.5, 0.02));
-  const l = letrero("CUARTO\nDE RICHI\nNO ENTRAR", 3.8, 2.5, "#fff6d8", "#d9364f", 150);
-  l.position.set(2.4, 9.4, -6.6);
-  s3.add(l);
-  for (let i = 0; i < 13; i++) {
-    const c = cc[i % 8], x = (rnd(i * 3) - 0.5) * 15, z = -4 + rnd(i * 7) * 3 + i % 3 * 0.4;
-    s3.add(at(B(1.3, 0.22, 1, c, 0, 0, 0, 0.1), x, 0.14 + i % 4 * 0.18, z, rnd(i) * 6));
+  const c = piso(120, 120, "#3fb54a", "#53cf5c");
+  s3.add(c);
+  for (let i = 0; i < 6; i++) {
+    const f = B(40, 0.02, 3.4, "#57d162", 0, 0.015, 8 - i * 6.8, 5e-3);
+    f.material = mt("#62dd6c", { transparent: true, opacity: 0.4 });
+    s3.add(f);
   }
-  for (let i = 0; i < 9; i++) s3.add(at(M("plato"), -6.2, 0.05 + i * 0.2, -2.6, i, 1.1));
-  s3.add(at(M("sueter"), -3.2, 0.75, -4.4, 0.6, 0.7));
+  for (const s of [-1, 1]) s3.add(B(0.25, 0.05, 40, "#fff", s * 11, 0.03, -4, 0.01));
+  s3.add(B(22, 0.05, 0.25, "#fff", 0, 0.03, -13, 0.01), B(13, 0.05, 0.25, "#fff", 0, 0.03, -6, 0.01));
+  for (const s of [-1, 1]) s3.add(B(0.35, 6, 0.35, "#fff", s * 4.6, 3, -13, 0.1), B(0.06, 6, 0.06, "#fff", s * 4.6, 3, -16, 0.01));
+  s3.add(B(9.5, 0.35, 0.35, "#fff", 0, 6, -13, 0.1));
+  for (let i = 0; i < 15; i++) s3.add(B(0.05, 6, 0.05, "#eaf4ff", (i - 7) * 0.65, 3, -15.6, 0.01));
+  for (let i = 0; i < 9; i++) s3.add(B(9.2, 0.05, 0.05, "#eaf4ff", 0, 0.4 + i * 0.68, -15.6, 0.01));
+  for (let i = 0; i < 5; i++) {
+    s3.add(at(casa(...cs[i]), (i - 2) * 9.4, 0, -25), at(casa(...cs[(i + 3) % 6]), (i - 2) * 9.4, 0, 26, Math.PI));
+  }
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) s3.add(at(M("arbol"), s * 15, 0, -14 + i * 9, i, 0.9));
+  nubes(s3, 7, -60);
+  papel(s3, -19, 13.5, 26, 13);
 }
-var m3 = mama();
-var g3 = gMama();
-var r3 = chars.richi();
-s3.add(m3.g, g3.g, r3.g);
-var ch3 = M("chancla");
-s3.add(ch3);
-var pf3 = poof(s3, 1.5);
-var es3 = [0, 1, 2, 3, 4].map((i) => {
-  const m = B(0.42, 0.42, 0.12, mt("#ffd21f", { emissive: "#ffb000", emissiveIntensity: 0.8 }), 0, 0, 0, 0.05);
-  s3.add(m);
-  return m;
-});
+var balT = (() => {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, 512, 256);
+  g.fillStyle = "#1c1c26";
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) {
+    const x = (i + 0.5 * (r % 2)) * 102 + 30, y = 36 + r * 62;
+    g.beginPath();
+    for (let k = 0; k < 5; k++) g.lineTo(x + 22 * Math.cos(k * 1.257 - 1.57), y + 22 * Math.sin(k * 1.257 - 1.57));
+    g.fill();
+  }
+  const t = new three_module_exports.CanvasTexture(c);
+  t.colorSpace = "srgb";
+  return t;
+})();
+var bal = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.55, 28, 20), new three_module_exports.MeshStandardMaterial({ map: balT, roughness: 0.4 }));
+bal.castShadow = true;
+s3.add(bal);
+var ri3 = chars.richi();
+var be3 = beto();
+var gB3 = gBeto();
+s3.add(ri3.g, be3.g, gB3.g);
+var pf3 = poof(s3, 1.4);
 function e3(t) {
-  const m = L.m1, r = L.r1, q = t - X3, h = t - C;
-  luz({ c: "#7fd8e8", i: 2.4, h: 1.05, p: [6, 17, 16], hc: 16771280 });
-  const e = ss(m.s, X3, t);
-  m3.g.visible = q < 0;
-  g3.g.visible = q >= 0;
-  m3.reset().idle(t);
-  m3.pos(-2.2, 0, 1, 0.85);
-  furioso(m3, t, 0.6 + e);
-  m3.ai.rotation.set(-1.5 + Math.sin(t * 15) * 0.18, 0.2, 0);
-  m3.cara("n", "t", -1.2);
-  m3.habla(t, m);
-  m3.b.scale.x *= 1 + e * 0.16;
-  m3.b.scale.z *= 1 + e * 0.16;
-  m3.fin(t + 0.3);
-  const tr = t > r.e - 0.05 && t < C;
-  g3.reset().idle(t, 2);
-  g3.pos(-2.3, 0, 1.2, q < 0.6 ? 0.85 : 0.6);
-  if (q < 1.1 && q >= 0) {
-    g3.aletea(t, 1 - q * 0.8).coc(t);
-    g3.g.position.y = Math.abs(Math.sin(q * 8)) * 0.7 * Math.exp(-q * 2);
-  }
-  if (q > 0.5 && t < r.s) g3.g.rotation.y = 0.2;
-  if (t > r.s) g3.g.rotation.y = 0.95;
-  if (tr) {
-    g3.furia();
-    g3.b.rotation.x = -0.25 * Math.sin(cl((t - r.e) / 0.5) * 3.14);
-    g3.aletea(t, 0.7);
-  }
-  if (h > 0) {
-    g3.furia().aletea(t, 0.5, 18);
-    g3.pico(0.6 * (Math.sin(t * 20) > 0));
-    g3.g.position.y = Math.abs(Math.sin(h * 10)) * 0.4;
-  }
-  estira(g3, q);
-  pf3(q, -2.2, 0.6, 1.4, 2);
-  r3.reset().idle(t);
-  r3.pos(2.4, 0, 1.2, -0.7);
-  r3.extra = q < 0 ? "gota" : "";
-  r3.cara(q < 0 ? "susto" : q < 0.9 ? "susto" : "n", q < 0 ? "t" : "1", 1);
-  if (t > r.s - 0.15) {
-    r3.g.rotation.y = -0.25;
-    r3.cara("feliz", "D", 1);
-    r3.ai.rotation.set(-0.4, 0, 1);
-    r3.ad.rotation.set(-0.4, 0, -1);
-  }
-  r3.habla(t, r);
-  if (h >= 0) {
-    const k = cl(h / 0.4);
-    r3.cara("xx", "2", 1);
-    r3.g.position.set(2.4 + k * 1.3, Math.sin(k * 3.14) * 1.4 + 0.45 * k, 1.2);
-    r3.b.rotation.x = -1.45 * k;
-    r3.b.position.y = 0.3 * k;
-    r3.ai.rotation.set(0, 0, 1.2 * k);
-    r3.ad.rotation.set(0, 0, -1.2 * k);
-  }
-  r3.fin(t + 0.9);
-  const f = cl((t - C + 0.4) / 0.4);
-  ch3.visible = t > C - 0.4;
-  ch3.scale.setScalar(1.15);
-  if (h < 0) {
-    ch3.position.set(lerp2(-1.2, 2.1, f), lerp2(2.6, 3.9, f) + Math.sin(f * 3.14) * 0.7, lerp2(1.8, 1.9, f));
-    ch3.rotation.set(f * 13, 1.2, f * 3);
+  const q = t - X2, B0 = [2.9, 0, -8.5], R0 = [-1.9, 0, 1.5], k12 = t - K1, k2 = t - K2, e = ss(L.b2.s, X2, t);
+  luz({ c: ["#1f8df2", "#6fd0ff", "#e8f9ff"], i: 3, p: [9, 18, 14], tg: [0, 0, -4], niebla: ["#bfe9ff", 60, 120] });
+  be3.g.visible = q < 0;
+  be3.reset().idle(t);
+  be3.pos(...B0, 0.25);
+  if (t < L.r1.s) {
+    be3.b.position.y = Math.abs(Math.sin(t * 9)) * 0.5;
+    be3.ai.rotation.set(-2.8 + Math.sin(t * 16) * 0.3, 0, 0.5);
+    be3.ad.rotation.set(-2.8 - Math.sin(t * 16) * 0.3, 0, -0.5);
+    be3.cara("feliz", "D", 1);
+  } else if (t < L.b2.s - 0.25) {
+    be3.h.rotation.x = -0.35;
+    be3.cara("susto", "2", 1);
   } else {
-    ch3.position.set(2.1 - h * 2.4, Math.max(0.2, 4 + h * 5 - h * h * 16), 2.2 + h * 1.4);
-    ch3.rotation.set(h * 9 * (h < 0.85), 1.2, 0);
+    furioso(be3, t, 1.3);
+    be3.cara("n", "3", -1.3);
+    be3.b.scale.x = be3.b.scale.z = 1 + e * 0.2;
   }
-  es3.forEach((s, i) => {
-    s.visible = h > 0.2;
-    const a = t * 5 + i * 1.257;
-    s.position.set(3.9 + Math.cos(a) * 1.3, 2.6 + Math.sin(t * 4 + i) * 0.2, 0.2 + Math.sin(a) * 0.8);
-    s.rotation.set(a, a, 0);
+  be3.habla(t, L.b1);
+  be3.habla(t, L.b2);
+  be3.fin(t);
+  gB3.g.visible = q >= 0;
+  gB3.reset().idle(t);
+  gB3.pos(...B0, t < L.n3.s - 0.1 ? 0.3 : -0.35);
+  if (q < 0.9) gB3.aletea(t, 1 - q).coc(t);
+  gB3.g.position.y = Math.abs(Math.sin(q * 9)) * 0.5 * Math.exp(-q * 3);
+  if (t > L.n3.s - 0.1) {
+    gB3.aletea(t, 1, 22).coc(t);
+    gB3.g.position.y = Math.abs(Math.sin(t * 10)) * 0.9;
+  }
+  if (k2 > 0) {
+    gB3.reset().pos(...B0, -0.35 + Math.PI * 0.85 * ss(0.05, 0.5, k2));
+    gB3.h.rotation.x = -0.4;
+    gB3.furia(k2 > 0.6);
+  }
+  estira(gB3, q);
+  pf3(q, B0[0], 0.5, B0[2] + 0.4, 3);
+  const back_ = t > K1 - 0.5, cara_ = t > L.r1.s - 0.1 && t < K1 - 0.28;
+  ri3.reset().idle(t);
+  ri3.pos(...R0, cara_ ? 0.3 : Math.PI - 0.15);
+  ri3.cara("feliz", "s", 1);
+  ri3.habla(t, L.r1);
+  const kk = k2 > -0.3 ? k2 : k12;
+  if (!cara_ && kk > -0.3 && kk < 0.5) {
+    ri3.pd.rotation.x = kk < 0 ? 1.1 * ss(-0.3, -0.08, kk) : -1.5 * (1 - ss(0.1, 0.5, kk));
+    ri3.t.rotation.x = -0.15;
+  }
+  if (t > L.n2.s - 0.1 && t < L.n3.s - 0.1) {
+    ri3.g.rotation.y = 0.35;
+    ri3.ai.rotation.set(-0.4, 0, 0.9);
+    ri3.ad.rotation.set(-0.4, 0, -0.9);
+    ri3.cara("izq", "s", 1);
+  }
+  ri3.fin(t + 0.7);
+  const fly = (k, x) => bal.position.set(lerp2(-1.5, x, k), 0.55 + k * 15, lerp2(0.2, -26, k));
+  bal.visible = true;
+  if (k2 > 0) {
+    if (k2 < 0.62) fly(k2 / 0.62, 3);
+    else bal.visible = false;
+  } else if (k12 > 0 && t < L.n2.s - 0.15) {
+    if (k12 < 0.58) fly(k12 / 0.58, -3);
+    else bal.visible = false;
+  } else bal.position.set(-1.5, 0.55, cara_ ? 2.9 : 0.2);
+  bal.rotation.set(-t * 9 * (k12 > 0 && k12 < 0.6 || k2 > 0), 0, 0.4);
+  sk = golpe(t, X2, 1.3) + golpe(t, K1, 0.5) + golpe(t, K2, 0.5) + (t > L.b2.s && q < 0 ? 0.1 : 0);
+  if (t < L.r1.s - 0.1) camara([0.6, 5.2, lerp2(8, 4, ss(E[2], L.r1.s, t))], [1.8, 3.3, -9], 40, t);
+  else if (t < K1 - 0.28) camara([-1, 4, 13.6], [-1.8, 3.9, 1.5], 38, t);
+  else if (t < L.b2.s - 0.12) camara([-3.6, 5.4, 13], [0.2, 5.2, -9], 46, t);
+  else if (t < L.n2.s - 0.15) camara([2.2, 4, lerp2(3.4, 2, e) + outc(X2, X2 + 0.4, t) * 1.6], [2.8, 3.5, -8.5], 42, t);
+  else if (t < L.n3.s - 0.12) camara([-0.4, 4.6, 14.5], [0.2, 3.2, -3], 42, t);
+  else if (k2 < 0.1) camara([1.6, 5.2, 12.5], [0.3, 3.3, -6], 42, t);
+  else camara([1.6, 5.2, 12.5], [0.5, 4.4, -8], 46, t);
+  return { et: t < L.r1.s - 0.1 ? [be3] : t < K1 - 0.28 ? [ri3] : t < L.b2.s - 0.12 ? [be3] : t < L.n2.s - 0.15 ? [q < 0 ? be3 : gB3] : [gB3], vida: [q < 0 && t > L.b2.s ? 1 - 0.85 * e : 1], hud() {
+    if (t < L.r1.s - 0.1) letra("SOLITO", t, E[2] + 0.2, 9, 540, 330, 150, "#ffd21f");
+    if (t > L.b2.s - 0.1 && q < 0) enojo(be3, t);
+    flash(q >= 0 ? 0.6 - q * 5 : 0);
+    letra("\xA1CRASH!", t, K1 + 0.55, 0.8, 540, 400, 180, "#ffd21f");
+    letra("\xA1CRASH! x2", t, K2 + 0.6, 0.8, 540, 400, 160, "#ffd21f");
+  } };
+}
+var s4 = set();
+s4.add(calle(6, 9, 2));
+nubes(s4, 6);
+{
+  for (let i = 0; i < 9; i++) s4.add(B(0.5, 2.6, 0.3, "#fff", (i - 4) * 0.9, 1.3, -8.3, 0.1));
+  s4.add(B(8.4, 0.3, 0.35, "#fff", 0, 1.9, -8.3, 0.08));
+}
+var sol = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(5, 30, 20), new three_module_exports.MeshBasicMaterial({ color: "#ffe06a", fog: false }));
+s4.add(sol);
+var ro = gRoco();
+var se = mama("Do\xF1a Mary", "#ffd21f");
+var ab4 = chars.abuela();
+var hu = [vec("", "#ff7a1a", "#c98556"), mama("", "#8a3fe0", "#f6c7a0"), vec("", "#19c8c0", "#e3a273")];
+s4.add(ro.g, se.g, ab4.g);
+hu.forEach((h) => s4.add(h.g));
+ab4.hi.add(...[[-0.3, 0.42, 0.5], [0.32, -0.32, -0.4]].map(([x, y, r]) => {
+  const b = B(0.5, 0.17, 0.06, "#fff1d6", x, y, 0.62, 0.05);
+  b.rotation.z = r;
+  return b;
+}));
+var pl4 = new Puff(26, ["#b5652f", "#5a2c14", "#fff"], "b", 0.36);
+s4.add(pl4.g);
+function e4(t) {
+  const c1 = t < L.s3.s - 0.3, c2 = !c1 && t < L.d1.s - 0.05, c3 = !c1 && !c2 && t < R1, c4 = t >= R1 && t < L.s4.s - 0.1, c5 = t >= L.s4.s - 0.1, z = ss(E[3], L.s3.s, t);
+  luz({ c: ["#4a5fd0", "#ff9a7a", "#ffe08a"], i: 2.3, col: 16763024, h: 0.95, hc: 16767168, p: [-10, 12, 12], niebla: ["#ffc79a", 45, 100] });
+  sol.position.set(-4, lerp2(1, 13, z), -60);
+  ro.reset().idle(t * 0.6);
+  ro.furia();
+  se.g.visible = !c1 && !c5;
+  ab4.g.visible = c5;
+  hu.forEach((h) => h.g.visible = c5 || c4);
+  pl4.g.visible = false;
+  se.reset().idle(t);
+  se.pos(-2.6, 0, 0.6, 0.9);
+  se.cara("feliz", "s", 1);
+  if (c2) {
+    se.ai.rotation.set(-2.7 + Math.sin(t * 12) * 0.3, 0, 0.4);
+    se.habla(t, L.s3);
+  }
+  if (c1) {
+    ro.pos(0, 2.1, -7.9, 0);
+    const g = ss(E[3], E[3] + 0.25, t) * (1 - ss(E[3] + 1.1, E[3] + 1.3, t));
+    ro.h.rotation.x = -0.55 * g;
+    ro.pico(g * 1.1);
+    ro.aletea(t, g * 0.8);
+  } else if (!c5) {
+    ro.pos(2.3, 0, 0.6, c3 ? -0.25 : -0.95);
+    if (c3) {
+      ro.habla(t, L.d1);
+      ro.h.rotation.z = 0.08;
+    }
+    if (c4) {
+      const k = t - R1, x = Math.min(1, k / 0.25);
+      ro.pos(lerp2(2.3, -0.6, x) + Math.sin(k * 9) * 0.3, Math.abs(Math.sin(k * 15)) * 0.3, 0.9, -1.2);
+      pica(ro, t, 0.1).aletea(t, 0.7).furia();
+      se.pos(-2.6 - k * 0.7, Math.abs(Math.sin(k * 16)) * 0.4, 0.6, 0.9);
+      se.cara("susto", "3", 1);
+      se.ai.rotation.set(-2.8 + Math.sin(t * 30) * 0.4, 0, 0.5);
+      se.ad.rotation.set(-2.8 - Math.sin(t * 30) * 0.4, 0, -0.5);
+      pl4.g.position.set(-1.6, 2.4, 1.4);
+      pl4.bloques(k, 3, 6, [0, 0.6, 0.6]);
+      hu.forEach((h, i) => {
+        h.reset().pos((i - 1) * 3.6, 0, -9 - i, 0);
+        h.cara("susto", "2", 1).fin(t, i);
+      });
+    }
+  }
+  se.fin(t);
+  if (c5) {
+    const k = t - L.s4.s + 0.1;
+    ab4.reset().idle(t);
+    ab4.pos(0, 0, 5, 0);
+    ab4.ad.rotation.set(-0.3, 0, -0.8);
+    ab4.ai.rotation.set(-0.3, 0, 0.8);
+    ab4.cara("cerrado", "-", 0.6);
+    ab4.habla(t, L.s4);
+    ab4.fin(t);
+    const X = (x) => (x % 24 + 24) % 24 - 12;
+    hu.forEach((h, i) => {
+      h.reset().corre(t, 17 + i, 1.1);
+      h.pos(X(k * 8 + i * 3.2 + 2), 0, -3 - i * 0.5, Math.PI / 2);
+      h.ai.rotation.set(-2.7 + Math.sin(t * 25 + i) * 0.4, 0, 0.4);
+      h.ad.rotation.set(-2.7 - Math.sin(t * 25 + i) * 0.4, 0, -0.4);
+      h.cara("susto", "3", 1).fin(t, i);
+    });
+    ro.pos(X(k * 8 - 2), 0, -3, Math.PI / 2);
+    ro.corre(t, 20);
+    pica(ro, t, 0.13).aletea(t, 0.7).furia();
+  }
+  sk = c4 ? 0.28 : 0;
+  if (c1) camara([lerp2(2.5, 0.4, z), lerp2(3, 4.6, z), lerp2(7, 3.5, z)], [0, lerp2(6, 5, z), -8], 44, t);
+  else if (c2) camara([0, 4.4, 15], [-0.3, 3.6, 0], 42, t);
+  else if (c3) camara([2, 4.1, lerp2(10.5, 8.6, ss(L.d1.s, L.d1.e, t))], [2.3, 4, 0.6], 40, t);
+  else if (c4) camara([0, 4.6, 15.5], [-1.2, 3.2, 0], 42, t);
+  else camara([0.3, 4, 15.5 - (t - L.s4.s) * 0.8], [0, 3.1, 3], 40, t);
+  return { et: c1 || c3 ? [ro] : c2 || c4 ? [se, ro] : [ab4], vida: c4 ? [0.3, 1] : c5 ? [0.25] : [1, 1], hud() {
+    if (c1) letra("6:00 A.M.", t, E[3] + 0.15, 9, 540, 330, 150, "#fff", -0.04);
+    if (c1) letra("ENOJADO DESDE 1987", t, L.n4.s + L.n4.d * 0.5, 9, 540, 470, 90, "#ff4b5c", -0.04);
+    if (c4) {
+      rayas(t, 0.3);
+      for (let i = 0; i < 3; i++) {
+        const u = Math.floor((t - R1) / 0.2) - i;
+        if (u >= 0) txt("\xA1PIC!", 250 + rnd(u * 3) * 560, 330 + rnd(u * 7) * 420, 100, ["#ffd21f", "#fff", "#ff4b5c"][u % 3], { rot: rnd(u) * 0.5 - 0.25 });
+      }
+    }
+  } };
+}
+var s5 = set();
+s5.add(calle(6, 9, -4));
+papel(s5, -6, 12.5, 17);
+{
+  const g = G(B(9, 3, 2.4, "#e8262c", 0, 1.5, 0, 0.15), B(9.4, 0.3, 2.8, "#fff", 0, 3.1, 0, 0.1), B(0.3, 6, 0.3, "#fff", -4.4, 5, -0.8, 0.05), B(0.3, 6, 0.3, "#fff", 4.4, 5, -0.8, 0.05));
+  for (let i = 0; i < 9; i++) g.add(B(1.06, 0.5, 3.6, i % 2 ? "#fff" : "#3cba54", (i - 4) * 1.06, 8, 0.2, 0.1));
+  const l = letrero("TACOS 2x1", 7.6, 1.9, "#ffd21f", "#d61f3a", 210);
+  l.position.set(0, 1.6, 1.24);
+  g.add(l);
+  for (let i = 0; i < 7; i++) g.add(at(M("taco"), (i - 3) * 1.15, 3.3, 0.3, 0.3, 1.25));
+  g.position.set(1.2, 0, -5);
+  s5.add(g);
+  s5.tq = new Puff(10, ["#fff"], "s", 0.7);
+  s5.tq.g.position.set(1.2, 3.8, -4.6);
+  s5.add(s5.tq.g);
+}
+var r5_ = chars.richi();
+var m5 = mama();
+var tq = chars.vecino();
+tq.nombre = "Taquero";
+s5.add(r5_.g, m5.g, tq.g);
+function e5(t) {
+  const m = L.m1, mm = t > m.s - 0.08, k = back(m.s - 0.1, m.s + 0.12, t);
+  luz({ c: ["#1f8df2", "#6fd0ff", "#fff1c9"], i: 2.9, p: [8, 18, 15], niebla: ["#bfe9ff", 50, 110] });
+  s5.tq.i.forEach((p, i) => {
+    const u = (t * 0.6 + i / 10) % 1;
+    p.position.set((rnd(i) - 0.5) * 7, u * 3, 0);
+    p.scale.setScalar(0.5 * Math.sin(u * 3.14) + 1e-3);
   });
-  sk = golpe(t, X3, 1.4) + golpe(t, C, 1.6) + (q < 0 ? 0.04 + 0.12 * e : 0);
-  if (q < 0) camara([-0.5, 4.4, lerp2(18, 14.5, e)], [0, 4, 0], 42, t);
-  else if (t < r.s - 0.12) camara([-0.9, 3.6, 14.2], [-0.9, 3.2, 1], 42, t);
-  else if (t < r.e + 0.1) camara([1.4, 4, 11.4 - (t - r.s)], [2.2, 3.9, 1.2], 40, t);
-  else camara([0.2, 4.2, 17.5], [0.3, 3.4, 1], 42, t);
-  return { et: q < 0 ? [m3, r3] : t < r.s - 0.12 ? [g3] : t < r.e + 0.1 ? [r3] : [g3, r3], vida: q < 0 ? [1 - 0.85 * e, 0.8] : t > C ? [1, 0.12] : [1, 1], hud() {
-    if (q < 0 && t > m.s + 0.5) enojo(m3, t);
-    flash(q >= 0 && q < 0.3 ? 0.6 - q * 5 : 0);
-    if (h >= 0 && h < 0.3) rayas(t, 0.35);
-    letra("\xA1PAF!", t, C, 0.9, 640, 440, 230, "#ffd21f", -0.1);
-    if (h > 0.45) letra("S\xCD HAY REGA\xD1O", t, C + 0.45, 2, 540, 330, 110, "#ff4b5c", -0.04);
+  tq.reset().idle(t);
+  tq.pos(1.2, 1, -7, 0);
+  tq.ai.rotation.set(-2.5 + Math.sin(t * 9) * 0.3, 0, 0.4);
+  tq.cara("feliz", "D", 1).fin(t);
+  const w = ss(E[4], E[4] + 1.3, t);
+  r5_.reset();
+  r5_.pos(lerp2(-5, mm ? 1.5 : 0, w), 0, 1.6, w < 1 ? 0.9 * (1 - w) : 0);
+  w < 1 ? r5_.corre(t, 9, 0.5) : r5_.idle(t);
+  r5_.cara("feliz", "s", 1);
+  if (t > L.n5.s + L.n5.d * 0.45 && !mm) {
+    r5_.g.rotation.y = 0.35;
+    r5_.cara("der", "s", 1);
+  }
+  if (mm) {
+    r5_.g.rotation.y = -0.4;
+    r5_.cara(t > m.s + 0.5 ? "cerrado" : "susto", t > m.s + 0.5 ? "s" : "-", 1);
+    r5_.extra = "gota";
+  } else r5_.extra = "";
+  r5_.fin(t + 0.4);
+  m5.g.visible = mm;
+  m5.reset().idle(t);
+  m5.pos(lerp2(-7, -1.7, k), 0, 2, 0.25);
+  m5.ai.rotation.set(-1.5, 0.25, 0);
+  m5.ad.rotation.set(-0.3, 0, -0.8);
+  m5.cara("n", "t", -1);
+  m5.habla(t, m);
+  m5.fin(t);
+  sk = golpe(t, m.s, 0.8);
+  if (!mm) camara([lerp2(-1, 0.3, w), 4.4, lerp2(18, 14, w)], [lerp2(-0.6, 0.3, w), 4, 0], 42, t);
+  else camara([-0.1, 4.3, 13.4 - (t - m.s) * 0.8], [-0.1, 4.2, 1.6], 42, t);
+  return { et: mm ? [m5, r5_] : [r5_], vida: [1, mm ? 0.7 : 1], hud() {
+    if (!mm) letra("ENOJOS: 0", t, L.n5.s + L.n5.d * 0.3, 9, 540, 330, 140, "#7bff4a", -0.04);
+    else letra("NO HAY TACOS", t, m.s + m.d * 0.5, 9, 540, 330, 120, "#ff4b5c", -0.04);
   } };
 }
 var sP = set();
 {
   const c = piso(120, 120, "#e0a36a", "#efb880", 0.8);
   sP.add(c);
-  for (let i = 0; i < 5; i++) sP.add(at(casa(...cs[i]), (i - 2) * 9.4, 0, -17));
-  for (let i = 0; i < 5; i++) sP.add(at(casa(...cs[(i + 2) % 6]), (i - 2) * 9.4, 0, 33, Math.PI));
-  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
-    sP.add(at(casa(...cs[(i + (s > 0 ? 3 : 0)) % 6]), s * 22, 0, -6 + i * 9.4, -s * Math.PI / 2), at(M(i % 2 ? "arbol" : "farol"), s * 14, 0, -7 + i * 8, -s * Math.PI / 2, 0.95));
-  }
-  sP.add(B(13, 1.6, 6.5, "#8a3fe0", 0, 0.8, -7, 0.15), B(13.4, 0.25, 6.9, "#ffc52e", 0, 1.62, -7, 0.08));
-  for (let i = 0; i < 11; i++) sP.add(B(0.7, 8.6, 0.6, i % 2 ? "#d61f3a" : "#b3152d", (i - 5) * 1.1, 5.9, -9.6, 0.28));
-  for (const s of [-1, 1]) sP.add(B(0.7, 10, 0.7, "#ffc52e", s * 6.3, 5, -9.2, 0.15));
-  sP.add(B(13.6, 1.9, 0.6, "#ffc52e", 0, 10.8, -9.1, 0.2));
-  const l = letrero("SHOW DE CHISTES", 12.6, 1.6, "#d61f3a", "#fff6d8", 104);
-  l.position.set(0, 10.8, -8.75);
+  for (let i = 0; i < 5; i++) sP.add(at(casa(...cs[i]), (i - 2) * 9.4, 0, -19));
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) sP.add(at(M(i % 2 ? "arbol" : "farol"), s * 13, 0, -9 + i * 8, -s * Math.PI / 2, 0.95));
+  sP.add(B(16, 1.2, 9, "#8a3fe0", 0, 0.6, -5, 0.15), B(16.4, 0.25, 9.4, "#ffc52e", 0, 1.22, -5, 0.08));
+  for (let i = 0; i < 15; i++) sP.add(B(0.95, 9.6, 0.6, i % 2 ? "#2c56e0" : "#1f3fb8", (i - 7) * 1.05, 6, -9.2, 0.28));
+  for (const s of [-1, 1]) sP.add(B(0.7, 11, 0.7, "#ffc52e", s * 7.9, 5.5, -8.8, 0.15));
+  sP.add(B(16.8, 2.6, 0.6, "#ffc52e", 0, 11.8, -8.7, 0.2));
+  const l = letrero("CONCURSO: NO TE ENOJES", 15.4, 2.1, "#d61f3a", "#fff6d8", 72);
+  l.position.set(0, 11.8, -8.35);
   sP.add(l);
-  papel(sP, -2, 14.5, 26, 13);
-  papel(sP, 8, 15, 28, 13);
-  papel(sP, 18, 15, 28, 13);
+  for (const [x, c2] of [[-3.5, "#ff5fa8"], [0, "#ffd21f"], [3.5, "#19c8c0"]]) sP.add(B(2.7, 1, 2.4, c2, x, 1.75, -4.6, 0.14));
+  papel(sP, 0, 15, 26, 13);
 }
-var pub = [];
-for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
-  const i = r * 6 + c;
-  const o = { i, x: (c - 2.5) * 2.75 + (r % 2 ? 0.7 : -0.4), z: 1.2 + r * 2.9, c: CG[(i * 4 + 1) % 7] };
-  if (i === 9) o.don = 1;
-  o.g = o.don ? gVec() : new Gal({ color: o.c[0], color2: o.c[1], s: 0.9 });
-  sP.add(o.g.g);
-  if (r < 3 && !o.don) {
-    o.p = i % 2 ? vec("", cc[i % 8], pcol(i)) : mama("", cc[i * 3 % 8], pcol(i + 1), i % 4 < 2);
-    o.p.g.scale.setScalar(0.82);
-    sP.add(o.p.g);
-  }
-  pub.push(o);
-}
-function pcol(i) {
-  return ["#eeb083", "#c98556", "#f6c7a0", "#a96b42", "#e3a273"][i % 5];
-}
-var pfP = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => poof(sP, 1.2));
+var juez = vec("El Juez", "#22242e", "#f6c7a0", "#22242e");
+var mj = M("micro");
+juez.t.add(B(0.9, 0.34, 0.2, "#e8262c", 0, 0.78, 0.56, 0.08), B(0.5, 1.3, 0.08, "#fff", 0, 0.1, 0.5, 0.03));
+mj.position.set(0, -1.55, 0.45);
+mj.rotation.x = 0.9;
+juez.ad.add(mj);
+var cA = vec("El Chuy", "#ff7a1a", "#e3a273");
+var cB = mama("T\xEDa Mary", "#3cba54", "#f6c7a0");
+var gA = new Gal({ nombre: "El Chuy", color: "#ffcf8a", color2: "#ff7a1a", s: 1.05 });
+var gC = new Gal({ nombre: "T\xEDa Mary", acc: ["tubos"], cresta: false, color: "#c8f5c0", color2: "#3cba54", s: 1.05 });
 var rP = chars.richi();
 var gR = gRichi();
-var ab = chars.abuela();
-var mic = M("micro");
-var huevo = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.42, 24, 18), mt("#fff6e6"));
-huevo.scale.set(1, 1.3, 1);
-huevo.castShadow = true;
-sP.add(rP.g, gR.g, ab.g, huevo);
-mic.position.set(0, -1.55, 0.45);
-mic.rotation.x = 0.9;
-mic.scale.setScalar(1.15);
-rP.ad.add(mic);
-var oll = M("ollota");
-sP.add(oll);
-var don = pub[9].g;
-var pf6 = poof(sP, 1.6);
-var vap = new Puff(12, ["#fff"], "s", 0.8);
-sP.add(vap.g);
-var D = [1.9, 0, 3.2];
-var tarde = () => luz({ c: ["#3b1a7a", "#d6478f", "#ffb35a"], i: 1.9, col: 16766632, h: 0.85, hc: 16763360, sg: 8014448, p: [9, 18, 16], niebla: ["#e88aa0", 45, 95] });
-function e4(t) {
-  tarde();
-  const n4 = L.n4.s, rs = L.r2, rm = L.r3, ri = L.t1, LG = ri.s + 0.55, sil = t > rm.e + 0.45 && t < ri.s - 0.05, rie = t >= ri.s - 0.05;
-  oll.visible = vap.g.visible = gR.g.visible = ab.g.visible = false;
-  pf6(-1, 0, 0, 0);
-  foco.intensity = 38;
-  foco.position.set(0, 20, 6);
-  foco.target.position.set(0, 2, -6);
-  pub.forEach((o, k) => {
-    const x0 = LG + k % 9 * 0.13 + (k > 8 ? 0.06 : 0), q = o.p ? t - x0 : -1, g = o.g;
-    g.g.visible = q < 0;
-    if (o.p) o.p.g.visible = q >= 0;
-    if (q < 0) {
-      g.reset().idle(t * (sil ? 0.35 : 1), o.i);
-      g.pos(o.x, 0, o.z, Math.PI);
-      if (!sil && !rie) g.coc(t * 0.6, o.i);
-      if (sil) {
-        g.h.rotation.z = (o.i % 2 ? 1 : -1) * 0.32 * ss(rm.e + 0.6, rm.e + 0.8, t);
-        g.h.rotation.y = 0;
-      }
-      if (rie) {
-        g.aletea(t + o.i, 0.8);
-        g.pico(Math.abs(Math.sin(t * 14 + o.i)));
-        g.g.position.y = Math.abs(Math.sin(t * 11 + o.i)) * 0.5;
-      }
-    } else {
-      const p = o.p;
-      p.reset().idle(t, o.i);
-      p.pos(o.x, Math.abs(Math.sin(t * 9 + o.i)) * 0.45, o.z, Math.PI);
-      p.ai.rotation.set(-2.8 + Math.sin(t * 16 + o.i) * 0.3, 0, 0.4);
-      p.ad.rotation.set(-2.8 - Math.sin(t * 16 + o.i) * 0.3, 0, -0.4);
-      p.cara("feliz", Math.sin(t * 15 + o.i) > 0 ? "D" : "3", 1);
-      estira(p, q);
-      p.fin(t, o.i);
-    }
-  });
-  pfP.forEach((f, i) => {
-    const o = pub[[0, 1, 2, 3, 4, 5, 6, 7, 8][i]];
-    f(t - LG - i * 0.13, o.x, 0.4, o.z, i);
-  });
-  const en = ss(E[3] + 0.3, rs.s - 0.1, t);
-  rP.g.visible = !rie;
-  rP.reset().idle(t);
-  rP.pos(lerp2(7, 0, en), 1.75, -5.6, en < 1 ? -1.2 * (1 - en) : 0);
-  if (en < 1) rP.corre(t, 10, 0.5 * (1 - en) + 0.1);
-  rP.ad.rotation.set(-2.05, 0.45, 0);
-  mic.visible = true;
-  rP.ai.rotation.set(-0.2, 0, 0.35);
-  rP.extra = "";
-  rP.cara("n", "s", 1);
-  if (t > rs.s && t < rs.e) rP.ai.rotation.set(-0.9 + Math.sin(t * 8) * 0.25, 0, 0.6);
-  if (t > rm.s - 0.1) {
-    rP.ai.rotation.set(-1, 0, 1.35);
-    rP.cara("feliz", "D", 1);
-  }
-  if (sil) {
-    rP.extra = "gota";
-    rP.cara("izq", "-", 1);
-  }
-  if (rie) {
-    rP.cara("feliz", "D", 1);
-    rP.ai.rotation.set(-2.9, 0, 0.4);
-    rP.b.position.y = Math.abs(Math.sin(t * 9)) * 0.5;
-  }
-  rP.habla(t, rs);
-  rP.habla(t, rm);
-  rP.fin(t + 0.2);
-  const hq = t - HV, hg = pub[8];
-  huevo.visible = hq > 0;
-  huevo.position.set(hg.x, Math.max(0.5, 1.4 - hq * 6), hg.z + 1.6);
-  if (sil && hq > -0.25 && hq < 0.4) hg.g.g.position.y = 0.35 * Math.sin(cl((hq + 0.25) / 0.65) * 3.14);
-  sk = golpe(t, rm.e + 0.06, 0.5) + (rie ? 0.05 : 0);
-  const z = ss(E[3], E[4], t);
-  if (t < E[4]) camara([lerp2(-6, 0, z), lerp2(5, 7.6, z), lerp2(24, 18, z)], [0, lerp2(3.4, 5.2, z), -4], 46, t);
-  else if (t < rm.s - 0.12) camara([0.6, 5, lerp2(5.4, 3.6, ss(E[4], rs.e, t))], [0, 5, -5.6], 42, t);
-  else if (t < rm.e + 0.45) camara([0, 5.1, 2.3], [0, 5.4, -5.6], 38, t);
-  else if (sil) camara([0.6, 4.6, -5.2 + (t - rm.e) * 0.5], [0.4, 1.6, 5], 50, t);
-  else camara([lerp2(3, -2, ss(ri.s, E[5], t)), 6.4, -4.6], [0, 2, 5.5], 54, t);
-  return { et: t > E[4] && t < rm.e + 0.45 ? [rP] : [], hud() {
-    if (t < E[4]) {
-      letra("LA CURA:", t, L.n3.s + 0.1, 9, 540, 330, 96, "#fff", -0.04);
-      letra("\xA1RE\xCDRSE!", t, L.n3.s + L.n3.d * 0.55, 9, 540, 480, 180, "#ffd21f", -0.05);
-    }
-    if (sil) {
-      letra("CRI\u2026 CRI\u2026", t, rm.e + 0.62, 1, 540, 420, 110, "#fff", 0.04);
-    }
-    if (rie) confeti(t, 60, 3, ss(LG, LG + 0.4, t));
-  } };
+var mP = mama();
+var aP = chars.abuela();
+var roP = gRoco();
+var cel = B(0.55, 1, 0.12, "#22242e", 0, -1.7, 0.35, 0.08);
+cel.add(B(0.45, 0.8, 0.04, mt("#7fe0ff", { emissive: "#7fe0ff", emissiveIntensity: 1 }), 0, 0, 0.07, 0.02));
+mP.ai.add(cel);
+var chq = G(B(5, 2.5, 0.14, "#fff", 0, 0, 0, 0.05));
+{
+  const l = letrero("CHEQUE\n$1,000,000", 4.8, 2.3, "#d8ffd0", "#1c8a3c", 170);
+  l.position.z = 0.09;
+  chq.add(l);
+}
+var bil = new Puff(34, ["#7ee08a", "#3cba54", "#c8f5c0"], "b", 0.6);
+[juez, cA, cB, gA, gC, rP, gR, mP, aP, roP].forEach((p) => sP.add(p.g));
+sP.add(chq, bil.g);
+var fA = poof(sP, 1.2);
+var fB = poof(sP, 1.2);
+var f6 = poof(sP, 1.5);
+var PX = 3.5;
+var PZ = -4.6;
+var PY = 2.25;
+var hide = (...p) => p.forEach((o) => o.g.visible = false);
+function plaza(n = 0) {
+  luz({ c: n ? ["#3b1a7a", "#e0558f", "#ffb35a"] : ["#1f8df2", "#7fd0ff", "#ffe9c9"], i: n ? 2 : 2.6, col: n ? 16764832 : 16773336, h: 0.9, hc: n ? 16763360 : 13625087, p: [8, 18, 16], niebla: [n ? "#e88aa0" : "#bfe9ff", 50, 110] });
+  foco.intensity = 24;
+  foco.position.set(0, 20, 8);
+  foco.target.position.set(0, 2, -4);
 }
 function e6(t) {
-  tarde();
-  const v2_ = L.v2, r4 = L.r4, v3 = L.v3, r5 = L.r5, a = L.a1, b = L.a2, q = t - X6, bt = b.s - 0.1, osc = ss(bt, bt + 0.25, t);
-  pfP.forEach((f) => f(-1, 0, 0, 0));
-  huevo.visible = false;
-  foco.intensity = 14;
-  foco.position.set(0, 20, 12);
-  foco.target.position.set(0, 2, 3);
-  if (osc > 0) luz({ c: ["#1a0626", "#6a1030", "#ff5a2a"], i: 1.5, col: 16752752, h: 0.6, hc: 16751232, p: [-8, 14, 14] });
-  pub.forEach((o) => {
-    if (!o.don) o.g.g.visible = false;
-    if (o.p) {
-      const f = t < L.v2.s - 0.25, p = o.p;
-      p.g.visible = true;
-      const c = o.i % 6 - 2.5;
-      p.reset().idle(t, o.i);
-      p.pos(c * 2.7 + (o.i / 6 | 0) % 2 * 0.8, (o.i / 6 | 0) > 0 ? 1.75 : 0, -2.4 - (o.i / 6 | 0) * 2.2, 0);
-      if (f) {
-        p.b.position.y = Math.abs(Math.sin(t * 9 + o.i)) * 0.5;
-        p.ai.rotation.set(-2.8, 0, 0.4);
-        p.ad.rotation.set(-2.8, 0, -0.4);
-        p.cara("feliz", "D", 1);
-      } else p.cara(q > 0 ? "susto" : "n", q > 0 ? "2" : "-", q > 0 ? 1 : 0);
-      if (osc > 0.5) p.cara("susto", "t", 1);
-      p.fin(t, o.i);
+  plaza();
+  const j = L.j1, m = L.m2, a = L.a1, r = L.r2, qa = t - X4, qb = t - X5;
+  hide(gR, roP);
+  chq.visible = bil.g.visible = false;
+  f6(-1, 0, 0, 0);
+  const A = t < m.s - 0.15, Bc = !A && t < a.s - 0.15, Cc = !A && !Bc && t < r.s - 0.5, D = !A && !Bc && !Cc;
+  juez.g.visible = A;
+  juez.reset().idle(t);
+  juez.pos(0, 0, 2.2, 0);
+  juez.g.position.y = 0;
+  juez.ad.rotation.set(-2.05, 0.45, 0);
+  juez.ai.rotation.set(-2.2 + Math.sin(t * 7) * 0.3, 0, 0.8);
+  juez.cara("feliz", "D", 1);
+  juez.habla(t, j);
+  juez.fin(t);
+  const comp = (p, g, q, x, s, e0, l) => {
+    p.g.visible = q < 0;
+    g.g.visible = q >= 0;
+    p.reset().idle(t, s);
+    p.pos(x, PY, PZ, -s * 0.12);
+    p.cara("feliz", "s", 1);
+    const e = ss(e0, e0 + 0.6, t);
+    if (e > 0) {
+      furioso(p, t, e);
+      p.cara("n", "t", -1.2);
+      p.b.scale.x = p.b.scale.z = 1 + e * 0.2;
     }
-  });
-  don.g.visible = true;
-  don.reset();
-  don.pos(-1.9, 0, D[2], t < r4.s - 0.1 ? 0 : 0.75);
-  don.idle(t * 0.45, 3);
-  don.habla(t, v2_);
-  don.habla(t, v3);
-  if (t > v3.s - 0.1 && t < v3.e + 0.1) {
-    don.g.rotation.y = 0.2;
-    don.h.rotation.z = 0.35;
-  }
-  if (q > 0) {
-    don.g.rotation.y = t > a.s ? 0 : 0.9;
-    don.h.rotation.z = 0;
-  }
-  rP.g.visible = q < 0;
-  mic.visible = false;
+    p.fin(t, s);
+    g.reset().idle(t, s);
+    g.pos(x, PY + Math.abs(Math.sin(q * 9)) * 0.5 * Math.exp(-q * 3), PZ, 0);
+    if (q < 1) g.aletea(t, 1 - q).coc(t);
+    estira(g, q);
+  };
+  comp(cA, gA, qa, -PX, -1, X4 - 0.6);
+  comp(cB, gC, qb, PX, 1, X5 - 0.6);
+  fA(qa, -PX, PY + 0.4, PZ + 0.3, 4);
+  fB(qb, PX, PY + 0.4, PZ + 0.3, 5);
+  rP.g.visible = true;
   rP.reset().idle(t);
-  const w = ss(E[5] + 0.6, L.v2.s, t);
-  rP.pos(lerp2(6.5, D[0], w), 0, D[2], w < 1 ? -1.2 : -0.6);
-  if (w < 1) rP.corre(t, 11, 0.7);
-  rP.extra = t > v2_.s ? "gota" : "";
-  rP.cara("n", "s", 1);
-  if (t > v2_.s - 0.1 && t < r4.s) rP.cara("n", "-", 0);
-  if (t > r4.s - 0.1) {
-    rP.ai.rotation.set(-1.1, -0.3, 0.2);
-    rP.ad.rotation.set(-1.1 + Math.sin(t * 9) * 0.3, 0.3, -0.2);
-    rP.cara("n", "-", 0.3);
+  rP.pos(0, PY, PZ, 0);
+  rP.extra = t > m.e ? "gota" : "";
+  rP.cara("feliz", "s", 1);
+  if (Bc && t > m.s + 0.5) rP.cara("susto", "-", 1);
+  if (qa > 0) rP.cara("izq", "t", 1);
+  if (Cc) rP.cara("der", "-", 1);
+  if (D) {
+    rP.b.position.x = (rnd(Math.floor(t * 40)) - 0.5) * 0.1;
+    rP.h.rotation.z = (rnd(Math.floor(t * 34) + 9) - 0.5) * 0.12;
+    rP.cara(Math.floor(t * 13) % 3 ? "n" : "cerrado", "s", -0.9);
+    rP.ai.rotation.set(-0.25, 0, 0.15);
+    rP.ad.rotation.set(-0.25, 0, -0.15);
+    rP.habla(t, r);
   }
-  if (t > v3.s) rP.cara("cerrado", "t", -0.6);
-  if (t > r5.s - 0.15) {
-    const e = ss(r5.s, X6, t);
-    furioso(rP, t, 1.4);
-    rP.cara("n", "3", -1.3);
-    rP.b.scale.set(1 + e * 0.24, 1 + e * 0.1, 1 + e * 0.24);
-    rP.extra = "";
+  rP.fin(5);
+  mP.g.visible = Bc;
+  mP.reset().idle(t);
+  mP.pos(-1.75, 1.3, -1.2, 0.1);
+  mP.ai.rotation.set(-1.6, 0.35, 0);
+  mP.ad.rotation.set(-0.3, 0, -0.5);
+  mP.cara("feliz", "s", 1);
+  mP.habla(t, m);
+  mP.fin(t);
+  aP.g.visible = Cc;
+  aP.reset().idle(t);
+  aP.pos(1.7, 1.3, -1.2, -0.1);
+  aP.ai.rotation.set(-1.2, -0.2, 0.2);
+  aP.cara("feliz", "s", 1);
+  aP.habla(t, a);
+  aP.fin(t);
+  sk = golpe(t, X4, 1) + golpe(t, X5, 1);
+  const z = ss(E[5], m.s, t);
+  if (A) camara([lerp2(-4, 0, z), lerp2(8, 5.6, z), lerp2(24, 19, z)], [0, lerp2(6.4, 5.4, z), -3], 46, t);
+  else if (Bc) camara([-1.2, 6.4, 13.4], [-1.6, 5.4, -3.5], 42, t);
+  else if (Cc) camara([1.2, 6.4, 13.4], [1.6, 5.3, -3.5], 42, t);
+  else camara([0, 6.6, lerp2(6.4, 4, ss(r.s - 0.5, E[6], t))], [0, 6.2, PZ], 38, t);
+  return { et: A ? [] : Bc ? [qa < 0 ? cA : gA, mP] : Cc ? [qb < 0 ? cB : gC, aP] : [rP], vida: Bc ? [qa < 0 ? 1 - ss(X4 - 0.6, X4, t) * 0.9 : 1, 1] : Cc ? [qb < 0 ? 1 - ss(X5 - 0.6, X5, t) * 0.9 : 1, 1] : [D ? 0.18 : 1], hud() {
+    if (A) {
+      letra("PREMIO:", t, j.s + j.d * 0.45, 9, 540, 290, 90, "#fff", -0.04);
+      letra("$1,000,000", t, j.s + j.d * 0.55, 9, 540, 420, 160, "#7bff4a", -0.04);
+    }
+    flash(qa >= 0 && qa < 0.2 ? 0.5 - qa * 5 : qb >= 0 && qb < 0.2 ? 0.5 - qb * 5 : 0);
+    if (D) rayas(t, 0.18);
+  } };
+}
+function e7(t) {
+  plaza();
+  hide(mP, aP, gR, roP, cA, cB);
+  f6(-1, 0, 0, 0);
+  fA(-1, 0, 0, 0);
+  fB(-1, 0, 0, 0);
+  const r = L.r3, w = L.r4, c = t > w.s - 0.15;
+  for (const [g, x] of [[gA, -PX], [gC, PX]]) {
+    g.g.visible = true;
+    g.reset().idle(t, x);
+    g.pos(x, PY, PZ, -Math.sign(x) * 0.3);
+    g.furia().coc(t, x);
   }
-  rP.habla(t, r4);
+  juez.g.visible = !c;
+  juez.reset().idle(t);
+  juez.pos(3.3, 1.3, -1.2, -0.45);
+  juez.ad.rotation.set(-2.05, 0.45, 0);
+  juez.ai.rotation.set(-2.8, 0, 0.5);
+  juez.cara("feliz", "D", 1);
+  juez.habla(t, L.j2);
+  juez.fin(t);
+  rP.g.visible = true;
+  rP.reset().idle(t);
+  rP.extra = "";
+  rP.pos(0, 1.3, -1, 0);
+  rP.cara("feliz", "D", 1);
+  chq.visible = true;
+  if (!c) {
+    rP.b.position.y = Math.abs(Math.sin(t * 9)) * 0.9;
+    rP.ai.rotation.set(-2.75, 0, 0.25);
+    rP.ad.rotation.set(-2.75, 0, -0.25);
+    chq.position.set(0, 7.2 + rP.b.position.y, -0.8);
+    chq.rotation.set(-0.05, 0, Math.sin(t * 9) * 0.05);
+  } else {
+    rP.ai.rotation.set(-2.2, -0.5, 0);
+    rP.ad.rotation.set(-1, 0.3, 0);
+    rP.cara("izq", "s", -0.5);
+    rP.h.rotation.z = 0.12;
+    chq.position.set(-0.1, 2.6, 0.3);
+    chq.rotation.set(-0.2, 0, 0.06);
+  }
+  rP.habla(t, r);
+  rP.habla(t, w);
+  rP.fin(t);
+  bil.g.visible = true;
+  bil.i.forEach((b, i) => {
+    const u = (t * 0.33 + rnd(i)) % 1;
+    b.position.set((rnd(i * 3) - 0.5) * 16 + Math.sin(t * 3 + i), 14 - u * 14, (rnd(i * 7) - 0.5) * 9 - 2);
+    b.rotation.set(t * 3 + i, t * 2, i);
+    b.scale.set(0.9, 0.08, 0.9);
+  });
+  sk = golpe(t, E[6] + 0.1, 0.6);
+  const z = ss(E[6], w.s, t);
+  if (!c) camara([lerp2(-2, 1, z), 5.2, lerp2(18, 15.5, z)], [0.4, 5.6, -1], 44, t);
+  else camara([0, 5, lerp2(8.6, 7.4, ss(w.s, w.e, t))], [0, 4.8, -1], 40, t);
+  return { et: c ? [rP] : [], hud() {
+    confeti(t, c ? 25 : 65, 5);
+    letra("\xA1GAN\xD3!", t, E[6] + 0.08, 1.1, 540, 300, 210, "#ffd21f");
+  } };
+}
+function e8(t) {
+  const q = t - X6, pk = t > L.n6.s - 0.2, fin = t > L.d2.s - 0.72;
+  plaza(fin ? 1 : 0);
+  hide(mP, aP, cA, cB);
+  fA(-1, 0, 0, 0);
+  fB(-1, 0, 0, 0);
+  bil.g.visible = false;
+  const r5 = L.r5, r6 = L.r6;
+  for (const [g, x] of [[gA, -PX], [gC, PX]]) {
+    g.g.visible = !fin;
+    g.reset().idle(t, x);
+    g.pos(x, PY, PZ, -Math.sign(x) * 0.3);
+  }
+  const jz = t < r5.s - 0.12, jz2 = t > L.j4.s - 0.1 && t < r6.s - 0.12, ric = !jz && !jz2;
+  juez.g.visible = !fin;
+  juez.reset().idle(t);
+  juez.pos(3, 1.3, -1, -0.35);
+  juez.ad.rotation.set(-2.05, 0.45, 0);
+  juez.ai.rotation.set(-0.4, 0, 0.9);
+  juez.cara("feliz", "D", -0.5);
+  if (t > L.j3.s + L.j3.d * 0.45 && jz) {
+    juez.ai.rotation.set(-1.5, 0.9, 0.2);
+    juez.g.rotation.y = -0.1;
+  }
+  if (t > L.j4.e && t < r6.s) {
+    const k = Math.abs(Math.sin((t - L.j4.e - 0.01) * 14.3));
+    juez.ai.rotation.set(-1.35, -0.35 - 0.35 * k, 0);
+    juez.ad.rotation.set(-1.35, 0.35 + 0.35 * k, 0);
+    juez.cara("cerrado", "-", 0);
+  }
+  juez.habla(t, L.j3);
+  juez.habla(t, L.j4);
+  rP.g.visible = q < 0;
+  rP.reset().idle(t);
+  rP.extra = "gota";
+  rP.pos(-0.9, 1.3, -1, 0.25);
+  rP.cara("susto", "-", 1);
+  rP.ai.rotation.set(-1, -0.2, 0);
+  rP.ad.rotation.set(-1, 0.2, 0);
+  if (t > r5.s - 0.1) {
+    rP.g.rotation.y = 0.4;
+    rP.cara("n", "t", 1);
+  }
   rP.habla(t, r5);
-  rP.fin(t + 0.6);
+  const e = ss(r6.s - 0.1, X6, t);
+  if (e > 0) {
+    rP.extra = "";
+    rP.ai.rotation.set(-0.5, 0, 0.3);
+    rP.ad.rotation.set(-0.5, 0, -0.3);
+    rP.g.rotation.y = 0;
+    rP.b.position.x = (rnd(Math.floor(t * 40)) - 0.5) * 0.2 * e;
+    rP.h.rotation.z = (rnd(Math.floor(t * 34) + 9) - 0.5) * 0.2 * e;
+    rP.cara(Math.floor(t * 12) % 3 ? "n" : "susto", "t", -1.3);
+    rP.b.scale.set(1 + e * 0.26, 1 + e * 0.12, 1 + e * 0.26);
+  }
+  rP.habla(t, r6);
+  rP.fin(5);
+  chq.visible = !pk;
+  chq.position.set(-0.6, 2.7, 0.35);
+  chq.rotation.set(-0.25, 0.25, 0);
+  if (t > L.j3.s + L.j3.d * 0.4) {
+    const k = cl((t - L.j3.s - L.j3.d * 0.4) / 0.35);
+    chq.position.set(-0.6 - k * 0.9, lerp2(2.7, 1.42, k * k), 0.6 + k * 0.9);
+    chq.rotation.set(lerp2(-0.25, -1.55, k), 0.2, 0.2);
+  }
+  f6(q, -0.9, 1.8, -0.6, 9);
   gR.g.visible = q >= 0;
   gR.reset().idle(t, 5);
-  gR.pos(D[0], 0, D[2], lerp2(-0.5, 0, ss(X6 + 0.6, X6 + 0.9, t)));
-  if (q < 1.1) {
-    gR.aletea(t, 1 - q * 0.7).coc(t);
-    gR.g.position.y = Math.abs(Math.sin(q * 9)) * 0.7 * Math.exp(-q * 2.5);
-  }
-  if (q < 0.7) gR.furia();
-  if (t > a.s - 0.4) {
-    gR.g.rotation.y = 0.5;
-    gR.h.rotation.set(-0.25, 0.25, 0);
-  }
-  if (t > bt) {
-    gR.g.rotation.y = 0;
-    gR.g.position.x = D[0] + (rnd(t * 60) - 0.5) * 0.14;
-    gR.h.rotation.set(0, Math.sin(t * 22) * 0.12, 0);
-    gR.aletea(t, 0.35, 40);
-    don.g.position.x += (rnd(t * 55 + 3) - 0.5) * 0.14;
-  }
-  if (t > b.e + 0.12) gR.coc(t * 1.5).aletea(t, 1);
+  gR.pos(-0.9, 1.3 + Math.abs(Math.sin(q * 9)) * 0.7 * Math.exp(-q * 2.5), -1, 0.1);
+  if (q < 1.2) gR.aletea(t, 1 - q * 0.6).coc(t);
+  gR.furia(q > 0.1);
   estira(gR, q);
-  pf6(q, D[0], 0.5, D[2] + 0.3, 7);
-  const A = ss(a.s - 0.6, a.s - 0.05, t);
-  ab.g.visible = t > a.s - 0.62;
-  ab.reset();
-  const s = osc > 0;
-  ab.pos(s ? 0 : lerp2(11, 5, A), s ? 1.3 : 0, s ? -0.7 : D[2] - 0.2, s ? 0 : -0.95);
-  if (A < 1) ab.corre(t, 9, 0.3);
-  else ab.idle(t);
-  ab.g.scale.setScalar(s ? 1 : 0.74);
-  ab.ad.rotation.set(-0.4, 0, -0.4);
-  ab.ai.rotation.set(-0.4, 0, 0.4);
-  if (!s) {
-    ab.ai.rotation.set(-1.3, -0.5, 0);
-    ab.ad.rotation.set(-1.3, 0.5, 0);
-    ab.t.rotation.x = 0.12;
+  if (pk && !fin) {
+    const k = t - P0, x = Math.sin(k * 2.4) * 3.4;
+    juez.corre(t, 18, 1.1);
+    juez.pos(x + 1.6 * Math.sign(Math.cos(k * 2.4)), 0, 2.6, Math.cos(k * 2.4) > 0 ? 1.2 : -1.2);
+    juez.ai.rotation.set(-2.8 + Math.sin(t * 28) * 0.4, 0, 0.5);
+    juez.ad.rotation.set(-2.8 - Math.sin(t * 28) * 0.4, 0, -0.5);
+    juez.cara("susto", "3", 1);
+    gR.pos(x - 1 * Math.sign(Math.cos(k * 2.4)), Math.abs(Math.sin(k * 15)) * 0.3, 2.9, Math.cos(k * 2.4) > 0 ? 1.2 : -1.2);
+    pica(gR, t, 0.105).aletea(t, 0.9).furia();
+    gR.pi.rotation.x = Math.sin(t * 20);
+    gR.pd.rotation.x = -Math.sin(t * 20);
   }
-  ab.cara("feliz", "s", 1);
-  ab.habla(t, a);
-  if (s) {
-    ab.ai.rotation.set(-1.1, -0.6, 0);
-    ab.ad.rotation.set(-1.1 + Math.sin(t * 9) * 0.15, 0.6, 0);
-    ab.cara(t > b.e ? "feliz" : "n", t > b.e ? "D" : "s", -1);
+  juez.fin(t);
+  roP.g.visible = fin;
+  if (fin) {
+    const w = ss(L.d2.s - 0.72, L.d2.s - 0.05, t), y = t > L.d2.e + 0.1;
+    gR.reset().idle(t * 0.6, 5);
+    gR.pos(-1.9, 0, 3.4, w < 1 ? 0.2 : 0.75);
+    gR.h.rotation.x = -0.18;
+    roP.reset().idle(t * 0.5);
+    roP.pos(lerp2(8, 1.7, w), 0, 3, w < 1 ? -1.3 : -0.6);
+    if (w < 1) roP.corre(t, 11, 0.8);
+    roP.habla(t, L.d2);
+    if (t > L.d2.s && t < L.d2.s + L.d2.d * 0.4) {
+      roP.ad.rotation.z = -1.1;
+      roP.g.rotation.y = -0.75;
+    }
+    if (t > L.d2.s + L.d2.d * 0.45) {
+      gR.g.rotation.y = 0.35;
+      roP.g.rotation.y = -0.3;
+    }
+    if (y) {
+      for (const g of [gR, roP]) {
+        g.g.rotation.y = 0;
+        g.h.rotation.set(-0.5 * ss(L.d2.e + 0.1, L.d2.e + 0.35, t), 0, 0);
+        g.pico(1).aletea(t, 0.8);
+        g.furia();
+      }
+    }
   }
-  ab.habla(t, b);
-  ab.fin(t + 0.7);
-  oll.visible = s;
-  oll.position.set(0, 0, 1.9);
-  oll.scale.setScalar(0.92);
-  vap.g.visible = s;
-  vap.i.forEach((m, i) => {
-    const u = (t * 0.7 + i / 12) % 1;
-    m.position.set((i % 2 ? 1 : -1) * (1 + rnd(i) * 0.7), 2.3 + u * 2.8, 1.9 + (rnd(i * 3) - 0.5) * 1.4);
-    m.scale.setScalar(0.5 * Math.sin(u * 3.14) * (0.4 + rnd(i * 5) * 0.5) + 1e-3);
-  });
-  if (s) {
-    don.g.position.x -= 1.05;
-    gR.g.position.x += 1.05;
-    don.g.position.z = gR.g.position.z = 3.4;
-    roja.color.set(16738848);
-    roja.intensity = 38;
-    roja.position.set(0, 1.2, 6);
+  sk = golpe(t, X6, 1.6) + (e > 0 && q < 0 ? 0.05 + 0.2 * e : 0) + (pk && !fin ? 0.15 : 0);
+  if (jz) camara([2.2, 5.2, 12.5 - (t - E[7]) * 0.5], [1.5, 4.8, -1], 42, t);
+  else if (t < L.j4.s - 0.1) camara([-0.6, 5, 8.4], [-0.8, 4.6, -1], 40, t);
+  else if (jz2) camara([2.6, 5.4, 9.6], [2.9, 5, -1], 40, t);
+  else if (q < 0) camara([-0.9, 5, lerp2(8.6, 5.6, e)], [-0.9, 4.9, -1], 40, t);
+  else if (!pk) camara([-0.7, 4.4, 11.5], [-0.8, 3.6, -1], 42, t);
+  else if (!fin) camara([0, 5, 19], [0, 3.4, 0], 44, t);
+  else {
+    const z = ss(L.d2.s - 0.7, E[8], t);
+    camara([0.2, 4.2, lerp2(19, 17.6, z)], [0.1, 3.9, 2.5], 42, t);
   }
-  sk = golpe(t, X6, 1.6) + golpe(t, bt, 1) + (t > r5.s && q < 0 ? 0.14 : 0);
-  if (t < v2_.s - 0.25) {
-    const z = ss(E[5], v2_.s - 0.25, t);
-    camara([lerp2(3, -1.2, z), lerp2(6.5, 3.6, z), lerp2(22, 15, z)], [lerp2(0, -1.3, z), lerp2(4, 2.8, z), 0], 44, t);
-  } else if (t < r4.s - 0.12) camara([-1.5, 3.3, 11.2 - (t - v2_.s) * 0.6], [-1.9, 2.9, D[2]], 38, t);
-  else if (t < v3.s - 0.12) camara([0.3, 4.2, 16.4], [0.2, 3.4, D[2]], 40, t);
-  else if (t < r5.s - 0.1) camara([-1.6, 3.2, 10.2], [-1.9, 3, D[2]], 36, t);
-  else if (q < 0) camara([1.3, 3.9, lerp2(12, 9.8, ss(r5.s, X6, t))], [1.9, 3.7, D[2]], 40, t);
-  else if (t < a.s - 0.55) camara([0.2, 3.3, 15], [0.1, 2.6, D[2]], 40, t);
-  else if (!s) camara([2.8, 3.7, 16.2], [3.2, 3, D[2]], 40, t);
-  else camara([0, 5.2, lerp2(21, 18.6, ss(bt, E[6], t))], [0, 3.7, 1.5], 46, t);
-  return { et: t < v2_.s - 0.25 ? [] : t < r4.s - 0.12 ? [don] : t < v3.s - 0.12 ? [don, rP] : t < r5.s - 0.1 ? [don] : q < 0 ? [rP] : t < a.s - 0.55 ? [don, gR] : s ? [don, gR] : [gR, ab], vida: t < v3.s - 0.12 ? [1, 0.6] : t < r5.s - 0.1 ? [1] : q < 0 ? [0.12] : s ? [0.1, 0.1] : [1, 1], hud() {
-    if (t < v2_.s - 0.25) confeti(t, 50, 3, 1 - ss(v2_.s - 0.7, v2_.s - 0.25, t));
-    if (t > v2_.e + 0.02 && t < r4.s - 0.12) txt("?", 820, 520, 240, "#ffd21f", { rot: 0.15 });
-    if (t > r5.s && q < 0) {
+  return { et: jz ? [juez] : jz2 ? [juez] : q < 0 ? [rP] : !pk ? [gR] : fin ? t > L.d2.e + 0.1 ? [] : [gR, roP] : [gR, juez], vida: jz || jz2 ? [1] : q < 0 ? [t > r6.s - 0.1 ? 0.15 * (1 - e) + 0.03 : 0.5] : !pk || fin ? [1, 1] : [1, 0.15], hud() {
+    if (t > r6.s && q < 0) {
       enojo(rP, t);
       rayas(t, 0.25);
     }
     flash(q >= 0 && q < 0.3 ? 0.7 - q * 5 : 0);
-    letra("\xA1OH, NO!", t, X6 + 0.35, 1, 540, 270, 170, "#ff4b5c");
-    if (s) {
-      letra("CONTINUAR\xC1\u2026", t, b.e + 0.3, 9, 540, 330, 132, "#ffd21f", -0.04);
+    if (jz) letra("ES BROMA", t, L.j3.s, 1.4, 540, 300, 150, "#ff4b5c");
+    letra("\xA1COC!", t, X6 + 0.12, 0.95, 540, 360, 230, "#ffd21f", -0.08);
+    if (pk && !fin) for (let i = 0; i < 3; i++) {
+      const u = Math.floor((t - P0) / 0.2) - i;
+      if (u >= 0) txt("\xA1PIC!", 230 + rnd(u * 3) * 600, 330 + rnd(u * 7) * 380, 96, ["#ffd21f", "#fff", "#ff4b5c"][u % 3], { rot: rnd(u) * 0.5 - 0.25 });
     }
-    flash(ss(E[6] - 0.12, E[6], t) * 0.9);
+    letra("CONTINUAR\xC1\u2026", t, L.d2.e + 0.25, 9, 540, 320, 132, "#ffd21f", -0.04);
+    flash(ss(E[8] - 0.12, E[8], t) * 0.9);
   } };
 }
-var col = { narrador: "#ffd21f", mama: "#6fb7ff", richi: "#ff6d6d", vecino: "#ffb35a", abuela: "#d79bff", risas: "#7bff4a" };
+var col = { narrador: "#ffd21f", mama: "#6fb7ff", richi: "#ff6d6d", vecino: "#ffb35a", abuela: "#d79bff", beto: "#ff9d3c", roco: "#ffb35a", juez: "#7bff4a" };
 function subs(t) {
   const l = tiempos_default.lineas.find((l2) => t >= l2.s - 0.03 && t < l2.s + l2.d + 0.12);
   if (!l) return;
@@ -46195,11 +46435,11 @@ function subs(t) {
   });
   cx.restore();
 }
-var F = [e1, e2, e3, e4, e4, e6];
-var SI = [0, 1, 2, 3, 3, 3];
+var F = [e1, e2, e3, e4, e5, e6, e7, e8];
+var SI = [0, 1, 2, 3, 4, 5, 5, 5];
 function dibuja(t) {
   let i = 0;
-  while (i < 5 && t >= E[i + 1]) i++;
+  while (i < 7 && t >= E[i + 1]) i++;
   S.forEach((g, j) => g.visible = SI[i] === j);
   roja.color.set(16719936);
   const r = F[i](t);
@@ -46207,7 +46447,7 @@ function dibuja(t) {
   (r.et || []).forEach((p, j) => p.g.visible && p.nombre && etiqueta(p, r.vida?.[j] ?? 1));
   r.hud && r.hud();
   if (r.sub !== 0) subs(t);
-  if (i && i !== 5) flash(0.5 - (t - E[i]) * 7);
+  if (i) flash(0.5 - (t - E[i]) * 7);
 }
 window.go = (t) => {
   const a = performance.now();
@@ -46216,7 +46456,7 @@ window.go = (t) => {
   return [performance.now() - a, d];
 };
 window.portada = () => {
-  const t = X1 + 0.95;
+  const t = X0 + 0.95;
   S.forEach((g, j) => g.visible = !j);
   e1(t);
   componer();
@@ -46224,7 +46464,7 @@ window.portada = () => {
   txt("ENOJES!", 540, 520, 215, "#ffd21f", { rot: -0.05, max: 980 });
   return [0, out.toDataURL("image/jpeg", 0.95)];
 };
-window.fin_ = E[6];
+window.fin_ = E[8];
 window.ready = 1;
 /*! Bundled license information:
 
